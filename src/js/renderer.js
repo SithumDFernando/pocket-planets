@@ -67,6 +67,9 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
   const bufferCapacity = new Map();
   const view = { width: 1, height: 1, radius: 1, y: 1, depth: UP, dpr: 1 };
   let gpu;
+  let freeView = false;
+  let orbitYaw = 0;
+  let orbitPitch = 0;
   function shader(type, source) {
     const result = gl.createShader(type);
     gl.shaderSource(result, source);
@@ -253,6 +256,27 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
       view.width * .5, radius + 7);
   }
 
+  function rotateAround(vector, axis, angle) {
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    return add(add(scale(vector,cosine),scale(cross(axis,vector),sine)),
+      scale(axis,dot(axis,vector)*(1-cosine)));
+  }
+
+  function freePlanetCamera(scene,n,right,magnification) {
+    const north = cross(n,right);
+    const tilt = scene.spec.defaultZoom ? .74 : .80;
+    let depth = unit(add(scale(n,tilt),scale(north,-Math.sqrt(1-tilt*tilt))));
+    let up = cross(depth,right);
+    right = unit(rotateAround(right,up,orbitYaw));
+    depth = unit(rotateAround(depth,up,orbitYaw));
+    up = cross(depth,right);
+    depth = unit(rotateAround(depth,right,orbitPitch));
+    up = unit(rotateAround(up,right,orbitPitch));
+    const radius = scene.spec.radius ?? RADIUS;
+    setCamera(right,up,depth,view.radius/radius*magnification,view.y,view.width*.5,radius+7);
+  }
+
   function drawBatches(scene) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (scene) {
@@ -280,7 +304,8 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     const { player } = activeScene;
     const n = unit(blend(player.previousN, player.n, interpolation));
     const right = unit(tangent(blend(player.previousRight, player.right, interpolation), n));
-    planetCamera(activeScene, n, right, input.zoom);
+    if (freeView) freePlanetCamera(activeScene,n,right,input.zoom);
+    else planetCamera(activeScene, n, right, input.zoom);
     animatedMesh.length = animatedShadows.length = animatedGlows.length = 0;
     drawFootprints(animatedShadows, journey.footprints, activeScene.spec.id, clock.time, view.depth);
     drawLoot(activeScene, animatedMesh, animatedShadows, animatedGlows, view, clock.time, reducedMotion.matches);
@@ -291,7 +316,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     const ship = journey.parkedShip();
     if (ship && dot(ship, view.depth) > -.19) {
       appendShip(animatedMesh, surface(ship, activeScene), frameAt(ship), journey.shipStatus !== 'damaged', 0, journey.fueled);
-      shadow(animatedShadows, ship, 1.47, 1.50, .56, [.12,-.15], activeScene);
+      shadow(animatedShadows, ship, 2.20, 2.25, .56, [.12,-.15], activeScene);
     }
     drawBatches(activeScene);
   }
@@ -380,5 +405,17 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     drawBatches(scene);
   }
 
-  return { initRenderer, resize, paintCurrentSky, tunePixelBudget, render, renderArchive, renderFlight };
+  return {
+    initRenderer, resize, paintCurrentSky, tunePixelBudget, render, renderArchive, renderFlight,
+    setFreeView(enabled) {
+      freeView = enabled;
+      orbitYaw = 0;
+      orbitPitch = 0;
+    },
+    rotateFreeView(dx,dy) {
+      if (!freeView) return;
+      orbitYaw += dx * .008;
+      orbitPitch = Math.max(-1.48,Math.min(1.48,orbitPitch + dy * .008));
+    }
+  };
 }

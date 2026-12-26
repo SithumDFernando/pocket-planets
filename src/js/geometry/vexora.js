@@ -43,9 +43,6 @@ function gable(site, x, y, z, width, depth, rise, tint) {
   width *= site.assetScale;
   depth *= site.assetScale;
   rise *= site.assetScale;
-  x *= site.assetScale;
-  y *= site.assetScale;
-  z *= site.assetScale;
   const a = width / 2;
   const b = depth / 2;
   const eave = -rise * .24;
@@ -66,7 +63,7 @@ function lightPool(scene, n, size) {
 }
 
 export function frontHouse(scene, n, facing, style) {
-  const site = atSite(scene, n, facing, 1.15);
+  const site = atSite(scene, n, facing, 1.30);
   const { block, point } = site;
   const width = style % 3 === 0 ? 2.24 : 1.94;
   const height = style % 3 === 0 ? 1.83 : 1.55;
@@ -96,7 +93,7 @@ export function frontHouse(scene, n, facing, style) {
 }
 
 export function garage(scene, n, facing) {
-  const site = atSite(scene,n,facing,1.15);
+  const site = atSite(scene,n,facing,1.30);
   const { block, point } = site;
   site.footprint(4.1,2.82);
   block(0,0,-.14,4.22,2.95,.55,stone);
@@ -127,7 +124,7 @@ export function salvageLift(scene, n, facing) {
 }
 
 export function factory(scene, n, facing) {
-  const site = atSite(scene,n,facing,1.15);
+  const site = atSite(scene,n,facing,1.30);
   const { block, bar, round } = site;
   site.footprint(4.75,3.20);
   block(0,0,-.15,4.88,3.29,.62,stone);
@@ -153,7 +150,7 @@ export function factory(scene, n, facing) {
 }
 
 export function manor(scene, n, facing) {
-  const site = atSite(scene,n,facing,1.15);
+  const site = atSite(scene,n,facing,1.30);
   const { block, round } = site;
   const plaster = [.58,.51,.44];
   site.footprint(4.26,3.5,0,-.18);

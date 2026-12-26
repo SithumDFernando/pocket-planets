@@ -1,7 +1,7 @@
 import { blend, local, RIGHT, UP } from '../math.js';
 import { amber, bevel, box, COMPONENTS, cream, lens, mint, navy, outward } from './mesh.js';
 
-export const HULL_RADIUS = 1.29;
+export const HULL_RADIUS = 1.29 * 1.5;
 
 function modelShip(powered, fueled = false) {
   const mesh = [];
@@ -32,14 +32,15 @@ function modelShip(powered, fueled = false) {
 }
 const shipModels = [modelShip(false), modelShip(true), modelShip(true, true)];
 
-export function appendModel(mesh, vertices, origin, axes) {
+export function appendModel(mesh, vertices, origin, axes, modelScale = 1) {
   const [r, f, up] = axes;
   for (let i = 0; i < vertices.length; i += COMPONENTS) {
     const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
     const nx = vertices[i + 3], ny = vertices[i + 4], nz = vertices[i + 5];
     mesh.push(
-      origin[0] + r[0]*x + f[0]*y + up[0]*z, origin[1] + r[1]*x + f[1]*y + up[1]*z,
-      origin[2] + r[2]*x + f[2]*y + up[2]*z,
+      origin[0] + r[0]*x*modelScale + f[0]*y*modelScale + up[0]*z*modelScale,
+      origin[1] + r[1]*x*modelScale + f[1]*y*modelScale + up[1]*z*modelScale,
+      origin[2] + r[2]*x*modelScale + f[2]*y*modelScale + up[2]*z*modelScale,
       r[0]*nx + f[0]*ny + up[0]*nz, r[1]*nx + f[1]*ny + up[1]*nz, r[2]*nx + f[2]*ny + up[2]*nz,
       vertices[i + 6], vertices[i + 7], vertices[i + 8], vertices[i + 9], vertices[i + 10]
     );
@@ -47,14 +48,15 @@ export function appendModel(mesh, vertices, origin, axes) {
 }
 
 export function appendShip(mesh, origin, axes, powered, throttle = 0, fueled = false, time = 0) {
-  appendModel(mesh, shipModels[fueled ? 2 : Number(powered)], origin, axes);
+  const shipScale = 1.5;
+  appendModel(mesh, shipModels[fueled ? 2 : Number(powered)], origin, axes, shipScale);
   if (throttle > 0) {
     for (const side of [-1, 1]) {
-      const x = side * .43;
-      const start = local(origin, axes, x, -1.16, .64);
-      const reach = throttle * (1.75 + .12 * Math.sin(time * 22 + side));
+      const x = side * .43 * shipScale;
+      const start = local(origin, axes, x, -1.16 * shipScale, .64 * shipScale);
+      const reach = throttle * shipScale * (1.75 + .12 * Math.sin(time * 22 + side));
       const tip = local(start, axes, 0, -reach, -reach * .15);
-      const ring = [[-.11,0,0],[0,0,-.12],[.11,0,0],[0,0,.12]].map(p => local(start, axes, ...p));
+      const ring = [[-.11*shipScale,0,0],[0,0,-.12*shipScale],[.11*shipScale,0,0],[0,0,.12*shipScale]].map(p => local(start, axes, ...p));
       const center = blend(start, tip, .34);
       for (let i = 0; i < ring.length; i++) {
         const tint = i % 2 ? mint : [.19,.71,.82];

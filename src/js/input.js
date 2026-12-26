@@ -1,6 +1,6 @@
 import { clamp, damp, mix } from './math.js';
 
-export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit, stopPlayer, pointerBlocked, keyboardBlocked, onAction }) {
+export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit, stopPlayer, pointerBlocked, keyboardBlocked, onAction, onViewRotate }) {
   const directionKeys = new Map([
     ['a', [-1,0]], ['arrowleft', [-1,0]], ['d', [1,0]], ['arrowright', [1,0]],
     ['s', [0,-1]], ['arrowdown', [0,-1]], ['w', [0,1]], ['arrowup', [0,1]]
@@ -12,6 +12,9 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
   let stickX = 0;
   let stickY = 0;
   let pinch = null;
+  let freeView = false;
+  let viewPointer = null;
+  let viewPosition = null;
   let zoom = 1;
   let targetZoom = 1;
   function releaseStick() {
@@ -61,6 +64,11 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
     if (!isTouch && (!onPad || pointer !== null || touches.size)) return;
     event.preventDefault();
     game.setPointerCapture(id);
+    if (freeView) {
+      viewPointer = id;
+      viewPosition = [event.clientX,event.clientY];
+      return;
+    }
     if (isTouch) touches.set(id, [event.clientX, event.clientY]);
     if (touches.size > 1) {
       if (!pinch) startPinch();
@@ -73,6 +81,13 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
 
   game.addEventListener('pointermove', event => {
     const id = event.pointerId;
+    if (freeView && id === viewPointer) {
+      const dx = event.clientX - viewPosition[0];
+      const dy = event.clientY - viewPosition[1];
+      viewPosition = [event.clientX,event.clientY];
+      onViewRotate(dx,dy);
+      return;
+    }
     if (touches.has(id)) touches.set(id, [event.clientX, event.clientY]);
     if (pinch && (id === pinch.first || id === pinch.second)) {
       const span = spanBetween(pinch.first, pinch.second);
@@ -85,6 +100,11 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
 
   function endPointer(event) {
     const id = event.pointerId;
+    if (id === viewPointer) {
+      viewPointer = null;
+      viewPosition = null;
+      return;
+    }
     touches.delete(id);
     if (id === pointer) releaseStick();
     if (pinch && (id === pinch.first || id === pinch.second)) {
@@ -134,6 +154,7 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
   });
 
   function inputVector() {
+    if (freeView) return [0,0];
     let x = stickX;
     let y = stickY;
     let keyboardX = 0;
@@ -162,6 +183,13 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
   let rightHanded = false;
   return {
     clearInput, inputVector, setZoom, updateZoom, setJoystickSide,
+    setFreeView(enabled) {
+      freeView = enabled;
+      game.classList.toggle('free-view',enabled);
+      if (enabled) clearInput();
+      viewPointer = null;
+      viewPosition = null;
+    },
     snapZoom(value = targetZoom) { zoom = value; },
     get zoom() { return zoom; },
     get targetZoom() { return targetZoom; },

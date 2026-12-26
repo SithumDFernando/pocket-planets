@@ -42,7 +42,8 @@ function startGame() {
     stopPlayer: () => journey.stopPlayer(),
     pointerBlocked: () => journey.inTransit || ui.sessionOpen,
     keyboardBlocked: () => ui.titleOpen || journey.inTransit || ui.dialogOpen,
-    onAction: () => journey.useContextAction(true)
+    onAction: () => journey.useContextAction(true),
+    onViewRotate: (dx,dy) => renderer.rotateFreeView(dx,dy)
   });
 
   try {
@@ -53,6 +54,14 @@ function startGame() {
     input.setZoom(journey.activeScene.spec.defaultZoom ?? 1);
     input.snapZoom();
     renderer = createRenderer({ gl, world, sky, journey, input, clock, reducedMotion });
+    document.getElementById('free-view').addEventListener('click', event => {
+      const enabled = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+      event.currentTarget.setAttribute('aria-pressed',String(enabled));
+      event.currentTarget.setAttribute('aria-label',enabled ? 'Disable free view' : 'Enable free view');
+      event.currentTarget.title = enabled ? 'Disable free view' : 'Enable free view';
+      input.setFreeView(enabled);
+      renderer.setFreeView(enabled);
+    });
     startRenderer();
     ui.initializeSession();
     setTimeout(journey.warmNextWorld, 500);

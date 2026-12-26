@@ -19,7 +19,7 @@ Coordinates are longitude and latitude in degrees. Zulu starts at [0, 0]. The la
 
 The main street branches toward the workshop and the factory. The factory road leads around the crater rim toward the mine, while a thinner track cuts through the crater floor and rejoins it. The mine road passes around to the mansion, then through the wilderness to the crash site. Backcountry trails connect the village to the mine across the southern basin, the workshop to the mansion across the northern ridge, and both sides of the wilderness loop.
 
-The village houses, garage, factory and mansion use a 15% size increase with matching larger footprint colliders. The salvage crater is 22% wider and deeper. Zulu, Rivet and the scattered movable salvage props keep their previous sizes.
+The village houses, garage, factory and mansion are 30% larger with matching footprint colliders. The salvage crater is wider and deeper. The spacecraft model and hull collision radius are 50% larger. Zulu, Rivet and the scattered movable salvage props keep their previous sizes. A temporary eye button enables a free orbit view that stops character movement and resets to the player view when switched off. The world picker is now an icon-only button.
 
 ## Terrain, models and compatibility
 
@@ -33,5 +33,5 @@ Vexora opens in a closer portrait view. Pinch still zooms in and out, and Fit sh
 
 - Walked all eight landmark approaches and collected all eight pickups through the fixed-step journey loop with collision enabled, then repaired the ship and reached Mycora.
 - Compared the terrain and scenery buffers, contact shadows, pickups and collision data for Mycora, Aethron, Cryon, Nexaris and Lumora against the previous commit. All five matched.
-- Tested in Chromium at 390 × 844 CSS pixels with mobile touch emulation. Reviewed the eight exteriors and exercised joystick movement, two-finger pinch, whole-planet Fit, save and resume, legacy save recovery, salvage pickup, repair and the flight to Mycora.
+- Tested in Chromium at 390 × 844 CSS pixels with mobile touch emulation. Reviewed the eight exteriors and exercised joystick movement, two-finger pinch, whole-planet Fit, save and resume, legacy save recovery, salvage pickup, repair and the flight to Mycora. The free view eye toggle, drag rotation, movement lock and return to the default player view also passed.
 - The test used a desktop browser with touch emulation. Physical-phone performance and exploratory route times still need a device playtest. The mansion, garage and mine are exterior landmarks in this prototype.

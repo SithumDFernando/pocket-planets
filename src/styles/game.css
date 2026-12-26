@@ -129,10 +129,14 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
 }
 #view-tools button { min-height: 47px; }
 #worlds { border-color: #abc8cc80; font-weight: 650; background: #20313e; }
-#worlds svg, #fit svg { width: 17px; height: 17px; vertical-align: -3px; }
-#worlds svg { margin-right: 6px; }
+#worlds svg, #fit svg, #free-view svg { width: 20px; height: 20px; vertical-align: -3px; }
+#worlds { width: 47px; padding: 0; }
 #fit { width: 44px; padding: 0; }
-#session-button { width: 44px; padding: 0; }
+#session-button, #free-view { width: 47px; padding: 0; }
+#free-view[aria-pressed="true"] { color: #1d211e; background: #f0bf72; border-color: transparent; }
+#game.free-view #pad { opacity: .28; pointer-events: none; }
+#game.free-view #controls :is(.touch-only,.keyboard-only) { font-size: 0; }
+#game.free-view #controls :is(.touch-only,.keyboard-only)::after { content: "Drag to rotate · Tap eye to exit"; font-size: 12px; }
 #session-button svg { width: 19px; height: 19px; vertical-align: middle; }
 #action {
   position: absolute; right: var(--right); bottom: calc(var(--bottom) + 80px);
