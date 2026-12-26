@@ -40,7 +40,7 @@ Open [localhost:8000](http://localhost:8000/). Progress is saved in the current 
 
 ## Procedural asset tools
 
-Sculta generates models and studio previews in `tools/assets/`. The first proof of concept is a [low-poly rocket](tools/assets/previews/rocket.png) with a [GLB export](tools/assets/exports/rocket.glb). See [AGENTS.md](AGENTS.md) for setup, verification, and licensing, and [Agent.md](Agent.md) for the project map.
+Sculta generates models and studio previews in `tools/assets/`. The first proof of concept is a [low-poly rocket](tools/assets/previews/rocket.png) with a [GLB export](tools/assets/exports/rocket.glb). See [AGENTS.md](AGENTS.md) for setup, verification, and licensing, and [AGENTS.md](AGENTS.md) for the project map.
 
 ## GitHub Pages
 
