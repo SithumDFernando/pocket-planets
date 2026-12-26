@@ -58,3 +58,14 @@ docs/                    Design and playtest notes
 - Preserve native browser modules, relative URLs, and the dependency-free game runtime. GitHub Pages publishes `src/` without a build step.
 - Preserve the six-world journey, title and save flows, and touch controls unless the task changes them. Retest affected paths at a phone-sized viewport.
 - Keep asset tooling and experimental outputs in `tools/assets/`. Review and verify assets before integrating them into gameplay.
+
+## Family playtest guidance
+
+Use these findings when planning or reviewing gameplay changes. The family enjoyed the premise and singled out the cave as a highlight.
+
+1. **Make each planet feel inhabited.** Build on each world's identity with distinctive scenery, characters, and local challenges that give players a reason to explore.
+2. **Give the journey more story beats.** Establish Zulu's backstory and motivation. Add meaningful discoveries, surprises, and turns along the route home so the story feels less predictable.
+3. **Give exploration more variety.** Vary terrain, routes, and landmark placement from planet to planet. Spread collectibles across several routes and landmarks so following one road or circling the landing site yields only a portion of them. Give pickups enough glow and contrast to stand out against bright and dark terrain.
+4. **Start at a modest zoom on phones.** Move the default camera closer while leaving a narrow band of visible space above the planet so players can still read its rotation. Check the framing in portrait. Keep pinch zoom available.
+5. **Develop each world's sound.** Give interactions and pickups recognizable sound effects. Use a quiet, distinct background theme on each planet to support its atmosphere.
+6. **Give players more ways to interact.** Explore more caves or other spaces with their own challenges, changing world conditions, and actions beyond walking and dialogue. Consider equipment, tools, and enemy encounters as possibilities to playtest.
