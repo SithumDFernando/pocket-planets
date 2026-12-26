@@ -1,6 +1,6 @@
 # Pocket Planets
 
-Pocket Planets is The Chaos Lab’s mobile exploration prototype. Guide Zulu across six miniature worlds, collect energy, and follow the route home.
+Pocket Planets is The Chaos Lab’s mobile exploration prototype. Guide Zulu across six miniature worlds, discover their secrets, and find the way home. The current playable prototype is the foundation for a relaxing, story-driven adventure with occasional danger.
 
 [Play Pocket Planets V0.10](https://sithumdfernando.github.io/pocket-planets/)
 
@@ -15,6 +15,7 @@ Pocket Planets runs in a WebGL-capable browser using native JavaScript modules a
 
 ## Project context
 
+- The [Narrative Bible V1.0](docs/NARRATIVE_BIBLE_V1_0.md) records the locked six-world story, character journey, climax and ending. **Contains story spoilers.** It supersedes V0.2 for narrative conflicts; the playable prototype does not yet implement the full story.
 - The [V0.2 creative and prototype handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) records the original design direction and agreed versus open decisions. Its public copy omits personal account and service-credit details.
 - The [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) records recent changes, verification, and the next focus.
 
