@@ -233,7 +233,7 @@ const habitats = {
 };
 
 export function decorate(scene) {
-  scene.obstacles.push({ n: scene.resident.n, size: .34 });
+  for (const { n } of [scene.resident, ...scene.neighbors]) scene.obstacles.push({ n, size: .34 });
   if (scene.ship) {
     decorateVexora(scene);
     return;

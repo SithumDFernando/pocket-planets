@@ -25,6 +25,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       scanner: false, scanEnds: 0, gateAligned: false, home: false,
       archive: details.archiveEntrance ? { n: direction(details.archiveEntrance), clue: false, restored: false } : null,
       resident: { ...details.resident, n: direction(details.resident.at) },
+      neighbors: (details.neighbors ?? []).map(neighbor => ({ ...neighbor, n: direction(neighbor.at) })),
       spec, ship: spec.ship ? direction(spec.ship) : null, basin: direction(spec.basin),
       landing: spec.landing ? direction(spec.landing) : null,
       disembark: spec.disembark ? direction(spec.disembark) : null,
@@ -389,6 +390,10 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       talkToResident();
       return;
     }
+    if (activeScene.neighbors.includes(contextTarget)) {
+      ui.openDialogue(contextTarget.name,contextTarget.lines);
+      return;
+    }
     if (contextTarget === 'landmark') {
       useLandmark();
       return;
@@ -447,6 +452,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       ['ship', ship, HOLD_AT_SHIP, LEAVE_SHIP],
       ['guide', guide?.n, GUIDE_RANGE, GUIDE_LEAVE],
       ['resident', resident.n, GUIDE_RANGE, GUIDE_LEAVE],
+      ...scene.neighbors.map(neighbor => [neighbor, neighbor.n, GUIDE_RANGE, GUIDE_LEAVE]),
       ['archive', archive?.n, 2.02, 2.22],
       ['landmark', rift || scene.spec.id === 'nexaris' ? scene.landmark : null, 2.18, 2.37],
       ['core', rift?.crossed && !rift.recovered ? rift.core : null, 1.18, 1.34]
@@ -469,6 +475,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     if (contextTarget === 'archive') text = 'Enter archive';
     else if (contextTarget === 'guide') text = 'Talk to Sedge';
     else if (contextTarget === 'resident') text = (resident.observe ? 'Observe ' : 'Talk to ') + resident.name;
+    else if (scene.neighbors.includes(contextTarget)) text = 'Talk to ' + contextTarget.name;
     else if (contextTarget === 'landmark') {
       text = rift ? rift.stationAt !== null ? 'Check forecast' : 'Power station'
         : scene.gateAligned || shipStatus !== 'nexaris' ? 'Inspect gate' : 'Align gate';

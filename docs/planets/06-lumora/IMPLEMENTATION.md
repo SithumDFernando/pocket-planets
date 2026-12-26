@@ -17,12 +17,12 @@ The expanded exterior is playable from **Explore worlds → Lumora** and through
 
 ## Around the globe
 
-The original village acts as the arrival hub. Roads lead to eight districts spread around the sphere, with links between their perimeter paths.
+The cottages, greenhouse and nearby trees are twice their original model size. The village layout gives the larger buildings room around the paths. The original village acts as the arrival hub. Roads lead to eight districts spread around the sphere, with links between their perimeter paths.
 
 - The lake below the landing area and the lake on the far side have sandy banks and shore cottages.
 - The orchard has planted rows of pink and green trees. The woodland has denser stands of taller evergreens.
-- The farm and flower districts have planted rows and windmills. The stony ridge has a lookout tower and outcrops.
-- The far hamlet has six cottages around a small common. Smaller groves fill gaps between districts.
+- The farm and flower districts have planted rows and windmills. The stony ridge has a lighthouse and outcrops. The field rows, windmills, and lighthouse are about 30% larger, with openings through the fields where the paths cross.
+- The far hamlet has six cottages around a small common. Smaller groves fill gaps between districts. Five residents offer optional dialogue at rest spots near the landing area, orchard, paddies, ridge, and hamlet.
 
 The layouts, paths, camera defaults and pickup slots live in [lumora-layout.js](../../../src/js/worlds/lumora-layout.js). [lumora.js](../../../src/js/worlds/lumora.js) builds the scenery with the existing runtime mesh primitives. The world uses the shared cube-sphere terrain and matching ground collision. Buildings use the existing obstacle footprints, and the causeway is part of the walkable terrain. The terrain, water and scenery are generated locally and batched with the existing renderer.
 
@@ -30,9 +30,9 @@ Lumora retains the eight optional bloom slots and the existing Mira completion f
 
 ## Verification
 
-- Reviewed five whole-planet views at **390 × 844 CSS pixels**, including the side opposite the arrival hub. The world selector and whole-planet zoom worked in Chromium.
-- The fixed-step movement check visited the original plaza, greenhouse, village, home, grove and terraces, and crossed the original pond in both directions. It also walked all 25 regional roads end to end and checked 3,247 points for obstructions.
-- All six worlds generated successfully. Lumora generated **97,736 static triangles**, including terrain, scenery and baked shadows.
+- Reviewed five whole-planet views at **390 × 844 CSS pixels**, including the side opposite the arrival hub. The world selector and whole-planet zoom worked in Chromium. A later portrait check reviewed the larger cottages, greenhouse and paddies, and opened Pip’s dialogue while Mira’s objective was active.
+- The fixed-step movement check visited the original plaza, greenhouse, village, home, grove and terraces, and crossed the original pond in both directions. It also walked all 25 regional roads end to end and checked 3,242 points for obstructions.
+- All six worlds generated successfully. Lumora generated **99,768 static triangles**, including terrain, scenery and baked shadows.
 
 ## Limitations and next pass
 

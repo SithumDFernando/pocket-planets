@@ -1,3 +1,4 @@
+import { lumoraDetails } from '../worlds/lumora-layout.js';
 import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js';
 import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js';
 import { appendModel } from './ship.js';
@@ -179,7 +180,7 @@ export function drawGuide(scene, mesh, shadows, view, time, reducedMotion) {
   shadow(shadows, n, .57, .40, .49, [.05,-.07], scene);
 }
 
-function modelResident(id) {
+function modelResident(id, petalTint) {
   const mesh = [];
   const axes = MODEL_AXES;
   const o = [0,0,0];
@@ -250,7 +251,7 @@ function modelResident(id) {
     }
     case 'lumora': {
       const leaf = [.49,.69,.47];
-      const coral = [.92,.59,.61];
+      const coral = petalTint ?? [.92,.59,.61];
       bevel(mesh,[0,0,.52],axes,[.58,.43,.64],[.52,.49,.69]);
       addMiraPetals(mesh,axes,coral);
       bevel(mesh,[0,.035,1.17],axes,[.65,.51,.53],leaf);
@@ -276,19 +277,28 @@ function addMiraPetals(mesh, axes, tint) {
 
 const residentModels = Object.fromEntries(worlds.map(({id}) => [id,modelResident(id)]));
 
+const neighborModels = new Map(lumoraDetails.neighbors.map(({ name, tint }) => [name, modelResident('lumora',tint)]));
+
 export function drawResident(scene, mesh, shadows, view, time, reducedMotion) {
-  const { n } = scene.resident;
+  drawResidentModel(scene, scene.resident, residentModels[scene.spec.id], mesh, shadows, view, time, reducedMotion);
+  for (const [index, neighbor] of scene.neighbors.entries()) {
+    drawResidentModel(scene, neighbor, neighborModels.get(neighbor.name), mesh, shadows, view, time+index*.83, reducedMotion);
+  }
+}
+
+function drawResidentModel(scene, resident, model, mesh, shadows, view, time, reducedMotion) {
+  const { n } = resident;
   if (dot(n,view.depth) < -.12) return;
   const viewer = tangent(view.depth,n);
   const aim = dot(viewer,viewer) > .0001 ? unit(viewer) : scale(frameAt(n)[1],-1);
   const drift = reducedMotion ? 0 : .13 * Math.sin(time * 1.68 + scene.spec.phase);
-  const floating = scene.resident.observe && scene.spec.id !== 'cryon';
+  const floating = resident.observe && scene.spec.id !== 'cryon';
   const turn = floating ? drift * 2.1 : drift;
   const sideways = cross(aim,n);
   const forward = add(scale(aim,Math.cos(turn)),scale(sideways,Math.sin(turn)));
   const lift = floating ? .23 + drift : drift * .12;
   const origin = scale(n,groundRadius(n,scene) + lift);
-  appendModel(mesh,residentModels[scene.spec.id],origin,[cross(forward,n),forward,n]);
+  appendModel(mesh,model,origin,[cross(forward,n),forward,n]);
   shadow(shadows,n,.62,.46,floating ? .31 : .50,[.05,-.07],scene);
 }
 
