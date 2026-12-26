@@ -38,6 +38,10 @@ Open [localhost:8000](http://localhost:8000/). Progress is saved in the current 
 | [`src/js/renderer.js`](src/js/renderer.js), [`src/js/geometry/`](src/js/geometry/) | WebGL drawing, camera, and procedural models |
 | [`src/js/save.js`](src/js/save.js), [`src/js/ui.js`](src/js/ui.js) | Browser save format and storage, title menu, dialogs, HUD, and prompts |
 
+## Procedural asset tools
+
+Sculta generates models and studio previews in `tools/assets/`. The first proof of concept is a [low-poly rocket](tools/assets/previews/rocket.png) with a [GLB export](tools/assets/exports/rocket.glb). See [AGENTS.md](AGENTS.md) for setup, verification, and licensing, and [Agent.md](Agent.md) for the project map.
+
 ## GitHub Pages
 
 The Pages workflow publishes the contents of `src/`. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. Updates to `main` then deploy `src/index.html` and its relative CSS, JavaScript, and asset files.
