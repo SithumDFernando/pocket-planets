@@ -1,0 +1,32 @@
+# The Chaos Lab's Pocket Planets exploration rocket. Decorative game prop.
+# Dimensions in metres. Z is up in Sculta and becomes Y in the GLB.
+units("m")
+flat()
+
+# Stack matching twelve-sided profiles to keep the silhouette faceted.
+bell = revolve([(0, 0), (0.28, 0), (0.34, 0.08), (0.26, 0.29), (0.26, 0.39), (0, 0.39)], segs=12)
+  | mat("Graphite", color=(0.15, 0.21, 0.29), metallic=0.30, roughness=0.65)
+
+skirt = revolve([(0, 0.39), (0.26, 0.39), (0.42, 0.52), (0.53, 0.85), (0, 0.85)], segs=12)
+  | mat("Copper enamel", color=(0.88, 0.27, 0.13), roughness=0.55)
+
+hull = revolve([(0, 0.85), (0.53, 0.85), (0.58, 1.18), (0.56, 1.80), (0.43, 2.28), (0, 2.28)], segs=12)
+  | mat("Ivory ceramic", color=(0.95, 0.85, 0.66), roughness=0.65)
+
+nose = revolve([(0, 2.28), (0.43, 2.28), (0.32, 2.52), (0.16, 2.73), (0.045, 2.84), (0, 2.84)], segs=12)
+  | mat("Copper enamel", color=(0.88, 0.27, 0.13), roughness=0.55)
+
+# The pilot window faces -Y, which becomes +Z in a glTF viewer.
+window_rim = cyl(0.255, 0.14, segs=10, axis=y, at=(0, -0.54, 1.77))
+  | mat("Graphite", color=(0.15, 0.21, 0.29), metallic=0.30, roughness=0.65)
+window_glass = sphere(0.198, segs=10, rings=5)
+  | scale(1, 0.38, 1)
+  | move(0, -0.611, 1.77)
+  | mat("Lagoon glass", color=(0.20, 0.80, 0.84), metallic=0.10, roughness=0.30)
+
+# Extrude a swept side profile, stand it up in XZ, then repeat around Z.
+fin_port = extrude2d([(0.39, 0.48), (1.01, 0.16), (0.94, 0.51), (0.50, 1.12)], -0.07, 0.07)
+  | rot(90, 0, 0)
+  | mat("Copper enamel", color=(0.88, 0.27, 0.13), roughness=0.55)
+fin_aft = fin_port | rot(0, 0, 90)
+fin_starboard = fin_port | rot(0, 0, 180)

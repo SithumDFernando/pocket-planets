@@ -1,0 +1,32 @@
+# Mycora's crown spore. Three rose-colored husks cradle a luminous seed.
+units("m")
+flat()
+
+seed = revolve([(0, 0.10), (0.16, 0.18), (0.23, 0.35),
+                (0.18, 0.51), (0.095, 0.62), (0, 0.70)], segs=7)
+  | mat("Citron spore", color=(0.76, 0.97, 0.31), roughness=0.55,
+        emissive=(0.16, 0.23, 0.035))
+
+foot = revolve([(0, 0), (0.075, 0), (0.16, 0.08),
+                (0.18, 0.16), (0.11, 0.23), (0, 0.25)], segs=7)
+  | mat("Jade calyx", color=(0.19, 0.43, 0.29), roughness=0.80)
+
+# A pointed petal leans out from the centre. Repeat it every 120 degrees.
+husk_front = revolve([(0, 0.045), (0.085, 0.15), (0.112, 0.26),
+                      (0.075, 0.35), (0, 0.46)], segs=5)
+  | scale(0.73, 1.10, 1)
+  | rot(0, 33, 0)
+  | move(0.09, 0, 0.08)
+  | rot(0, 0, -48)
+  | mat("Rose husk", color=(0.87, 0.35, 0.51), roughness=0.78)
+
+husk_back_left = husk_front | rot(0, 0, 120)
+husk_back_right = husk_front | rot(0, 0, 240)
+
+crown_tip = revolve([(0, 0.52), (0.042, 0.565), (0.031, 0.64),
+                     (0, 0.72)], segs=5)
+  | move(0.10, 0, 0)
+  | rot(0, 0, -48)
+  | mat("Pale pollen", color=(0.96, 0.79, 0.44), roughness=0.62)
+crown_tip_left = crown_tip | rot(0, 0, 120)
+crown_tip_right = crown_tip | rot(0, 0, 240)

@@ -1,0 +1,39 @@
+# Cryon's power core. A cut ice crystal sits in a three-prong carrier.
+units("m")
+flat()
+
+carrier = revolve([(0, 0), (0.255, 0), (0.31, 0.07),
+                   (0.31, 0.15), (0.26, 0.21), (0, 0.21)], segs=9)
+  | mat("Polar steel", color=(0.21, 0.32, 0.46), metallic=0.48, roughness=0.54)
+
+seal = revolve([(0, 0.16), (0.22, 0.16), (0.235, 0.22),
+                (0.19, 0.27), (0, 0.27)], segs=9)
+  | mat("Ceramic insulator", color=(0.64, 0.76, 0.81), roughness=0.58)
+
+ice = revolve([(0, 0.18), (0.14, 0.24), (0.203, 0.43),
+               (0.16, 0.73), (0.092, 0.88), (0, 1.01)], segs=6)
+  | rot(0, 0, 22)
+  | mat("Glacial cyan", color=(0.26, 0.84, 0.98), metallic=0.12, roughness=0.28,
+        emissive=(0.03, 0.18, 0.24))
+
+ice_splinter = revolve([(0, 0), (0.067, 0.12), (0.051, 0.29), (0, 0.39)], segs=5)
+  | rot(0, 23, 0)
+  | move(0.116, 0.009, 0.26)
+  | rot(0, 0, -50)
+  | mat("Frost edge", color=(0.67, 0.93, 1), roughness=0.35)
+ice_splinter_left = ice_splinter | rot(0, 0, 157) | scale(1, 1, 0.83)
+
+# Angled prongs expose the crystal rather than covering it with a ring.
+clamp_front = extrude2d([(0.195, 0.115), (0.294, 0.115), (0.272, 0.36),
+                        (0.220, 0.42), (0.182, 0.37), (0.227, 0.29)], -0.041, 0.041)
+  | rot(90, 0, 0)
+  | rot(0, 0, -45)
+  | mat("Polar steel", color=(0.21, 0.32, 0.46), metallic=0.48, roughness=0.54)
+clamp_left = clamp_front | rot(0, 0, 120)
+clamp_right = clamp_front | rot(0, 0, 240)
+
+charge_tab = box(0.06, 0.07, 0.035, at=(0.298, 0, 0.135))
+  | rot(0, 0, -45)
+  | mat("Amber charge marker", color=(0.99, 0.63, 0.23), roughness=0.55)
+charge_tab_left = charge_tab | rot(0, 0, 120)
+charge_tab_right = charge_tab | rot(0, 0, 240)
