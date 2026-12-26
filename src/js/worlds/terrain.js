@@ -56,10 +56,11 @@ function terrainFeature(n, feature, radius) {
       const vein = edge * (1 - smooth(.07,.25,Math.abs(seam)));
       return [edge * shelf * 1.22, blend([.26,.22,.50],[.78,.45,.86],vein), Math.max(edge*.66,vein*.92)];
     }
-    case 'gardens': {
-      const terrace = .27 * (1-smooth(.76,1.04,r)) + .37 * (1-smooth(.48,.64,r)) + .44 * (1-smooth(.23,.38,r));
-      const rows = .5+.5*Math.cos(r*26 + x*3.1);
-      return [terrace, blend([.31,.57,.33],[.76,.76,.44], rows), edge*.75];
+    case 'pond': {
+      const basin = 1 - smooth(.70,1.05,r);
+      const causeway = smooth(.20,.52,Math.abs(y));
+      const bank = smooth(.68,.90,r) * (1 - smooth(.91,1.19,r));
+      return [(-.49 * basin + .31 * bank) * causeway, [.24,.62,.48], basin * causeway * .72];
     }
   }
   return null;
@@ -163,6 +164,10 @@ function terrainColor(n, scene, variation) {
     const shoulder = 1 - smooth(1.72, 2.60, road);
     const wear = 1 - smooth(.78, 1.79, road);
     color = blend(blend(color, shelf, shoulder * .53), track, wear * .81);
+  } else if (scene.spec.id === 'lumora') {
+    const shoulder = 1 - smooth(.92, 1.78, road);
+    const path = 1 - smooth(.57, 1.32, road);
+    color = blend(blend(color, shelf, shoulder * .40), track, path * .94);
   } else {
     color = blend(color, track, (1 - smooth(.32, 1.02, road)) * .78);
   }

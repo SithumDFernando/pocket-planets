@@ -1,3 +1,4 @@
+import { lumora, lumoraDetails } from './lumora-layout.js';
 import { vexora, vexoraDetails } from './vexora-layout.js';
 
 // Each destination owns its routes, terrain profile, props and collectibles.
@@ -57,19 +58,7 @@ export const worlds = [
     finds: [[-1.7,-1.1],[-3.4,-5.7],[3.9,-4.5],[-.5,-9,4],[2,-8,-6],
       [7,-2,-7],[-6,-4,-8],[-3,6,5]]
   },
-  {
-    id: 'lumora', name: 'Lumora', label: 'Home gardens', resource: 'Blooms', pickup: 'Bloom collected',
-    seed: 8111, phase: .9, relief: .72, swatch: '#92bd70',
-    sky: ['#3b4b51','#223648','#10182b'], glow: '#badd9b',
-    palette: [[.40,.59,.34],[.58,.73,.40],[.24,.46,.39],[.54,.68,.41],[.89,.76,.54]],
-    basin: [-4,-10,0], landing: [-2.95,.38], disembark: [-1.23,.56], hills: [[[5,-5],1.1,4],[[-6,-4],1.04,4],[[7,-8,-4],1.15,4.8],
-      [[3,6,-4],1.35,5], [[-5,5,0],.86,4]],
-    shelves: [[[1.8,-5.6],.81,1.68,4.2],[[-5,-6,-5],.8,1.07,3.8]],
-    routes: [[[0,0],[.3,-2.3],[1.8,-5.6],[4,-8,5],[5,-10,0],[1,-9,-6],[-5,-6,-5],[-8,-.3,-4]],
-      [[.3,-2.3],[-2.9,-2.6],[-4,-5.1],[-6.5,-7,1]]],
-    finds: [[.2,-2.1],[1.8,-5.6],[-4,-5.1],[4,-8,5],[1,-9,-6],
-      [-5,-6,-5],[-8,-.3,-4],[4,7,3]]
-  }
+  lumora
 ];
 
 export const worldDetails = {
@@ -103,14 +92,7 @@ export const worldDetails = {
       'Three fragments circle a glowing center. They turn in place when Zulu steps near.'
     ] }
   },
-  lumora: {
-    terrain: ['gardens', [-.3,-9.5,5.2], 5.1, 3.65, -.34],
-    landmark: [-5.5,-3.25,9.85],
-    resident: { name: 'Mira', at: [2.55,-1.25], lines: [
-      'The terraces catch the light all afternoon. I take the long way through the beds to pick the ripest blooms.',
-      'If you get turned around, look for the greenhouse roof. The village sits just beyond it.'
-    ] }
-  }
+  lumora: lumoraDetails
 };
 
 export const COUPLER = 1;

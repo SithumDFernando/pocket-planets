@@ -27,6 +27,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       resident: { ...details.resident, n: direction(details.resident.at) },
       spec, ship: spec.ship ? direction(spec.ship) : null, basin: direction(spec.basin),
       landing: spec.landing ? direction(spec.landing) : null,
+      disembark: spec.disembark ? direction(spec.disembark) : null,
       guide: spec.guide ? { n: direction(spec.guide), met: false } : null,
       trails: routeSegments(spec.routes, direction, spec.tracks, spec.radius),
       impact: spec.impact ? makeTerrainFeature(spec.impact, direction) : null,
@@ -292,7 +293,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       if (scene.gateAligned) { hint = 'Return to the ship and launch for Lumora.'; target = dock; }
       else { hint = 'Look for the broken purple ring above the fault.'; target = scene.landmark; }
     } else if (scene.spec.id === 'lumora') {
-      hint = scene.home ? 'You’re home. The gardens are open to explore.' : 'Find Mira near the garden path.';
+      hint = scene.home ? 'You’re home. The gardens are open to explore.' : 'Follow the warm path from the landing pad to Mira at the plaza.';
       target = scene.home ? null : resident.n;
     }
     if (hint) ui.say(hint+directionHint(target),5.5);
@@ -332,7 +333,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     } else if (scene.spec.id === 'nexaris') {
       text = scene.gateAligned ? 'The route to Lumora is open.' : 'Align the broken gate.';
     } else if (scene.spec.id === 'lumora') {
-      text = scene.home ? 'Journey complete.' : 'Find Mira in the gardens.';
+      text = scene.home ? 'Journey complete.' : 'Find Mira at the plaza.';
     }
     ui.setObjective(text, ship && scene.scanner && dock && recovered < loot.length);
   }
@@ -426,7 +427,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     } else if (shipStatus === 'nexaris') {
       ui.say('Align the gate to find the way to Lumora.');
     } else if (shipStatus === 'lumora') {
-      ui.say('You made it home. Mira is in the gardens.');
+      ui.say('You made it home. Mira is at the plaza.');
     } else if (missing === 0) {
       shipStatus = 'repaired';
       syncObjective();
@@ -543,7 +544,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     saveGame();
     const destination = getScene(spec);
     flight = {
-      from: activeScene, departureSite: parkedShip(), destination, n: bearing(...destination.spec.disembark),
+      from: activeScene, departureSite: parkedShip(), destination, n: destination.disembark,
       elapsed: 0, shot: 'departure', startZoom: input.zoom,
       arrivalZoom: Math.max(1, input.targetZoom / (activeScene.spec.defaultZoom ?? 1))
     };
@@ -613,9 +614,8 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     const spec = worlds.find(world => world.id === save.world);
     activateWorld(getScene(spec));
     const surfaceZoom = Number.isFinite(save.surfaceZoom) ? save.surfaceZoom : 1;
-    const zoom = spec.defaultZoom
-      ? save.vexoraZoom ?? surfaceZoom * spec.defaultZoom
-      : surfaceZoom;
+    const zoom = (spec.id === 'vexora' ? save.vexoraZoom : undefined) ??
+      surfaceZoom * (spec.defaultZoom ?? 1);
     input.setZoom(Number.isFinite(zoom) ? zoom : spec.defaultZoom ?? 1);
     input.snapZoom();
     if (activeScene.archive && save.cave && Number.isFinite(save.cave.x) && Number.isFinite(save.cave.y) &&
@@ -703,7 +703,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       rightHanded: input.rightHanded,
       zoom: input.targetZoom,
       surfaceZoom: insideArchive ? exteriorZoom[1] : input.targetZoom / (activeScene.spec.defaultZoom ?? 1),
-      ...(activeScene.spec.defaultZoom ? { vexoraZoom: input.targetZoom } : {}),
+      ...(activeScene.spec.id === 'vexora' ? { vexoraZoom: input.targetZoom } : {}),
       cave: cave ? { x: cave.x,y: cave.y,heading: cave.heading } : null,
       worlds: worldStates
     };

@@ -1,7 +1,8 @@
 import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js';
-import { beam, bevel, box, cream, hull, mint, navy, outward, tier } from '../geometry/mesh.js';
+import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js';
 import { shadow, surface, trailDistance } from './terrain.js';
 import { riftDirection, riftTrack } from './rift.js';
+import { decorateLumora } from './lumora.js';
 import { decorateVexora } from './vexora.js';
 
 function landingMarkers(scene) {
@@ -123,32 +124,6 @@ function anomaly(scene, n, size, variant) {
   }
 }
 
-function gardenTree(scene, n, size, variant) {
-  const [origin, axes] = place(scene, n, size * .16, size * .66);
-  const colors = [[.93,.55,.63],[.75,.73,.42],[.40,.67,.44]];
-  const tint = colors[variant % colors.length];
-  tier(scene.mesh, origin, axes, -.15, size * .96, size * .125, size * .075, 5, [.43,.32,.23]);
-  bevel(scene.mesh, local(origin, axes, .07, 0, size * 1.02), axes, [size*1.09,size*.87,size*.88], tint);
-  bevel(scene.mesh, local(origin, axes, -size*.30, .10, size*.88), axes,
-    [size*.52,size*.51,size*.51], scale(tint,.84));
-}
-
-function house(scene, n, size, variant) {
-  const [origin, axes] = place(scene, n, size * .53, size * .92);
-  const warmWhite = [.89,.81,.62];
-  const roof = variant === 0 ? [.74,.44,.39] : [.32,.57,.55];
-  const mesh = scene.mesh;
-  box(mesh, origin, axes, 0, 0, size*.36, size*.94, size*.85, size*.93, warmWhite);
-  const roofPoints = [[-.56,-.49,0],[.56,-.49,0],[.56,.49,0],[-.56,.49,0],[0,-.49,.42],[0,.49,.42]]
-    .map(p => scale(p, size));
-  // Give the roof hull a center inside the gable for consistent culling.
-  hull(mesh, local(origin, axes, 0, 0, size*.94), axes,
-    roofPoints.map(([x,y,z]) => [x, y, z - size*.1]),
-    [[0,1,2,3],[0,1,4],[2,3,5],[0,3,5,4],[1,2,5,4]], roof);
-  box(mesh, origin, axes, 0, -size*.44, size*.23, size*.24, .08, size*.42, navy);
-  box(mesh, origin, axes, size*.28, -size*.44, size*.54, size*.15, .07, size*.18, [.58,.77,.69], .2);
-}
-
 function canopyHouse(scene) {
   const mesh = scene.mesh;
   const [origin, axes] = place(scene, scene.landmark, 1.04, 1.37);
@@ -241,32 +216,9 @@ function fractureGate(scene) {
   crystal(mesh, local(origin,axes,0,.08,.85), axes, 0,0,1.10,.26,[.70,.44,.90],.22);
 }
 
-function greenhouse(scene) {
-  const mesh = scene.mesh;
-  const [origin, axes] = place(scene, scene.landmark, 1.22, 1.41);
-  const ivory = [.89,.82,.63];
-  const glass = [.37,.66,.61];
-  const dark = [.21,.36,.34];
-  const p = (x,y,z) => local(origin,axes,x,y,z);
-  box(mesh,origin,axes,0,0,.16,2.33,1.80,.36,ivory);
-  box(mesh,origin,axes,0,.04,.63,2.06,1.53,.75,glass,.14);
-  const roof = [[-1.1,-.83,-.24],[1.1,-.83,-.24],[1.1,.83,-.24],[-1.1,.83,-.24],[0,-.83,.34],[0,.83,.34]];
-  hull(mesh,p(0,0,1.20),axes,roof,[[0,1,2,3],[0,1,4],[2,3,5],[0,3,5,4],[1,2,5,4]],glass,.17);
-  for (const side of [-1,1]) {
-    for (const y of [-.82,0,.82]) {
-      beam(mesh,p(side*1.06,y,.30),p(side*1.06,y,1.00),.07,ivory);
-      beam(mesh,p(side*1.10,y,.97),p(0,y,1.56),.08,ivory);
-    }
-    beam(mesh,p(side*1.09,-.83,.95),p(side*1.09,.83,.95),.072,ivory);
-  }
-  beam(mesh,p(0,-.83,1.56),p(0,.83,1.56),.075,ivory);
-  box(mesh,origin,axes,0,-.82,.59,.43,.10,.59,dark);
-  box(mesh,origin,axes,0,-.88,.72,.28,.036,.18,[.67,.86,.66],.36);
-}
-
 const buildLandmark = {
   mycora: canopyHouse, aethron: archiveTemple,
-  cryon: weatherStation, nexaris: fractureGate, lumora: greenhouse
+  cryon: weatherStation, nexaris: fractureGate
 };
 
 const habitats = {
@@ -277,9 +229,7 @@ const habitats = {
   cryon: { model: crystalGarden, anchors: [[[-4.4,-4.45],1.46],[[2.25,-4.65],1.38],
     [[3.1,-5.8],.93],[[-4.1,-7.2,3],1.14],[[4,-8.3,0],1.59],[[3.2,-7,-6],1.18]] },
   nexaris: { model: anomaly, scatter: 63, anchors: [[[-5.1,-4.8],1.47],[[1,-4.8],1.65],[[2.65,-5.6],1.12],
-    [[-2.9,-7.45,5],1.62],[[5.6,-5.5,4],1.38],[[-6,-5,-4],1.51]] },
-  lumora: { model: gardenTree, anchors: [[[-1.9,-3.4],1.09],[[2.77,-3.55],.85],
-    [[4.65,-5.3],1.10],[[-4.2,-6.25],1.14],[[6,-7.2,5],1.34],[[-4.2,-5.7,-5],1.05]] }
+    [[-2.9,-7.45,5],1.62],[[5.6,-5.5,4],1.38],[[-6,-5,-4],1.51]] }
 };
 
 export function decorate(scene) {
@@ -289,6 +239,10 @@ export function decorate(scene) {
     return;
   }
   const { id, seed } = scene.spec;
+  if (id === 'lumora') {
+    decorateLumora(scene);
+    return;
+  }
   buildLandmark[id](scene);
   if (scene.archive) buildArchiveEntrance(scene);
   if (scene.landing) landingMarkers(scene);
@@ -309,11 +263,6 @@ export function decorate(scene) {
   if (id === 'aethron') {
     arch(scene, bearing(0,-4.7));
     arch(scene, bearing(5.8,-5.6,-4.2));
-  }
-  if (id === 'lumora') {
-    house(scene, bearing(.30,-5.4), 1.15, 0);
-    house(scene, bearing(3.55,-5.7), .88, 1);
-    house(scene, bearing(2.82,-7.05), .73, 0);
   }
   const rng = random(seed + 1192);
   for (let i = 0; i < scatter; i++) {
