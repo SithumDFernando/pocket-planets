@@ -11,7 +11,12 @@ The game is a standalone HTML file in [`src/index.html`](src/index.html), with a
 - **Begin journey** starts on Vexora. **Explore worlds** jumps to a planet for testing.
 - Drag the joystick to walk and pinch the play area to zoom.
 - **Continue journey** resumes the save in the same browser at this address. **Start over** clears the save after confirmation.
-- Read the [playtest guide](docs/PLAYTEST_GUIDE.md) for the current controls and focus.
+- Read the [playtest guide](docs/PLAYTEST_GUIDE.md) for the controls and testing focus.
+
+## Project context
+
+- The [V0.2 creative and prototype handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) records the original design direction and agreed versus open decisions. Its public copy omits personal account and service-credit details.
+- The [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) records recent changes, verification, and the next focus.
 
 ## GitHub Pages
 
