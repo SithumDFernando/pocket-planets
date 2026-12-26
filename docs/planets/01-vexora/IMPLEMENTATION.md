@@ -8,16 +8,16 @@ Coordinates are longitude and latitude in degrees. Zulu starts at [0, 0]. The la
 
 | Region | Center | What is built |
 | --- | --- | --- |
-| VEX-01 Crash site | [5, −4] | Existing damaged ship on a level pad with a shallow impact scar and scattered debris |
-| VEX-02 Frontier village | [−18, −6] | Six modular frontier buildings along a dusty main street with lamps, porches and fences |
-| VEX-03 Repair workshop | [−29, 16] | Garage, the salvage lift and Rivet, with barrels and fenced scrap outside |
-| VEX-04 Abandoned factory | [−62, −15] | Sawtooth roof, boarded opening, chimney, piping and a storage tank |
-| VEX-05 Salvage crater | [−104, −22] | Expanded crater profile with a walkable depression, boulders, wrecked machinery and the coupler on the rim approach |
-| VEX-06 Forgotten mansion | [151, −5] | Raised two-storey exterior with a tower, porch, shutter-dark windows and a fenced approach |
-| VEX-07 Mine entrance | [−155, −11] | Timber portal against a rocky rise with a warm lamp, boarded face and remnants of a mine cart and rails |
-| VEX-08 Dry wilderness | [76, 18] | Rock clusters and scattered dry alien plants where the paths split across the open terrain |
+| VEX-01 Crash site | [5, −8] | Existing damaged ship on a level pad with a shallow impact scar and scattered debris |
+| VEX-02 Frontier village | [−40, 32] | Six modular frontier buildings along a dusty main street with lamps, porches and fences |
+| VEX-03 Repair workshop | [−85, −32] | Garage, the salvage lift and Rivet, with barrels and fenced scrap outside |
+| VEX-04 Abandoned factory | [−130, 32] | Sawtooth roof, boarded opening, chimney, piping and a storage tank |
+| VEX-05 Salvage crater | [175, −32] | Expanded crater with a walkable depression, boulders, wrecked machinery and the coupler on the rim approach |
+| VEX-06 Forgotten mansion | [85, −32] | Raised two-storey exterior with a tower, porch, shutter-dark windows and a fenced approach |
+| VEX-07 Mine entrance | [130, 32] | Timber portal against a rocky rise with a warm lamp, boarded face and remnants of a mine cart and rails |
+| VEX-08 Dry wilderness | [40, 32] | Rock clusters and scattered dry alien plants where the paths split across the open terrain |
 
-The main street branches toward the workshop and the factory. The factory road leads around the crater rim toward the mine, while a thinner track cuts through the crater floor and rejoins it. The mine road passes around to the mansion, then through the wilderness to the crash site. Backcountry trails connect the village to the mine across the southern basin, the workshop to the mansion across the northern ridge, and both sides of the wilderness loop.
+The landmarks alternate between northern and southern belts and span nearly the whole globe. Their nearest center gap is now **29.9 m** (crash site to wilderness), up from **23.0 m** in the earlier spread; most adjacent regions are 33–42 m apart. Main roads branch between regions, while backcountry trails cross the southern basin, northern ridges and western open desert. Terrain hills and salvage scatter were moved with the new geography, and all eight pickups remain on clear ground.
 
 The village houses, garage, factory and mansion are 30% larger with matching footprint colliders. The salvage crater is wider and deeper. The spacecraft model and hull collision radius are 50% larger. Zulu, Rivet and the scattered movable salvage props keep their previous sizes. A temporary eye button enables a free orbit view that stops character movement and resets to the player view when switched off. The world picker is now an icon-only button.
 
@@ -35,3 +35,4 @@ Vexora opens in a closer portrait view. Pinch still zooms in and out, and Fit sh
 - Compared the terrain and scenery buffers, contact shadows, pickups and collision data for Mycora, Aethron, Cryon, Nexaris and Lumora against the previous commit. All five matched.
 - Tested in Chromium at 390 × 844 CSS pixels with mobile touch emulation. Reviewed the eight exteriors and exercised joystick movement, two-finger pinch, whole-planet Fit, save and resume, legacy save recovery, salvage pickup, repair and the flight to Mycora. The free view eye toggle, drag rotation, movement lock and return to the default player view also passed.
 - The test used a desktop browser with touch emulation. Physical-phone performance and exploratory route times still need a device playtest. The mansion, garage and mine are exterior landmarks in this prototype.
+- For the wider geography pass, a surface-distance check measured nearest region centers, sampled all road and trail waypoints against collision, and confirmed all eight pickups are reachable. A fresh 390 × 844 browser render could not be completed in this environment: the existing preview on port 3000 reports that WebGL is unavailable in the shared browser, and a second local preview could not bind to the occupied port. The prior mobile playtest above covers the original enlarged Vexora; the final region spread still needs a visual mobile recheck.

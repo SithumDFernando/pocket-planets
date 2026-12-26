@@ -17,40 +17,43 @@ export function districtPoint(site, x = 0, y = 0) {
 }
 
 export const districts = {
-  crash: [5, -4],
-  village: [-18, -6],
-  workshop: [-29, 16],
-  factory: [-62, -15],
-  crater: [-104, -22],
-  mine: [-155, -11],
-  mansion: [151, -5],
-  wilderness: [76, 18]
+  crash: [5, -8],
+  village: [-40, 32],
+  workshop: [-85, -32],
+  factory: [-130, 32],
+  crater: [175, -32],
+  mine: [130, 32],
+  mansion: [85, -32],
+  wilderness: [40, 32]
 };
 
 const { crash, village, workshop, factory, crater, mine, mansion, wilderness } = districts;
-// Each branch ends at an actual junction. Coordinates are longitude and latitude in degrees.
-const eastFork = [26, -8];
-const westVillage = [-30, -7];
-const worksJunction = [-54, -12];
-const craterOverlook = [-88, -15];
-const mineApproach = [-145, -15];
-const mansionTurn = [143, 3];
-const dryFork = [101, 18];
+const eastFork = [24, -15];
+const westVillage = [-56, 37];
+const worksJunction = [-103, -38];
+const craterOverlook = [-177, -23];
+const mineApproach = [151, -20];
+const mansionTurn = [107, 36];
+const dryFork = [54, -35];
 
 const roads = [
-  [[8,-7], [0,-6], village, westVillage],
-  [westVillage, [-43,-9], worksJunction, [-63,-10], [-71,-11], craterOverlook],
-  [westVillage, [-34,4], [-30,10], workshop],
-  [craterOverlook, [-97,-11], [-110,-14], [-124,-18], mineApproach, [-157,-18]],
-  [[-157,-18], [-174,-12], [172,-11], [158,-12], [145,-14]],
-  [[145,-14], [140,-7], mansionTurn, [124,13], dryFork, wilderness, [53,10], eastFork, [8,-7]]
+  [[9,-10], [0,-8], [-17,2], village, westVillage],
+  [westVillage, [-70,42], worksJunction, [-115,-7], factory],
+  [westVillage, [-60,12], [-73,-35], workshop],
+  [worksJunction, [-111,-45], [-121,-7], factory],
+  [factory, [-154,42], craterOverlook, [-176,7], crater],
+  [crater, [-177,-49], [155,-43], mineApproach, mine],
+  [mine, mansionTurn, [98,12], mansion],
+  [mansion, dryFork, wilderness, [31,39], eastFork, [10,2], crash]
 ];
 const tracks = [
-  [worksJunction, [-56,-23], [-65,-27], [-72,-28], [-85,-27], [-92,-24], crater, [-116,-23], [-124,-18]],
-  [westVillage, [-36,-25], [-56,-46], [-105,-51], [-142,-34], mineApproach],
-  [workshop, [-37,15], [-46,40], [-83,58], [-149,56], [164,31], mansionTurn],
-  [eastFork, [26,11], [40,25], [59,28], [67,18], wilderness],
-  [dryFork, [108,2], [123,-14], [145,-14]]
+  [worksJunction, [-106,-49], [-119,-51], [-133,-42], [-143,-14], craterOverlook],
+  [westVillage, [-65,49], [-87,53], [-112,47], factory],
+  [workshop, [-73,-49], [-55,-55], [-17,-54], [21,-39], eastFork],
+  [factory, [-148,8], [-166,-27], crater],
+  [craterOverlook, [-166,48], [163,53], [142,48], mansionTurn],
+  [mine, [117,48], [101,54], [77,48], dryFork],
+  [wilderness, [35,15], [22,-14], eastFork]
 ];
 
 // Index 1 is the existing drive coupler. The order and eight-bit save mask are stable.
@@ -62,25 +65,25 @@ export const vexora = {
   ship: crash, basin: crater,
   routes: roads, tracks,
   hills: [
-    [[21,-24],1.32,9], [[-8,27],1.65,10], [[-48,40],1.9,13],
-    [[-80,-34],1.6,10], [[-123,7],2.1,13], [[-161,-5],2.25,8.6],
-    [[158,5],1.12,9], [[111,30],2.13,12], [[62,37],1.68,11],
-    [[56,-28],1.76,15], [[-177,-46],2,13], [[-30,-55],1.4,11], [[-15,68],2.07,14]
+    [[-20,-31],1.32,9], [[-14,48],1.65,10], [[-64,53],1.9,13],
+    [[-70,-48],1.6,10], [[-112,1],2.1,13], [[-164,-48],2.25,8.6],
+    [[155,49],1.12,9], [[105,54],2.13,12], [[55,53],1.68,11],
+    [[51,-50],1.76,15], [[-174,-54],2,13], [[-30,-56],1.4,11], [[-12,67],2.07,14]
   ],
-  shelves: [[[143,-4],.97,4.2,8.7], [craterOverlook,.85,2.3,6.4]],
+  shelves: [[mansion,.97,4.2,8.7], [craterOverlook,.85,2.3,6.4]],
   pads: [
     [village,.16,8,11], [workshop,.37,5.8,8.8], [factory,.19,5.9,9.2],
-    [[-155,-13],.30,2.65,4.8]
+    [mine,.30,2.65,4.8]
   ],
-  impact: ['impact', [7,-2], 4.8, 1.51, .59],
-  finds: [[-7,-6], craterOverlook, [-27,10], [-69,-20],
-    [-103,-22], [145,-9], [-150,-16], [73,19]]
+  impact: ['impact', [7,-6], 4.8, 1.51, .59],
+  finds: [[-8,-11], craterOverlook, [-77,-28], [-135,38],
+    [177,-32], [130,39], [85,-43], [43,24]]
 };
 
 export const vexoraDetails = {
   terrain: ['crater', crater, 10.1, 8.3, -.17],
-  landmark: [-25.4,16],
-  resident: { name: 'Rivet', at: [-26,12.7], lines: [
+  landmark: [-87.5,-32],
+  resident: { name: 'Rivet', at: [-82,-30], lines: [
     'I keep the old salvage lift moving. The good parts turn up where the ground buckled around the impact.',
     'The crash site is downhill from here. See the orange wings? That’s your ship.'
   ] }

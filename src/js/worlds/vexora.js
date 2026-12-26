@@ -81,8 +81,8 @@ export function decorateVexora(scene) {
   dryPlant(scene,at(wilderness,2.6,-1.95),1.38,0);
   dryPlant(scene,at(wilderness,3.2,-1.65),.65,1);
 
-  for (const [longitude,latitude,side] of [[-30,-7,-1],[-54,-12,1],[-88,-15,1],[-145,-15,1],
-    [143,3,1],[101,18,1],[26,-8,-1],[-57,-46,1],[-83,58,1]]) {
+  for (const [longitude,latitude,side] of [[-56,37,-1],[-103,-38,1],[-151,42,1],[-151,-20,1],
+    [107,36,1],[54,-35,1],[24,-15,-1],[-87,-53,1],[-112,47,1]]) {
     const site = atSite(scene,at([longitude,latitude],.8,side*2.1));
     site.block(0,0,.38,.102,.12,.87,[.36,.27,.22]);
     site.block(0,0,.78,.55,.10,.22,[.62,.44,.29]);
