@@ -59,13 +59,14 @@ docs/                    Design and playtest notes
 - Preserve the six-world journey, title and save flows, and touch controls unless the task changes them. Retest affected paths at a phone-sized viewport.
 - Keep asset tooling and experimental outputs in `tools/assets/`. Review and verify assets before integrating them into gameplay.
 
-## Family playtest guidance
+## Gameplay direction rules
 
-Use these findings when planning or reviewing gameplay changes. The family enjoyed the premise and singled out the cave as a highlight.
+Use [family playtest feedback](docs/FAMILY_PLAYTEST_FEEDBACK.md) as design input. The rules below guide proposals and reviews while preserving the agreed design in the creative handoff.
 
-1. **Make each planet feel inhabited.** Build on each world's identity with distinctive scenery, characters, and local challenges that give players a reason to explore.
-2. **Give the journey more story beats.** Establish Zulu's backstory and motivation. Add meaningful discoveries, surprises, and turns along the route home so the story feels less predictable.
-3. **Give exploration more variety.** Vary terrain, routes, and landmark placement from planet to planet. Spread collectibles across several routes and landmarks so following one road or circling the landing site yields only a portion of them. Give pickups enough glow and contrast to stand out against bright and dark terrain.
-4. **Start at a modest zoom on phones.** Move the default camera closer while leaving a narrow band of visible space above the planet so players can still read its rotation. Check the framing in portrait. Keep pinch zoom available.
-5. **Develop each world's sound.** Give interactions and pickups recognizable sound effects. Use a quiet, distinct background theme on each planet to support its atmosphere.
-6. **Give players more ways to interact.** Explore more caves or other spaces with their own challenges, changing world conditions, and actions beyond walking and dialogue. Consider equipment, tools, and enemy encounters as possibilities to playtest.
+- Keep each world visually and spatially distinct. Vary terrain, landmarks, routes, and collectible placement. Avoid making one road or the landing area the source of most collectibles.
+- Make collectibles readable against both light and dark terrain. Check their contrast and visibility at phone scale.
+- Keep the default portrait camera close enough to reveal the planet's curved edge and rotation, while leaving a slim band of surrounding space visible. Preserve pinch zoom.
+- Ground story changes in Zulu's homeward mission. Add a meaningful discovery or story turn only when it strengthens that journey.
+- Give worlds distinct atmosphere through optional local spaces, challenges, characters, and audio. Build on the cave playtest response when exploring underground or other enclosed areas.
+- Treat equipment, weapons, combat, and broader world dynamics as ideas to explore through small playable tests. Do not add them solely because they appear in playtest feedback.
+- Preserve agreed creative decisions and mark unresolved proposals as open until the creator approves them. Do not convert feedback into canon or add gameplay features during architecture-only work.
