@@ -14,21 +14,25 @@ export const FLIGHT_END = 5.22;
 export function createJourney({ ui, input, clock, reducedMotion, saveGame, resetTiming, refreshSky }) {
   const scenes = new Map();
   let savedWorldStates = {};
+  let shipStatus = 'damaged';
   function getScene(spec) {
     if (scenes.has(spec.id)) return scenes.get(spec.id);
     const details = worldDetails[spec.id];
+    const direction = spec.direction || (position => bearing(...position));
     const scene = {
-      feature: makeTerrainFeature(details.terrain),
-      landmark: bearing(...details.landmark),
+      feature: makeTerrainFeature(details.terrain, direction),
+      landmark: direction(details.landmark),
       scanner: false, scanEnds: 0, gateAligned: false, home: false,
-      archive: details.archiveEntrance ? { n: bearing(...details.archiveEntrance), clue: false, restored: false } : null,
-      resident: { ...details.resident, n: bearing(...details.resident.at) },
-      spec, ship: spec.ship ? bearing(...spec.ship) : null, basin: bearing(...spec.basin),
-      landing: spec.landing ? bearing(...spec.landing) : null,
-      guide: spec.guide ? { n: bearing(...spec.guide), met: false } : null,
-      trails: routeSegments(spec.routes),
-      hills: spec.hills.map(([position, ...profile]) => [bearing(...position), ...profile]),
-      shelves: spec.shelves.map(([position, ...profile]) => [bearing(...position), ...profile]),
+      archive: details.archiveEntrance ? { n: direction(details.archiveEntrance), clue: false, restored: false } : null,
+      resident: { ...details.resident, n: direction(details.resident.at) },
+      spec, ship: spec.ship ? direction(spec.ship) : null, basin: direction(spec.basin),
+      landing: spec.landing ? direction(spec.landing) : null,
+      guide: spec.guide ? { n: direction(spec.guide), met: false } : null,
+      trails: routeSegments(spec.routes, direction, spec.tracks, spec.radius),
+      impact: spec.impact ? makeTerrainFeature(spec.impact, direction) : null,
+      pads: (spec.pads || []).map(([position, ...profile]) => [direction(position), ...profile]),
+      hills: spec.hills.map(([position, ...profile]) => [direction(position), ...profile]),
+      shelves: spec.shelves.map(([position, ...profile]) => [direction(position), ...profile]),
       vertices: [], mesh: [], shadows: [], obstacles: [], loot: [],
       recovered: 0, player: newPlayer()
     };
@@ -37,18 +41,17 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     if (scene.archive) scene.archive.height = landscape(scene.archive.n, scene);
     buildTerrain(scene);
     scene.loot = spec.finds.map(position => {
-      const n = bearing(...position);
+      const n = direction(position);
       return { n, ground: surface(n, scene), axes: frameAt(n), taken: false };
     });
     decorate(scene);
     scene.mesh = new Float32Array(scene.mesh);
     scene.shadows = new Float32Array(scene.shadows);
-    restoreWorldState(scene, savedWorldStates[spec.id], clock.time);
+    restoreWorldState(scene, savedWorldStates[spec.id], clock.time, parkedShip(scene));
     scenes.set(spec.id, scene);
     return scene;
   }
   let activeScene = getScene(worlds[0]);
-  let shipStatus = 'damaged';
   let fueledAt = null;
   let flight = null;
   function parkedShip(scene = activeScene) {
@@ -235,7 +238,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
 
   function directionHint(target) {
     const {n,right} = activeScene.player;
-    if (!target || distance(target,n)<1.65) return '';
+    if (!target || distance(target,n,activeScene.spec.radius)<1.65) return '';
     const dx = dot(target,right);
     const dy = dot(target,cross(n,right));
     if (Math.hypot(dx,dy) < .02) return ' Walk around the planet to look for it.';
@@ -452,7 +455,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     let nearest = Infinity;
     for (const [target, n, range, leave] of candidates) {
       if (!n) continue;
-      const gap = distance(n,player.n);
+      const gap = distance(n,player.n,scene.spec.radius);
       if (gap < nearest && gap < (target === previous ? leave : range)) {
         nearest = gap;
         contextTarget = target;
@@ -480,7 +483,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     const scene = activeScene;
     let collected = false;
     for (const [index, item] of scene.loot.entries()) {
-      if (item.taken || distance(item.n, scene.player.n) >= .72) continue;
+      if (item.taken || distance(item.n, scene.player.n, scene.spec.radius) >= .72) continue;
       item.taken = true;
       scene.recovered++;
       collected = true;
@@ -505,8 +508,14 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
   }
   function activateWorld(scene) {
     input.clearInput();
+    const previousDefault = activeScene.spec.defaultZoom ?? 1;
     activeScene = scene;
     const { player, spec } = scene;
+    const defaultZoom = spec.defaultZoom ?? 1;
+    if (defaultZoom !== previousDefault) {
+      input.setZoom(input.targetZoom * defaultZoom / previousDefault);
+      input.snapZoom();
+    }
     player.previousN = player.n;
     player.previousRight = player.right;
     player.gait = 0;
@@ -535,7 +544,8 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     const destination = getScene(spec);
     flight = {
       from: activeScene, departureSite: parkedShip(), destination, n: bearing(...destination.spec.disembark),
-      elapsed: 0, shot: 'departure', startZoom: input.zoom
+      elapsed: 0, shot: 'departure', startZoom: input.zoom,
+      arrivalZoom: Math.max(1, input.targetZoom / (activeScene.spec.defaultZoom ?? 1))
     };
     if (reducedMotion.matches) {
       finishFlight();
@@ -595,13 +605,18 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     savedWorldStates = Object.fromEntries(worlds
       .filter(spec => save.worlds[spec.id] && typeof save.worlds[spec.id] === 'object')
       .map(spec => [spec.id,save.worlds[spec.id]]));
-    for (const scene of scenes.values()) restoreWorldState(scene, savedWorldStates[scene.spec.id], clock.time);
     shipStatus = save.ship;
+    for (const scene of scenes.values()) {
+      restoreWorldState(scene, savedWorldStates[scene.spec.id], clock.time, parkedShip(scene));
+    }
     if (shipStatus === 'landed' && save.refueled === true) fueledAt = clock.time-FUEL_FILL_SECONDS;
     const spec = worlds.find(world => world.id === save.world);
     activateWorld(getScene(spec));
     const surfaceZoom = Number.isFinite(save.surfaceZoom) ? save.surfaceZoom : 1;
-    input.setZoom(surfaceZoom);
+    const zoom = spec.defaultZoom
+      ? save.vexoraZoom ?? surfaceZoom * spec.defaultZoom
+      : surfaceZoom;
+    input.setZoom(Number.isFinite(zoom) ? zoom : spec.defaultZoom ?? 1);
     input.snapZoom();
     if (activeScene.archive && save.cave && Number.isFinite(save.cave.x) && Number.isFinite(save.cave.y) &&
         caveCanStand(save.cave.x,save.cave.y)) {
@@ -635,9 +650,9 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     for (const scene of scenes.values()) resetWorldProgress(scene);
     shipStatus = 'damaged';
     fueledAt = null;
-    input.setZoom(1);
-    input.snapZoom();
     activateWorld(getScene(worlds[0]));
+    input.setZoom(activeScene.spec.defaultZoom ?? 1);
+    input.snapZoom();
   }
 
   function syncForecast() {
@@ -687,7 +702,8 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       refueled: shipStatus === 'landed' && fueledAt !== null,
       rightHanded: input.rightHanded,
       zoom: input.targetZoom,
-      surfaceZoom: insideArchive ? exteriorZoom[1] : input.targetZoom,
+      surfaceZoom: insideArchive ? exteriorZoom[1] : input.targetZoom / (activeScene.spec.defaultZoom ?? 1),
+      ...(activeScene.spec.defaultZoom ? { vexoraZoom: input.targetZoom } : {}),
       cave: cave ? { x: cave.x,y: cave.y,heading: cave.heading } : null,
       worlds: worldStates
     };

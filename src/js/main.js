@@ -38,6 +38,7 @@ function startGame() {
     knob: document.getElementById('knob'),
     fit: document.getElementById('fit'),
     inArchive: () => journey.insideArchive,
+    surfaceZoomLimit: () => journey?.activeScene.spec.maxZoom,
     stopPlayer: () => journey.stopPlayer(),
     pointerBlocked: () => journey.inTransit || ui.sessionOpen,
     keyboardBlocked: () => ui.titleOpen || journey.inTransit || ui.dialogOpen,
@@ -49,6 +50,8 @@ function startGame() {
       ui, input, clock, reducedMotion, saveGame, resetTiming,
       refreshSky: () => renderer.paintCurrentSky()
     });
+    input.setZoom(journey.activeScene.spec.defaultZoom ?? 1);
+    input.snapZoom();
     renderer = createRenderer({ gl, world, sky, journey, input, clock, reducedMotion });
     startRenderer();
     ui.initializeSession();

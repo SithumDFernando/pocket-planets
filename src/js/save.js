@@ -1,5 +1,5 @@
-import { clamp, tangent, TAU, unit } from './math.js';
-import { newPlayer } from './player.js';
+import { clamp, frameAt, local, scale, tangent, TAU, unit, UP } from './math.js';
+import { clearSurface, newPlayer } from './player.js';
 import { shipLocation, worlds } from './worlds/definitions.js';
 import { weatherPhase, WEATHER_CYCLE } from './worlds/rift.js';
 
@@ -7,12 +7,28 @@ const SAVE_KEY = 'zulu.micro-planet.journey';
 const SAVE_VERSION = 1;
 const SAVABLE_SHIP_STATES = Object.keys(shipLocation);
 
-export function restoreWorldState(scene, data, time) {
+function restoredDirection(n, scene, ship) {
+  const { radius } = scene.spec;
+  if (!radius || clearSurface(n, scene, ship)) return n;
+  // A v1 position can now be under scenery. Find the nearest clear ground around it.
+  const axes = frameAt(n);
+  const origin = scale(n, radius);
+  for (let gap = .5; gap <= 6; gap += .5) {
+    for (let i = 0; i < 16; i++) {
+      const angle = i * TAU / 16;
+      const candidate = unit(local(origin, axes, gap * Math.cos(angle), gap * Math.sin(angle), 0));
+      if (clearSurface(candidate, scene, ship)) return candidate;
+    }
+  }
+  return UP;
+}
+
+export function restoreWorldState(scene, data, time, ship) {
   if (!data || typeof data !== 'object') return;
   const usableVector = vector => Array.isArray(vector) && vector.length === 3 &&
     vector.every(Number.isFinite) && Math.hypot(...vector) >= .5 && Math.hypot(...vector) <= 1.5;
   if (usableVector(data.n)) {
-    const n = unit(data.n);
+    const n = restoredDirection(unit(data.n), scene, ship);
     const player = newPlayer(n);
     if (usableVector(data.right)) {
       const right = tangent(data.right,n);

@@ -7,6 +7,7 @@ import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js';
 import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js';
 import { shadow, surface } from './worlds/terrain.js';
 
+const neutralTint = [1,1,1];
 const transitSky = { sky: ['#25374b','#121e34','#090e1e'] };
 
 const footprintTints = {
@@ -38,17 +39,19 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     uniform vec3 uUp;
     uniform vec3 uDepth;
     uniform vec3 uLight;
+    uniform vec3 uTerrainTint;
+    uniform float uDepthRange;
     uniform vec2 uScale;
     uniform vec2 uOffset;
     varying mediump vec4 vColor;
     void main() {
       gl_Position = vec4(dot(aPosition, uRight) * uScale.x + uOffset.x,
                          dot(aPosition, uUp) * uScale.y + uOffset.y,
-                         -dot(aPosition, uDepth) / 17.0, 1.0);
+                         -dot(aPosition, uDepth) / uDepthRange, 1.0);
       float key = max(0.0, dot(uLight, aNormal));
       float fill = max(0.0, dot(uDepth, aNormal));
       vec3 lighting = vec3(.45, .52, .59) + vec3(.63, .55, .44) * key + .12 * fill;
-      vec3 tint = mix(aTint * lighting, aTint, aUnlit);
+      vec3 tint = mix(aTint * lighting * uTerrainTint, aTint, aUnlit);
       vColor = vec4(tint, aAlpha);
     }
   `;
@@ -106,7 +109,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     );
     for (const { index } of attributes) gl.enableVertexAttribArray(index);
     const uniforms = {};
-    for (const name of ['Right', 'Up', 'Depth', 'Light', 'Scale', 'Offset']) {
+    for (const name of ['Right', 'Up', 'Depth', 'Light', 'TerrainTint', 'DepthRange', 'Scale', 'Offset']) {
       uniforms[name] = gl.getUniformLocation(program, 'u' + name);
     }
     gl.enable(gl.DEPTH_TEST);
@@ -218,7 +221,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     gl.drawArrays(gl.TRIANGLES, 0, mesh.length / COMPONENTS);
   }
 
-  function setCamera(right, up, depth, pixelsPerUnit, centerY, centerX = view.width*.5) {
+  function setCamera(right, up, depth, pixelsPerUnit, centerY, centerX = view.width*.5, depthRange = 17) {
     const light = unit(add(scale(right, -.55), add(scale(up, .70), scale(depth, .65))));
     view.depth = depth;
     view.right = right;
@@ -228,6 +231,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     gl.uniform3fv(uniforms.Up, up);
     gl.uniform3fv(uniforms.Depth, depth);
     gl.uniform3fv(uniforms.Light, light);
+    gl.uniform1f(uniforms.DepthRange, depthRange);
     const size = pixelsPerUnit * 2;
     gl.uniform2f(uniforms.Scale, size / view.width, size / view.height);
     gl.uniform2f(uniforms.Offset,2*centerX/view.width-1,1-2*centerY/view.height);
@@ -235,20 +239,28 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
 
   function planetCamera(scene, n, right, magnification) {
     const north = cross(n, right);
-    const depth = unit(add(scale(n, .80), scale(north, -.60)));
+    const tilt = scene.spec.defaultZoom ? .74 : .80;
+    const depth = unit(add(scale(n, tilt), scale(north, -Math.sqrt(1 - tilt * tilt))));
     const up = cross(depth, right);
     // Keep the camera's surface anchor still when the planet is enlarged.
-    const pixels = view.radius / RADIUS;
+    const radius = scene.spec.radius ?? RADIUS;
+    const pixels = view.radius / radius;
     const groundY = dot(surface(n, scene), up) * pixels;
-    setCamera(right, up, depth, pixels * magnification, view.y + groundY * (magnification - 1));
+    const frameOffset = scene.spec.defaultZoom
+      ? view.height * .064 * smooth(1, scene.spec.defaultZoom, magnification)
+      : 0;
+    setCamera(right, up, depth, pixels * magnification, view.y + groundY * (magnification - 1) + frameOffset,
+      view.width * .5, radius + 7);
   }
 
   function drawBatches(scene) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (scene) {
       uploadScene(scene);
+      gl.uniform3fv(gpu.uniforms.TerrainTint, scene.spec.twilight ?? neutralTint);
       drawBuffer(gpu.terrain, scene.mesh);
     }
+    gl.uniform3fv(gpu.uniforms.TerrainTint, neutralTint);
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     if (scene) drawBuffer(gpu.shadows, scene.shadows);
@@ -327,7 +339,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
   }
 
   function renderFlight() {
-    const { from, departureSite, destination, shot, elapsed, n: landingPlayer, startZoom } = journey.flight;
+    const { from, departureSite, destination, shot, elapsed, n: landingPlayer, startZoom, arrivalZoom } = journey.flight;
     animatedMesh.length = animatedShadows.length = animatedGlows.length = 0;
     if (shot === 'cruise') {
       const p = (elapsed - DEPART_END) / (CRUISE_END - DEPART_END);
@@ -356,7 +368,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     const n = unit(blend(a, b, settle));
     const baseRight = departure ? scene.player.right : frameAt(landingPlayer)[0];
     const right = unit(tangent(baseRight, n));
-    const magnification = departure ? mix(startZoom, .85, settle) : mix(.90, input.zoom, settle);
+    const magnification = departure ? mix(startZoom, .85, settle) : mix(.90, arrivalZoom, settle);
     planetCamera(scene, n, right, magnification);
     const origin = add(surface(site, scene), scale(site, altitude));
     appendShip(animatedMesh, origin, pitchedShip(site, tilt), true, thrust, false, clock.time);

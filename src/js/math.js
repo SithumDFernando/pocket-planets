@@ -18,7 +18,7 @@ export const smooth = (low, high, x) => {
 };
 export const damp = (rate, dt) => 1 - Math.exp(-rate * dt);
 export const bearing = (x, y, z = RADIUS) => unit([x, y, z]);
-export const distance = (a, b) => RADIUS * Math.hypot(...sub(a, b));
+export const distance = (a, b, radius = RADIUS) => radius * Math.hypot(...sub(a, b));
 export function random(seed) {
   return () => {
     seed = (1664525 * seed + 1013904223) >>> 0;

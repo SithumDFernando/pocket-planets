@@ -1,20 +1,8 @@
+import { vexora, vexoraDetails } from './vexora-layout.js';
+
 // Each destination owns its routes, terrain profile, props and collectibles.
 export const worlds = [
-  {
-    id: 'vexora', name: 'Vexora', label: 'Forgotten junkyard', resource: 'Salvage', pickup: 'Salvage recovered',
-    seed: 852, phase: 0, relief: 1, swatch: '#b97550',
-    sky: ['#253a49','#172432','#0c121d'], glow: '#6fa7ab',
-    palette: [[.55,.37,.30],[.76,.47,.32],[.23,.43,.45],[.68,.48,.37],[.86,.65,.44]],
-    basin: [1.3,-13,1.6], ship: [3.45,-2.3],
-    hills: [[[-7,2],1.2,3.8],[[6,-9,4],1.3,4], [[-6,-9,-2],.95,4.2],
-      [[4,2,-9],1.25,5],[[3,8,3],.85,4.5],[[-5,5,-10],.95,4.4]],
-    shelves: [[[-3.8,-5.45],1.37,1.13,3.75],[[2,-8.6,-5.15],.83,.96,3.45]],
-    routes: [[[3.9,-3],[1.75,-.92],[0,0],[-2.35,-.8],[-4.8,-2.25],[-5.1,-4.1],
-      [-4.5,-5.25],[-3.8,-5.45],[-3.05,-6.55],[-2.1,-8.8],[2.8,-10,4]],
-      [[2.8,-10,4],[3.55,-9,-1],[2,-8.6,-5.15],[-2.8,-6.5,-8],[-7,-.5,-7],[-8,4,-2]]],
-    finds: [[-2.05,-.90],[-3.75,-5.90],[5.8,-7.5,6],[2,-12,1.4],[2,-8.6,-5.15],
-      [-5.4,-3.2,-10],[-6.8,4.5,-4],[2.6,7,4]]
-  },
+  vexora,
   {
     id: 'mycora', name: 'Mycora', label: 'Living forest', resource: 'Spores', pickup: 'Spore collected',
     seed: 1573, phase: -.9, relief: 1.22, swatch: '#3c916a',
@@ -85,14 +73,7 @@ export const worlds = [
 ];
 
 export const worldDetails = {
-  vexora: {
-    terrain: ['crater', [2.1,-10.6,4.4], 3.65, 3.48, -.17],
-    landmark: [6.85,-5.9,8.5],
-    resident: { name: 'Rivet', at: [2.95,2.05], lines: [
-      'I keep the old salvage lift moving. The good parts turn up where the ground buckled around the impact.',
-      'The crash site is downhill from here. See the orange wings? That’s your ship.'
-    ] }
-  },
+  vexora: vexoraDetails,
   mycora: {
     terrain: ['hollow', [2.8,-10.3,3.35], 4.5, 3.95, .45],
     landmark: [5.15,-5.8,9.8],

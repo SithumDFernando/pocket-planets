@@ -5,12 +5,12 @@ export const COMPONENTS = 11;
 export function triangle(mesh, a, b, c, color, alpha = 1, unlit = 0) {
   const normal = unit(cross(sub(b, a), sub(c, a)));
   for (const [i, v] of [a, b, c].entries()) {
-    mesh.push(...v, ...normal, ...color, Array.isArray(alpha) ? alpha[i] : alpha, unlit);
+    mesh.push(...v, ...normal, ...(Array.isArray(color[0]) ? color[i] : color), Array.isArray(alpha) ? alpha[i] : alpha, unlit);
   }
 }
 export function outward(mesh, a, b, c, origin, color, alpha, unlit) {
   if (dot(cross(sub(b, a), sub(c, a)), sub(a, origin)) < 0) {
-    triangle(mesh, a, c, b, color, Array.isArray(alpha) ? [alpha[0], alpha[2], alpha[1]] : alpha, unlit);
+    triangle(mesh, a, c, b, Array.isArray(color[0]) ? [color[0], color[2], color[1]] : color, Array.isArray(alpha) ? [alpha[0], alpha[2], alpha[1]] : alpha, unlit);
   } else {
     triangle(mesh, a, b, c, color, alpha, unlit);
   }

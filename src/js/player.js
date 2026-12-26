@@ -1,4 +1,4 @@
-import { add, cross, damp, distance, dot, frameAt, mix, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js';
+import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js';
 import { HULL_RADIUS } from './geometry/ship.js';
 import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js';
 import { riftCrossing, riftIsOpen } from './worlds/rift.js';
@@ -18,16 +18,35 @@ function stepTo(n, dir, angle) {
   return unit(add(scale(n, Math.cos(angle)), scale(dir, Math.sin(angle))));
 }
 
+function obstacleGap(n, obstacle, radius) {
+  const { n: center, size, footprint } = obstacle;
+  if (!footprint) return distance(n, center, radius) - size;
+  // Use the same tangent frame as the model's rectangle, on its own hemisphere.
+  if (dot(n, center) < .9) return Infinity;
+  const [right, forward, halfWidth, halfLength] = footprint;
+  return Math.max(Math.abs(dot(n, right)) * radius - halfWidth,
+    Math.abs(dot(n, forward)) * radius - halfLength);
+}
+
+export function clearSurface(n, scene, ship) {
+  const radius = scene.spec.radius ?? RADIUS;
+  return (!ship || distance(n, ship, radius) >= HULL_RADIUS + BODY_RADIUS) &&
+    scene.obstacles.every(obstacle => obstacleGap(n, obstacle, radius) >= BODY_RADIUS);
+}
+
 function walkable(from, next, travel, baseRadius, scene, ship, time) {
   const rift = scene.rift;
   if (riftCrossing(from,next,rift) && !riftIsOpen(rift, time)) return false;
   if (Math.abs(groundRadius(next, scene) - baseRadius) > travel * 1.42) return false;
-  const blocks = (n, size) => {
-    const closest = distance(next, n);
-    return closest < size + BODY_RADIUS && closest < distance(from, n);
-  };
-  if (ship && blocks(ship, HULL_RADIUS)) return false;
-  return !scene.obstacles.some(({ n, size }) => blocks(n, size));
+  const radius = scene.spec.radius ?? RADIUS;
+  if (ship) {
+    const gap = distance(next, ship, radius);
+    if (gap < HULL_RADIUS + BODY_RADIUS && gap < distance(from, ship, radius)) return false;
+  }
+  return !scene.obstacles.some(obstacle => {
+    const gap = obstacleGap(next, obstacle, radius);
+    return gap < BODY_RADIUS && gap < obstacleGap(from, obstacle, radius);
+  });
 }
 
 function acceleratePlayer(player, dt, input) {

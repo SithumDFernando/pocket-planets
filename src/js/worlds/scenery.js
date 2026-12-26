@@ -1,7 +1,8 @@
 import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js';
-import { amber, beam, bevel, box, cream, hull, mint, navy, outward, tier } from '../geometry/mesh.js';
+import { beam, bevel, box, cream, hull, mint, navy, outward, tier } from '../geometry/mesh.js';
 import { shadow, surface, trailDistance } from './terrain.js';
 import { riftDirection, riftTrack } from './rift.js';
+import { decorateVexora } from './vexora.js';
 
 function landingMarkers(scene) {
   const n = scene.landing;
@@ -14,51 +15,6 @@ function landingMarkers(scene) {
       box(scene.mesh, origin, axes, side * 1.36, end * .99, .023, .09, .39, .035, paint, .19);
     }
   }
-}
-
-function addRock(scene, n, width, height, tint, angle, solid = true) {
-  const origin = surface(n, scene);
-  const [a, b] = frameAt(n);
-  const x = add(scale(a, Math.cos(angle)), scale(b, Math.sin(angle)));
-  const axes = [x, cross(n, x), n];
-  const points = [
-    [-.53,-.37,-.11],[.22,-.51,-.11],[.52,-.10,-.11],
-    [.38,.39,-.11],[-.38,.48,-.11],[-.28,-.18,.72],
-    [.14,-.32,1],[.32,.18,.60],[-.15,.31,.84]
-  ].map(([x,y,z]) => [x * width, y * width, z * height]);
-  hull(scene.mesh, origin, axes, points,
-    [[4,3,2,1,0],[0,1,6,5],[1,2,7,6],[2,3,7],[3,4,8,7],[4,0,5,8],[5,6,7,8]], tint);
-  shadow(scene.shadows, n, width * .74, width * .68, .33, [.06, -.08], scene);
-  if (solid) scene.obstacles.push({ n, size: width * .46 });
-}
-
-function addMarker(scene, n, angled = false) {
-  const origin = surface(n, scene);
-  const axes = frameAt(n);
-  box(scene.mesh, origin, axes, 0, 0, .23, .13, .15, .51, navy);
-  box(scene.mesh, origin, axes, 0, 0, .52, .20, .18, .13, amber, .24);
-  if (angled) box(scene.mesh, origin, axes, 0, -.012, .60, .23, .20, .035, cream);
-}
-
-function decorateVexora(scene) {
-  const rng = random(4025);
-  const tints = [[.27,.43,.45],[.32,.51,.50],[.58,.40,.31],[.66,.45,.32]];
-  for (let i = 0; i < 98; i++) {
-    const n = randomDirection(rng);
-    const size = .25 + rng() * .73;
-    const angle = rng() * TAU;
-    if (distance(n, UP) < 1.8 || distance(n, scene.ship) < 2.25 ||
-        distance(n, scene.landmark) < 1.72 || distance(n, scene.resident.n) < 1.05 ||
-        distance(n, scene.shelves[0][0]) < 1.45 || distance(n, scene.shelves[1][0]) < 1.35 ||
-        trailDistance(n, scene) < 1.04 || scene.loot.some(item => distance(n, item.n) < .91)) continue;
-    addRock(scene, n, size, size * (.45 + rng() * .55), tints[i % 4], angle, size > .44);
-  }
-  addRock(scene, bearing(-5.9, -4.4), 1.23, .95, tints[0], .64);
-  addRock(scene, bearing(-6.8, -3.9), .55, .48, tints[1], 1.25);
-  addRock(scene, bearing(.68, -4.15), 1.11, .86, tints[1], 2.18);
-  addRock(scene, bearing(1.57, -4.86), .65, .54, tints[0], .2);
-  for (const n of [bearing(2.85,-3.83), bearing(4.07,-3.42), bearing(-4.8,-5.75),
-    bearing(-5.55,-4.35), bearing(-3.05,-5.9), bearing(3.15,-8.8,-4.5)]) addMarker(scene, n, true);
 }
 
 function randomDirection(rng) {
@@ -193,26 +149,6 @@ function house(scene, n, size, variant) {
   box(mesh, origin, axes, size*.28, -size*.44, size*.54, size*.15, .07, size*.18, [.58,.77,.69], .2);
 }
 
-function salvageLift(scene) {
-  const mesh = scene.mesh;
-  const [origin, axes] = place(scene, scene.landmark, 1.27, 1.20);
-  const p = (x,y,z) => local(origin, axes, x,y,z);
-  const iron = [.33,.38,.40];
-  const orange = [.91,.55,.25];
-  box(mesh, origin, axes, 0, .1, .39, 2.08, 1.34, .93, iron);
-  box(mesh, origin, axes, 0, -.58, .41, 1.0, .12, .72, [.19,.23,.24]);
-  box(mesh, origin, axes, -.12, .05, .92, 2.24, 1.49, .18, [.65,.50,.33]);
-  for (const side of [-1,1]) {
-    box(mesh, origin, axes, side*.83, -.67, .49, .23,.12,.88, orange);
-    beam(mesh, p(side*.86,.45,.12), p(side*.86,.45,1.92), .20, iron);
-    beam(mesh, p(side*.86,-.25,1.01), p(side*.86,.45,1.65), .12, orange);
-  }
-  beam(mesh, p(-1.24,.45,1.91), p(1.63,.45,1.91), .25, orange);
-  beam(mesh, p(1.44,.45,1.84),p(1.44,.45,.98),.072,iron);
-  box(mesh, origin, axes, 1.44,.45,.89,.36,.31,.24,iron);
-  box(mesh, origin, axes, 0,-.66,.74,.62,.045,.08,mint,.36);
-}
-
 function canopyHouse(scene) {
   const mesh = scene.mesh;
   const [origin, axes] = place(scene, scene.landmark, 1.04, 1.37);
@@ -329,7 +265,7 @@ function greenhouse(scene) {
 }
 
 const buildLandmark = {
-  vexora: salvageLift, mycora: canopyHouse, aethron: archiveTemple,
+  mycora: canopyHouse, aethron: archiveTemple,
   cryon: weatherStation, nexaris: fractureGate, lumora: greenhouse
 };
 
@@ -347,14 +283,14 @@ const habitats = {
 };
 
 export function decorate(scene) {
-  buildLandmark[scene.spec.id](scene);
-  if (scene.archive) buildArchiveEntrance(scene);
   scene.obstacles.push({ n: scene.resident.n, size: .34 });
   if (scene.ship) {
     decorateVexora(scene);
     return;
   }
   const { id, seed } = scene.spec;
+  buildLandmark[id](scene);
+  if (scene.archive) buildArchiveEntrance(scene);
   if (scene.landing) landingMarkers(scene);
   if (scene.rift) addRiftCrossing(scene);
   if (scene.guide) {

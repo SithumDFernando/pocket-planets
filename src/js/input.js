@@ -1,6 +1,6 @@
 import { clamp, damp, mix } from './math.js';
 
-export function createInput({ game, pad, knob, fit, inArchive, stopPlayer, pointerBlocked, keyboardBlocked, onAction }) {
+export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit, stopPlayer, pointerBlocked, keyboardBlocked, onAction }) {
   const directionKeys = new Map([
     ['a', [-1,0]], ['arrowleft', [-1,0]], ['d', [1,0]], ['arrowright', [1,0]],
     ['s', [0,-1]], ['arrowdown', [0,-1]], ['w', [0,1]], ['arrowup', [0,1]]
@@ -35,7 +35,7 @@ export function createInput({ game, pad, knob, fit, inArchive, stopPlayer, point
   }
 
   function setZoom(value) {
-    targetZoom = clamp(value, 1, inArchive() ? 1.66 : MAX_ZOOM);
+    targetZoom = clamp(value, 1, inArchive() ? 1.66 : surfaceZoomLimit() ?? MAX_ZOOM);
     fit.hidden = targetZoom === 1;
     game.classList.toggle('close-view', targetZoom > 1.16);
   }

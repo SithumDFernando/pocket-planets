@@ -169,7 +169,7 @@ export function drawGuide(scene, mesh, shadows, view, time, reducedMotion) {
   if (dot(n, view.depth) < -.14) return;
   const viewer = tangent(view.depth, n);
   const visitor = tangent(scene.player.n, n);
-  const attention = (1 - smooth(1.4, 3.8, distance(scene.player.n, n))) * .32;
+  const attention = (1 - smooth(1.4, 3.8, distance(scene.player.n, n, scene.spec.radius))) * .32;
   const facing = dot(viewer,viewer) > .0001 ? unit(viewer) : scale(frameAt(n)[1], -1);
   const forward = unit(blend(facing, unit(visitor), attention));
   const axes = [cross(forward, n), forward, n];
