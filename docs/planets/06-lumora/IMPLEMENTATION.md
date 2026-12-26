@@ -1,8 +1,8 @@
 # Lumora — Implementation
 
-The first exterior blockout is playable from **Explore worlds → Lumora** and through the existing flight from Nexaris. Lumora has a 32-unit radius, up from 10, with a close portrait view and the existing pinch and whole-planet controls.
+The expanded exterior is playable from **Explore worlds → Lumora** and through the existing flight from Nexaris. Lumora has a 32-unit radius, up from 10, with a close portrait view and the existing pinch and whole-planet controls.
 
-## Surface layout
+## Home village and arrival
 
 | Region | What the player sees |
 | --- | --- |
@@ -12,8 +12,17 @@ The first exterior blockout is playable from **Explore worlds → Lumora** and t
 | Plaza | A round paved space with a tiered fountain and benches. Mira waits on the arrival side for the existing homecoming dialogue. |
 | Terraces | Four angled crop beds with three colorful crop varieties, stepping up along the path behind the pond. |
 | Water | A turquoise pond with shallow margins and a dry, railed causeway. A separate meadow path goes around the south bank. |
-| Nature | A flowering grove west of town, a meadow below the landing area, and scattered tree stands along a trail around the planet. |
+| Nature | A flowering grove west of town and a meadow below the landing area. |
 | Landmark | A gold-capped greenhouse dome with turquoise panels on a raised shelf across the pond. |
+
+## Around the globe
+
+The original village acts as the arrival hub. Roads lead to eight districts spread around the sphere, with links between their perimeter paths.
+
+- The lake below the landing area and the lake on the far side have sandy banks and shore cottages.
+- The orchard has planted rows of pink and green trees. The woodland has denser stands of taller evergreens.
+- The farm and flower districts have planted rows and windmills. The stony ridge has a lookout tower and outcrops.
+- The far hamlet has six cottages around a small common. Smaller groves fill gaps between districts.
 
 The layouts, paths, camera defaults and pickup slots live in [lumora-layout.js](../../../src/js/worlds/lumora-layout.js). [lumora.js](../../../src/js/worlds/lumora.js) builds the scenery with the existing runtime mesh primitives. The world uses the shared cube-sphere terrain and matching ground collision. Buildings use the existing obstacle footprints, and the causeway is part of the walkable terrain. The terrain, water and scenery are generated locally and batched with the existing renderer.
 
@@ -21,13 +30,12 @@ Lumora retains the eight optional bloom slots and the existing Mira completion f
 
 ## Verification
 
-- In touch-enabled Chromium at **390 × 844 CSS pixels**, device scale factor 2, the picker opened Lumora and returned to Vexora. A seeded Nexaris save launched the normal flight, landed at the pad, and continued by joystick to Mira and across the causeway. Pinch zoom and whole-planet fit worked. Portrait captures were reviewed for Zulu, paths, landmarks, and HUD visibility.
-- Reload restored completion and selected zoom. A version 1 Lumora fixture kept its bloom mask and completion flag and relocated an obstructed position to clear ground. The browser run reported no page errors.
-- A fixed-step check using the game’s movement code visited the plaza, crossed the pond in both directions, reached the greenhouse approach, and followed the village, home, grove and terrace routes. The scenic path around the globe took **43.2 seconds** at full input with no stops. That is simulated walking time.
-- All six worlds generated successfully. Lumora generated **78,036 static triangles**, including terrain, scenery and baked shadows. This is a mesh count.
+- Reviewed five whole-planet views at **390 × 844 CSS pixels**, including the side opposite the arrival hub. The world selector and whole-planet zoom worked in Chromium.
+- The fixed-step movement check visited the original plaza, greenhouse, village, home, grove and terraces, and crossed the original pond in both directions. It also walked all 25 regional roads end to end and checked 3,247 points for obstructions.
+- All six worlds generated successfully. Lumora generated **97,736 static triangles**, including terrain, scenery and baked shadows.
 
 ## Limitations and next pass
 
-The houses and greenhouse are exterior shells. The pond and fountain use static facets and highlights, and the pond margins can be waded. The far hemisphere is intentionally open terrain with sparse stands. The existing Mira scene still serves as the playable ending placeholder.
+The buildings are exterior shells. Lakes, windmills and fountains use static geometry. The existing Mira scene serves as the playable ending placeholder.
 
 Review the layout and walking pace on physical phones. Use approved concepts to refine the distant landscape, water edges and architecture. Stage the reunion and any home interior in a dedicated narrative pass.

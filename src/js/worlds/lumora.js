@@ -1,5 +1,6 @@
+import { lumoraRegions, regionRay } from './lumora-regions.js';
 import { cross, distance, frameAt, local, random, scale, tangent, TAU, unit } from '../math.js';
-import { beam, box, cream, hull, lens, outward, tier } from '../geometry/mesh.js';
+import { beam, box, cream, hull, lens, outward, tier, triangle } from '../geometry/mesh.js';
 import { groundRadius, shadow, surface, trailDistance } from './terrain.js';
 import { lumoraDirection as direction, lumoraHomes, lumoraPond, lumoraSites } from './lumora-layout.js';
 
@@ -239,6 +240,145 @@ function gardens(scene) {
   }
 }
 
+function regionalLake(scene, region) {
+  const sectors = 40;
+  const levels = 7;
+  function vertex(ring, sector) {
+    const angle = sector*TAU/sectors;
+    const curve = .93 + .090*Math.sin(3*angle) + .046*Math.cos(5*angle);
+    const ray = regionRay(region,curve*ring/levels*region.width*Math.cos(angle),
+      curve*ring/levels*region.length*Math.sin(angle));
+    return scale(ray,scene.spec.radius-.16);
+  }
+  for (let j=1; j<=levels; j++) {
+    for (let i=0; i<sectors; i++) {
+      const a = vertex(j-1,i), b = vertex(j,i), c = vertex(j,i+1);
+      const tint = scale(water,.87+.018*j+.052*Math.cos(i*.6+j*.5));
+      outward(scene.mesh,a,b,c,[0,0,0],tint,1,.40);
+      if (j>1) outward(scene.mesh,a,c,vertex(j-1,i+1),[0,0,0],tint,1,.40);
+    }
+  }
+}
+
+function fieldRows(scene, region, flowerRows) {
+  const colors = flowerRows
+    ? [[.79,.38,.64],[.65,.37,.69],[.93,.55,.56]]
+    : [[.32,.57,.25],[.60,.74,.27],[.89,.66,.25]];
+  const lift = (x,y,height) => {
+    const n = regionRay(region,x,y);
+    return scale(n,groundRadius(n,scene)+height);
+  };
+  for (const x of [-5.6,5.6]) {
+    for (const y of [-4.1,4.1]) {
+      const plot = Math.abs(x+y) > 6 ? 2 : 0;
+      for (let row=-3; row<=3; row++) {
+        const start = x + row*1.05;
+        for (let step=0; step<8; step++) {
+          const bottom = y-3.25+step*.81;
+          const top = bottom+.81;
+          const curve = .23*Math.sin(bottom*.65);
+          const a = lift(start-.46+curve,bottom,.055);
+          const b = lift(start+.46+curve,bottom,.055);
+          const c = lift(start+.46+curve,top,.055);
+          const d = lift(start-.46+curve,top,.055);
+          const e = lift(start+curve,bottom,.26);
+          const f = lift(start+curve,top,.26);
+          const tint = scale(colors[(plot+(y>0 ? 1 : 0))%3],step%2 ? .92 : 1);
+          outward(scene.mesh,a,e,f,[0,0,0],tint);
+          outward(scene.mesh,a,f,d,[0,0,0],tint);
+          outward(scene.mesh,e,b,c,[0,0,0],scale(tint,.78));
+          outward(scene.mesh,e,c,f,[0,0,0],scale(tint,.78));
+        }
+      }
+    }
+  }
+}
+
+function lookout(scene, n, windmill) {
+  const [o,axes] = placeSolid(scene,n,1.65,1.55);
+  const { mesh } = scene;
+  tier(mesh,o,axes,-.33,.24,1.65,1.59,10,stone);
+  tier(mesh,o,axes,.19,3.85,1.32,.81,10,cream);
+  if (windmill) {
+    tier(mesh,o,axes,3.75,4.97,1.17,.09,10,roofs[0]);
+    const center = local(o,axes,0,-1.12,3.48);
+    for (let i=0; i<4; i++) {
+      const angle = (i+.45)*TAU/4;
+      const point = (reach, crossbar) => local(center,axes,
+        Math.cos(angle)*reach-Math.sin(angle)*crossbar,0,Math.sin(angle)*reach+Math.cos(angle)*crossbar);
+      beam(mesh,center,point(2.25,0),.13,wood);
+      const a = point(.84,.06), b = point(2.19,.04), c = point(2.03,.66), d = point(1.14,.54);
+      triangle(mesh,a,b,c,cream);
+      triangle(mesh,a,c,d,cream);
+      triangle(mesh,a,c,b,cream);
+      triangle(mesh,a,d,c,cream);
+    }
+  } else {
+    tier(mesh,o,axes,3.54,3.88,1.09,1.12,10,teal);
+    tier(mesh,o,axes,3.88,4.57,.70,.48,8,[.40,.69,.65]);
+    tier(mesh,o,axes,4.55,5.03,.66,.08,8,gold);
+  }
+  lens(mesh,local(o,axes,0,-1.28,.81),axes,.75,.18,1.49,teal);
+}
+
+function decorateRegions(scene, rng) {
+  function clear(n, size) {
+    return trailDistance(n,scene) > 1.2 &&
+      scene.loot.every(item => distance(item.n,n,32) > .9+size*.2) &&
+      scene.obstacles.every(prop => distance(prop.n,n,32) > (prop.size ?? 1.3)+size*.52);
+  }
+  const putTree = (region,x,y,size,variant) => {
+    const n = regionRay(region,x,y);
+    if (clear(n,size)) tree(scene,n,size,variant);
+  };
+  for (const region of lumoraRegions) {
+    const { kind, width, length } = region;
+    const at = (x,y) => regionRay(region,x,y);
+    if (kind === 'lake') {
+      regionalLake(scene,region);
+      for (const [x,y,size,style] of [[-6.5,-12.9,2.2,2],[-3,-13.6,1.8,0],[2,-13.1,1.9,1]]) {
+        house(scene,{at:at(x,y),facing:at(x,y+4),size,style});
+      }
+    }
+    if (kind === 'fields' || kind === 'flowers') {
+      fieldRows(scene,region,kind === 'flowers');
+      lookout(scene,at(0,0),true);
+    }
+    if (kind === 'hamlet') {
+      surfacePatch(scene,region.n,[0,1.3,2.8,3.3],[stone,stone,cream]);
+      for (const [x,y,size,style] of [[-4.4,0,2.1,0],[-3.7,4.3,2,2],[.3,4.8,2.5,1],
+        [4.5,3,2.1,0],[4.7,-1,2.4,2],[.7,-4.7,2.0,1]]) {
+        house(scene,{at:at(x,y),facing:region.n,size,style});
+      }
+    }
+    if (kind === 'ridge') {
+      lookout(scene,region.n,false);
+      for (const [i,[x,y]] of [[-8,-4],[-7,-2],[-5,7],[-3,6],[7,3],[9,2],[7,-5],[1,-8]].entries()) {
+        const n = at(x,y);
+        if (!clear(n,1)) continue;
+        const size = 1.5 + rng()*2.2;
+        const [o,axes] = placeSolid(scene,n,size*.56,size*.51);
+        tier(scene.mesh,o,axes,-.52,size*.64,size*.68,size*.39,6,[.60,.59,.49],i%2 ? .62 : -.47);
+        tier(scene.mesh,o,axes,size*.64,size*.86,size*.39,size*.17,6,[.73,.69,.53]);
+      }
+    }
+    if (kind === 'orchard') {
+      for (let x=-9; x<=9; x+=3) {
+        for (let y=-6; y<=6; y+=3) putTree(region,x,y,1.78+rng()*.38,y%2 ? 2 : 0);
+      }
+      house(scene,{at:at(0,-9),facing:region.n,size:2.4,style:1});
+    }
+    const count = kind === 'woods' ? 48 : 18;
+    for (let i=0; i<count; i++) {
+      const angle = rng()*TAU;
+      const ring = kind === 'woods' ? .15+.81*Math.sqrt(rng()) : .85+.39*rng();
+      const x = width*ring*Math.cos(angle);
+      const y = length*ring*Math.sin(angle);
+      putTree(region,x,y,1.3+rng()*1.32,kind === 'woods' && i%3 ? 1 : i%3);
+    }
+  }
+}
+
 export function decorateLumora(scene) {
   arrivalAndPlaza(scene);
   for (const entry of lumoraHomes) house(scene,entry);
@@ -260,13 +400,30 @@ export function decorateLumora(scene) {
     const [x,y] = at;
     meadow(scene,direction([x+.67,y-.86]),.57,i%2 ? flower : gold);
   }
-  // Loose stands across the far side give the scenic trail a distinct rhythm.
+  decorateRegions(scene,rng);
+  // These groves interrupt the grass between districts and leave the roads open.
+  for (const at of [[-10,-8,30],[8,-10,30],[-17,-3,25],[21,-15,22],[-15,22,23],
+    [17,24,14],[-23,-20,-15],[-9,22,-23],[16,3,-29],[25,-11,-21],[2,-27,-24]]) {
+    const n = direction(at);
+    const axes = frameAt(n);
+    for (let i=0; i<10; i++) {
+      const angle = i*2.39996;
+      const reach = 1.8*Math.sqrt(i);
+      const ray = unit(local(scale(n,32),axes,reach*Math.cos(angle),reach*Math.sin(angle),0));
+      if (trailDistance(ray,scene) < 1.55 ||
+          scene.obstacles.some(prop => distance(prop.n,ray,32) < (prop.size ?? 1.7)+.8) ||
+          scene.loot.some(item => distance(item.n,ray,32) < 1.2)) continue;
+      tree(scene,ray,.9+rng()*1.08,i%3);
+    }
+  }
+  // Small stands fill the spaces between districts.
   for (let i=0; i<136; i++) {
     const z = rng()*2-1;
     const angle = rng()*TAU;
     const ring = Math.sqrt(1-z*z);
     const n = [ring*Math.cos(angle),ring*Math.sin(angle),z];
     if (distance(n,direction([2,5]),scene.spec.radius) < 21 || trailDistance(n,scene) < 1.48) continue;
+    if (lumoraRegions.some(region => distance(region.n,n,32) < 13)) continue;
     if (scene.loot.some(item => distance(item.n,n,scene.spec.radius) < 1.1)) continue;
     const size = .55+rng()*.83;
     tree(scene,n,size,Math.floor(rng()*3));

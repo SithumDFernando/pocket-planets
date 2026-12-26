@@ -1,4 +1,5 @@
 import { bearing } from '../math.js';
+import { lumoraRegions, regionRay, regionalRoutes } from './lumora-regions.js';
 
 const radius = 32;
 export const lumoraDirection = ([x, y, z = radius]) => bearing(x, y, z);
@@ -51,17 +52,15 @@ export const lumora = {
       [14.1,15.2], [17.8,13.4], [22.8,9.8]],
     [plaza, [-2.7,7.1], [-5.3,7.7], [-6.2,8], [-9.2,8.2], [-11.5,6.6], grove],
     [grove, [-9.1,1.2], [-6.1,.18], landingGate],
-    [[22.8,9.8], [23.5,4.7], [21.5,3.5], [19,4.9], [17.8,5.1]]
+    [[22.8,9.8], [23.5,4.7], [21.5,3.5], [19,4.9], [17.8,5.1]],
+    ...regionalRoutes([[0,[6.3,-4.5,32]],[1,[-11.5,6.6,32]],[2,[23.5,4.7,32]],[3,[9.5,15.1,32]]])
   ],
   tracks: [
-    [landingGate, [2.8,-2.2], [6.3,-4.5], [12.1,-4.5], [15.5,-2.1], eastBank],
-    [grove, [-22,7], [-28,13,8], [-29,11,-16], [-18,5,-32], [7,0,-32],
-      [25,5,-22], [31,6,2], [25,10], [22.8,9.8]],
-    [[9.5,15.1], [8,22], [3,30,18], [-12,32,6], [-28,13,8]]
+    [landingGate, [2.8,-2.2], [6.3,-4.5], [12.1,-4.5], [15.5,-2.1], eastBank]
   ],
   // Keep the eight pickup slots stable for existing saves.
   finds: [[-1.4,2], [1.8,6.7], [-6.2,8], [15.1,8.2], [9.5,15.1],
-    [-11.7,4.6], [-23,8], [7,0,-32]]
+    [-11.7,4.6], regionRay(lumoraRegions[1],-.3,10.8), regionRay(lumoraRegions[6],-4,9.8)]
 };
 
 export const lumoraPond = { width: 5.6, length: 4.5, waterLevel: -.14 };

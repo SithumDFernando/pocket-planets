@@ -1,3 +1,4 @@
+import { regionalColor, regionalHeight } from './lumora-regions.js';
 import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js';
 import { outward, triangle } from '../geometry/mesh.js';
 import { riftTrack } from './rift.js';
@@ -130,6 +131,7 @@ export function landscape(n, scene) {
   if (Number.isFinite(scene.archive?.height)) {
     h = mix(h, scene.archive.height, plateau(n,scene.archive.n,.61,1.27,radius));
   }
+  if (scene.spec.id === 'lumora') h = regionalHeight(n,h);
   const padSite = scene.ship || scene.landing;
   return padSite ? mix(h, .15, plateau(n, padSite, scene.ship ? 1.42 : 1.53, 2.85, radius)) : h;
 }
@@ -165,6 +167,7 @@ function terrainColor(n, scene, variation) {
     const wear = 1 - smooth(.78, 1.79, road);
     color = blend(blend(color, shelf, shoulder * .53), track, wear * .81);
   } else if (scene.spec.id === 'lumora') {
+    color = regionalColor(n,color);
     const shoulder = 1 - smooth(.92, 1.78, road);
     const path = 1 - smooth(.57, 1.32, road);
     color = blend(blend(color, shelf, shoulder * .40), track, path * .94);
