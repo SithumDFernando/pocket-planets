@@ -12,28 +12,40 @@ const coal = [.15,.17,.18];
 const stone = [.49,.42,.37];
 const amber = [.98,.67,.32];
 
-export function atSite(scene, n, facing) {
+export function atSite(scene, n, facing, assetScale = 1) {
   const origin = surface(n, scene);
   const forward = facing ? unit(tangent(scale(facing, -1), n)) : frameAt(n)[1];
   const right = cross(forward, n);
   const axes = [right, forward, n];
   const { mesh } = scene;
   return {
-    origin, axes, mesh,
-    point: (x, y, z) => local(origin, axes, x, y, z),
-    block: (...args) => box(mesh, origin, axes, ...args),
-    round: (x, y, ...args) => tier(mesh, local(origin, axes, x, y, 0), axes, ...args),
-    bar: (from, to, width, tint) => beam(mesh, local(origin, axes, ...from), local(origin, axes, ...to), width, tint),
+    origin, axes, mesh, assetScale,
+    point: (x, y, z) => local(origin, axes, x * assetScale, y * assetScale, z * assetScale),
+    block: (x,y,z,width,length,height,...args) => box(mesh, origin, axes,
+      x*assetScale,y*assetScale,z*assetScale,width*assetScale,length*assetScale,height*assetScale,...args),
+    round: (x, y, low, high, base, top, sides, tint, tilt) =>
+      tier(mesh, local(origin, axes, x*assetScale, y*assetScale, 0), axes,
+        low*assetScale,high*assetScale,base*assetScale,top*assetScale,sides,tint,
+        tilt === undefined ? undefined : tilt*assetScale),
+    bar: (from, to, width, tint) => beam(mesh, local(origin, axes, ...from.map(value => value*assetScale)),
+      local(origin, axes, ...to.map(value => value*assetScale)), width*assetScale, tint),
     footprint(width, length, x = 0, y = 0) {
-      const center = unit(local(origin, axes, x, y, 0));
+      const center = unit(local(origin, axes, x*assetScale, y*assetScale, 0));
       const east = unit(tangent(right, center));
-      scene.obstacles.push({ n: center, footprint: [east, cross(center, east), width / 2, length / 2] });
-      shadow(scene.shadows, center, width * .81, length * .79, .48, [.15,-.08], scene);
+      scene.obstacles.push({ n: center, footprint: [east, cross(center, east),
+        width * assetScale / 2, length * assetScale / 2] });
+      shadow(scene.shadows, center, width * assetScale * .81, length * assetScale * .79, .48, [.15,-.08], scene);
     }
   };
 }
 
 function gable(site, x, y, z, width, depth, rise, tint) {
+  width *= site.assetScale;
+  depth *= site.assetScale;
+  rise *= site.assetScale;
+  x *= site.assetScale;
+  y *= site.assetScale;
+  z *= site.assetScale;
   const a = width / 2;
   const b = depth / 2;
   const eave = -rise * .24;
@@ -54,7 +66,7 @@ function lightPool(scene, n, size) {
 }
 
 export function frontHouse(scene, n, facing, style) {
-  const site = atSite(scene, n, facing);
+  const site = atSite(scene, n, facing, 1.15);
   const { block, point } = site;
   const width = style % 3 === 0 ? 2.24 : 1.94;
   const height = style % 3 === 0 ? 1.83 : 1.55;
@@ -84,7 +96,7 @@ export function frontHouse(scene, n, facing, style) {
 }
 
 export function garage(scene, n, facing) {
-  const site = atSite(scene,n,facing);
+  const site = atSite(scene,n,facing,1.15);
   const { block, point } = site;
   site.footprint(4.1,2.82);
   block(0,0,-.14,4.22,2.95,.55,stone);
@@ -115,7 +127,7 @@ export function salvageLift(scene, n, facing) {
 }
 
 export function factory(scene, n, facing) {
-  const site = atSite(scene,n,facing);
+  const site = atSite(scene,n,facing,1.15);
   const { block, bar, round } = site;
   site.footprint(4.75,3.20);
   block(0,0,-.15,4.88,3.29,.62,stone);
@@ -141,7 +153,7 @@ export function factory(scene, n, facing) {
 }
 
 export function manor(scene, n, facing) {
-  const site = atSite(scene,n,facing);
+  const site = atSite(scene,n,facing,1.15);
   const { block, round } = site;
   const plaster = [.58,.51,.44];
   site.footprint(4.26,3.5,0,-.18);

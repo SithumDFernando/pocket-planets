@@ -19,6 +19,8 @@ Coordinates are longitude and latitude in degrees. Zulu starts at [0, 0]. The la
 
 The main street branches toward the workshop and the factory. The factory road leads around the crater rim toward the mine, while a thinner track cuts through the crater floor and rejoins it. The mine road passes around to the mansion, then through the wilderness to the crash site. Backcountry trails connect the village to the mine across the southern basin, the workshop to the mansion across the northern ridge, and both sides of the wilderness loop.
 
+The village houses, garage, factory and mansion use a 15% size increase with matching larger footprint colliders. The salvage crater is 22% wider and deeper. Zulu, Rivet and the scattered movable salvage props keep their previous sizes.
+
 ## Terrain, models and compatibility
 
 The terrain mesh, collision, bootprints and contact shadows sample the same cube-sphere triangles. Building foundations sit on graded ground, and larger structures use tangent-aligned footprint colliders. Deterministic scatter keeps the roads, settlement lots and salvage approaches clear. Muted dusty terrain, a dark teal sky, amber lanterns and warm window light set the twilight palette.

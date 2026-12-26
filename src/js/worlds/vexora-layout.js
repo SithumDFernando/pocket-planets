@@ -78,7 +78,7 @@ export const vexora = {
 };
 
 export const vexoraDetails = {
-  terrain: ['crater', crater, 7.4, 6.1, -.17],
+  terrain: ['crater', crater, 9.0, 7.4, -.17],
   landmark: [-25.4,16],
   resident: { name: 'Rivet', at: [-26,12.7], lines: [
     'I keep the old salvage lift moving. The good parts turn up where the ground buckled around the impact.',
