@@ -414,8 +414,8 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     },
     rotateFreeView(dx,dy) {
       if (!freeView) return;
-      orbitYaw += dx * .008;
-      orbitPitch = Math.max(-1.48,Math.min(1.48,orbitPitch + dy * .008));
+      orbitYaw -= dx * .008;
+      orbitPitch = Math.max(-1.48,Math.min(1.48,orbitPitch - dy * .008));
     }
   };
 }

@@ -65,8 +65,15 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
     event.preventDefault();
     game.setPointerCapture(id);
     if (freeView) {
-      viewPointer = id;
-      viewPosition = [event.clientX,event.clientY];
+      if (isTouch) touches.set(id,[event.clientX,event.clientY]);
+      if (touches.size > 1) {
+        viewPointer = null;
+        viewPosition = null;
+        if (!pinch) startPinch();
+      } else {
+        viewPointer = id;
+        viewPosition = [event.clientX,event.clientY];
+      }
       return;
     }
     if (isTouch) touches.set(id, [event.clientX, event.clientY]);
@@ -81,6 +88,13 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
 
   game.addEventListener('pointermove', event => {
     const id = event.pointerId;
+    if (touches.has(id)) touches.set(id, [event.clientX, event.clientY]);
+    if (freeView && pinch && (id === pinch.first || id === pinch.second)) {
+      const span = spanBetween(pinch.first,pinch.second);
+      setZoom(targetZoom * span / pinch.span);
+      pinch.span = span;
+      return;
+    }
     if (freeView && id === viewPointer) {
       const dx = event.clientX - viewPosition[0];
       const dy = event.clientY - viewPosition[1];
@@ -88,7 +102,6 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
       onViewRotate(dx,dy);
       return;
     }
-    if (touches.has(id)) touches.set(id, [event.clientX, event.clientY]);
     if (pinch && (id === pinch.first || id === pinch.second)) {
       const span = spanBetween(pinch.first, pinch.second);
       setZoom(targetZoom * span / pinch.span);
@@ -100,9 +113,17 @@ export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit,
 
   function endPointer(event) {
     const id = event.pointerId;
-    if (id === viewPointer) {
-      viewPointer = null;
-      viewPosition = null;
+    if (freeView) {
+      touches.delete(id);
+      if (pinch && (id === pinch.first || id === pinch.second)) pinch = null;
+      if (touches.size === 1) {
+        const [remaining,position] = touches.entries().next().value;
+        viewPointer = remaining;
+        viewPosition = position;
+      } else if (!touches.size || id === viewPointer) {
+        viewPointer = null;
+        viewPosition = null;
+      }
       return;
     }
     touches.delete(id);
