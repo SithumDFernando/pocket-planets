@@ -1,0 +1,34 @@
+# Vexora's salvaged drive coupler. The plug faces Sculta -Y (glTF +Z).
+units("m")
+flat()
+
+housing = box(0.86, 0.53, 0.27, z0=0.06)
+  | bevel(vertical, 0.075)
+  | mat("Burnished copper", color=(0.81, 0.39, 0.17), metallic=0.32, roughness=0.58)
+
+shoe = box(0.71, 0.46, 0.075, z0=0)
+  | bevel(vertical, 0.04)
+  | mat("Charcoal composite", color=(0.15, 0.21, 0.26), roughness=0.62)
+
+socket = box(0.53, 0.36, 0.062, z0=0.31)
+  | bevel(vertical, 0.04)
+  | mat("Charcoal composite", color=(0.15, 0.21, 0.26), roughness=0.62)
+
+status_lens = box(0.37, 0.21, 0.028, z0=0.365)
+  | bevel(vertical, 0.03)
+  | mat("Mint status glass", color=(0.28, 0.96, 0.70), roughness=0.32,
+        emissive=(0.05, 0.31, 0.18))
+
+shoulder_left = box(0.084, 0.41, 0.08, at=(-0.349, 0, 0.318))
+  | bevel(vertical, 0.017)
+  | mat("Honey enamel", color=(0.98, 0.67, 0.24), roughness=0.55)
+shoulder_right = shoulder_left | move(0.698, 0, 0)
+
+plug = box(0.46, 0.14, 0.13, at=(0, -0.27, 0.17))
+  | bevel(vertical, 0.02)
+  | mat("Old steel", color=(0.48, 0.57, 0.60), metallic=0.56, roughness=0.44)
+
+pin_left = box(0.065, 0.08, 0.071, at=(-0.13, -0.36, 0.17))
+  | mat("Honey enamel", color=(0.98, 0.67, 0.24), roughness=0.55)
+pin_center = pin_left | move(0.13, 0, 0)
+pin_right = pin_left | move(0.26, 0, 0)
