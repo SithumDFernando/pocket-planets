@@ -15,6 +15,7 @@ Pocket Planets runs in a WebGL-capable browser using native JavaScript modules a
 
 ## Project context
 
+- [Planet design workspace](docs/planets/README.md) contains per-world design documents and visual references, starting with Vexora.
 - The [Narrative Bible V1.0](docs/NARRATIVE_BIBLE_V1_0.md) records the locked six-world story, character journey, climax and ending. **Contains story spoilers.** It supersedes V0.2 for narrative conflicts; the playable prototype does not yet implement the full story.
 - The [V0.2 creative and prototype handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) records the original design direction and agreed versus open decisions. Its public copy omits personal account and service-credit details.
 - The [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) records recent changes, verification, and the next focus.

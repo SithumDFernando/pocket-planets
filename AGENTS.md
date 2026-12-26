@@ -33,6 +33,7 @@ Read these before changing the game:
 
 - [README](README.md) for local play, source layout, and GitHub Pages.
 - [Narrative Bible V1.0](docs/NARRATIVE_BIBLE_V1_0.md) is the authoritative story reference. Read it before narrative, quest, world or character design; it supersedes V0.2 for narrative conflicts only. Preserve locked decisions and distinguish working proposals from approved canon.
+- [Planet design workspace](docs/planets/README.md) for local world design and approved visual references. Read the relevant planet README and task-specific files; blank files are undecided, not permission to invent canon.
 - [V0.2 creative handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) for the agreed design and open decisions.
 - [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) for the playable baseline.
 - [Playtest guide](docs/PLAYTEST_GUIDE.md) for the current controls and key flows.
