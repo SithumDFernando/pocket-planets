@@ -32,6 +32,7 @@ Pocket Planets is The Chaos Lab's mobile exploration game.
 Read these before changing the game:
 
 - [README](README.md) for local play, source layout, and GitHub Pages.
+- [Narrative Bible V1.0](docs/NARRATIVE_BIBLE_V1_0.md) is the authoritative story reference. Read it before narrative, quest, world or character design; it supersedes V0.2 for narrative conflicts only. Preserve locked decisions and distinguish working proposals from approved canon.
 - [V0.2 creative handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) for the agreed design and open decisions.
 - [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) for the playable baseline.
 - [Playtest guide](docs/PLAYTEST_GUIDE.md) for the current controls and key flows.
@@ -58,6 +59,10 @@ docs/                    Design and playtest notes
 - Preserve native browser modules, relative URLs, and the dependency-free game runtime. GitHub Pages publishes `src/` without a build step.
 - Preserve the six-world journey, title and save flows, and touch controls unless the task changes them. Retest affected paths at a phone-sized viewport.
 - Keep asset tooling and experimental outputs in `tools/assets/`. Review and verify assets before integrating them into gameplay.
+
+## Creative development focus
+
+Develop Vexora first as a coherent, inhabited miniature world before extending the approach to other planets. Discuss and test one focused improvement at a time. Preserve the current playable baseline; the narrative bible is not authorization to implement its entire roadmap at once.
 
 ## Family playtest guidance
 
