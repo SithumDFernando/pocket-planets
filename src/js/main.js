@@ -1,0 +1,135 @@
+import { createInput } from './input.js';
+import { clamp } from './math.js';
+import { createRenderer } from './renderer.js';
+import { createSaveStore } from './save.js';
+import { createJourney } from './scenes.js';
+import { createUI } from './ui.js';
+
+const STEP = 1 / 120;
+
+function startGame() {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = { time: 0, accumulator: 0 };
+  const saveStore = createSaveStore();
+  let input;
+  let journey;
+  let renderer;
+  let running = false;
+  let frameId = 0;
+  let last = 0;
+  let lastAutosave = 0;
+
+  const ui = createUI({
+    getJourney: () => journey,
+    getInput: () => input,
+    saveStore, saveGame,
+    resetFrameTime: () => { last = 0; }
+  });
+  const { game, world, sky } = ui;
+  const gl = world.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) {
+    ui.showTitleError();
+    return;
+  }
+
+  input = createInput({
+    game,
+    pad: document.getElementById('pad'),
+    knob: document.getElementById('knob'),
+    fit: document.getElementById('fit'),
+    inArchive: () => journey.insideArchive,
+    stopPlayer: () => journey.stopPlayer(),
+    pointerBlocked: () => journey.inTransit || ui.sessionOpen,
+    keyboardBlocked: () => ui.titleOpen || journey.inTransit || ui.dialogOpen,
+    onAction: () => journey.useContextAction(true)
+  });
+
+  try {
+    journey = createJourney({
+      ui, input, clock, reducedMotion, saveGame, resetTiming,
+      refreshSky: () => renderer.paintCurrentSky()
+    });
+    renderer = createRenderer({ gl, world, sky, journey, input, clock, reducedMotion });
+    startRenderer();
+    ui.initializeSession();
+    setTimeout(journey.warmNextWorld, 500);
+  } catch (problem) {
+    ui.showTitleError();
+    console.error(problem);
+    return;
+  }
+
+  function saveGame() {
+    if (!saveStore.available || ui.resumePending || journey.inTransit) return;
+    saveStore.writeSave(journey.saveSnapshot());
+  }
+
+  function resetTiming() {
+    last = 0;
+    clock.accumulator = 0;
+  }
+
+  function tick(now) {
+    if (!running) return;
+    if (ui.titleOpen || ui.dialogOpen) {
+      last = 0;
+      frameId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = last ? clamp((now - last) / 1000, 0, .065) : 0;
+    last = now;
+    clock.time += dt;
+    renderer.tunePixelBudget(dt);
+    input.updateZoom(dt, reducedMotion.matches);
+    if (journey.flight) {
+      journey.updateFlight(dt);
+      if (journey.flight) renderer.renderFlight();
+      else renderer.render(0);
+    } else if (journey.archiveTransition) {
+      journey.updateArchiveTransition(dt);
+      if (journey.insideArchive) renderer.renderArchive(0);
+      else renderer.render(0);
+    } else {
+      clock.accumulator += dt;
+      while (clock.accumulator >= STEP) {
+        journey.step(STEP);
+        clock.accumulator -= STEP;
+      }
+      journey.update(dt);
+      const interpolation = clock.accumulator / STEP;
+      if (journey.insideArchive) renderer.renderArchive(interpolation);
+      else renderer.render(interpolation);
+    }
+    if (clock.time - lastAutosave >= 1.25) {
+      lastAutosave = clock.time;
+      saveGame();
+    }
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function startRenderer() {
+    renderer.initRenderer();
+    renderer.resize();
+    ui.hideGraphicsError();
+    running = true;
+    resetTiming();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  world.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    running = false;
+    cancelAnimationFrame(frameId);
+    input.clearInput();
+    ui.showGraphicsPaused();
+  });
+  world.addEventListener('webglcontextrestored', startRenderer);
+  document.addEventListener('visibilitychange', () => {
+    resetTiming();
+    if (document.hidden) saveGame();
+  });
+  window.addEventListener('pagehide', saveGame);
+  window.addEventListener('resize', renderer.resize);
+}
+
+startGame();

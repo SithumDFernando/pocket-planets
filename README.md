@@ -4,7 +4,7 @@ Pocket Planets is The Chaos Lab’s mobile exploration prototype. Guide Zulu acr
 
 [Play Pocket Planets V0.10](https://sithumdfernando.github.io/pocket-planets/)
 
-The game is a standalone HTML file in [`src/index.html`](src/index.html), with all code, styles, and title artwork embedded. It runs offline in a WebGL-capable browser without a build step or external runtime assets.
+Pocket Planets runs in a WebGL-capable browser using native JavaScript modules and local assets. It requires no build step, external libraries, or third-party requests.
 
 ## Play
 
@@ -18,6 +18,26 @@ The game is a standalone HTML file in [`src/index.html`](src/index.html), with a
 - The [V0.2 creative and prototype handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) records the original design direction and agreed versus open decisions. Its public copy omits personal account and service-credit details.
 - The [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) records recent changes, verification, and the next focus.
 
+## Source and local play
+
+Serve the game over HTTP from the repository root.
+
+```sh
+python3 -m http.server 8000 --directory src
+```
+
+Open [localhost:8000](http://localhost:8000/). Progress is saved in the current browser for that origin.
+
+| Path | Responsibility |
+| --- | --- |
+| [`src/index.html`](src/index.html), [`src/styles/`](src/styles/), [`src/assets/`](src/assets/) | Page markup, styles, and the title artwork |
+| [`src/js/main.js`](src/js/main.js) | Startup and the fixed-step game loop |
+| [`src/js/input.js`](src/js/input.js), [`src/js/player.js`](src/js/player.js) | Touch and keyboard controls, movement, collision, and bootprint placement |
+| [`src/js/scenes.js`](src/js/scenes.js) | World loading, interactions, journey progression, and transitions |
+| [`src/js/worlds/`](src/js/worlds/) | Six world definitions, terrain, scenery, and the archive and rift layouts |
+| [`src/js/renderer.js`](src/js/renderer.js), [`src/js/geometry/`](src/js/geometry/) | WebGL drawing, camera, and procedural models |
+| [`src/js/save.js`](src/js/save.js), [`src/js/ui.js`](src/js/ui.js) | Browser save format and storage, title menu, dialogs, HUD, and prompts |
+
 ## GitHub Pages
 
-The Pages workflow publishes the contents of `src/`. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. Updates to `main` then deploy the standalone game from `src/index.html`.
+The Pages workflow publishes the contents of `src/`. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. Updates to `main` then deploy `src/index.html` and its relative CSS, JavaScript, and asset files.
