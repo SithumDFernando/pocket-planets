@@ -11,7 +11,7 @@ Opening batch approved for creative development 27 December 2026. Primary lines 
 | 05 Meeting Rivet | [05_MEETING_RIVET.md](05_MEETING_RIVET.md) | Approved; tags unauditioned |
 | 06 Damage Assessment | [06_DAMAGE_ASSESSMENT.md](06_DAMAGE_ASSESSMENT.md) | Approved; tags unauditioned |
 | 07 Power Restoration | [07_POWER_RESTORATION.md](07_POWER_RESTORATION.md) | Approved; tags unauditioned |
-| 08 Propulsion Repair | 08_PROPULSION_REPAIR.md | Pending |
+| 08 Propulsion Repair | [08_PROPULSION_REPAIR.md](08_PROPULSION_REPAIR.md) | Approved; tags unauditioned |
 | 09 Flight Calibration | 09_FLIGHT_CALIBRATION.md | Pending |
 | 10 Leap of Faith | 10_THE_LEAP_OF_FAITH.md | Pending |
 | 11 Optional Dialogue | [11_OPTIONAL_DIALOGUE.md](11_OPTIONAL_DIALOGUE.md) | Exploration candidate bank; growing |
