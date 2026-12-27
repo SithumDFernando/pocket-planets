@@ -1,8 +1,40 @@
-# Vexora V3 geographical prototype
+# Vexora implementation
+
+## V3.1 settlement and landscape pass
+
+The radius remains 34 units. The same five regional centers and 14 village houses are in use. The village footprints now occupy much more of the hillside, and the median nearest-house gap is 4.48 m from center to center. House positions and porch headings are individually authored. The market opens onto a crooked main street, with offshoots to the hillside lanes, wash crossing and western grove path.
+
+| Area | Changes |
+| --- | --- |
+| Crashlands | Longer debris trail, larger rock clusters around the crash, and a separate outdoor camp 6.61 m from the parked spacecraft. Camp crates and lamps make it visible from the ship. |
+| Frontier Village | Five market stalls with varied awnings, a water tower and shared trough, open standing space for residents, and benches and yards in the residential pockets. Lamps and short fences mark gates and turns. The wet wash branches off the main route with a gravel crossing, bank scrub and a small grove with a bench on the far side. |
+| Mechanic’s Outpost | Garage and shed centers are now 6.32 m apart. A separate roadside service island has weathered pumps, coiled hoses, old tires and a muddy turnout. Equipment and Rivet remain in the main yard. |
+| Old Industrial District | The generator has its own fenced work apron 8.82 m from the factory. The manor sits farther up the side lane. Crates, tires and an eroded drain define the service side. |
+| Salvage Basin | The wreck and crane are 8.75 m apart. The delivery area moves across the floor, with a new cross-basin footpath between the western descent and eastern ramp. The outside bypass is still open. |
+| Between regions | A dozen dry grove sites, more low rock formations, targeted scrub and short lookout detours fill longer gaps between landmarks. Distinct soil colors help separate the village dust, gray-green hardpack at the outpost and rusty industrial earth. |
+
+The wash and turnout puddles are shallow terrain depressions with faceted water surfaces. The wash is static scenery with a walkable bed and no swimming, damage or water simulation. The service pumps are decorative and provide no fuel. The village keeps its five NPC reservations and the planet keeps all ten. The new assets use Vexora’s native procedural mesh and collision code.
+
+### V3.1 playtest
+
+- Sampled 17 marked routes at roughly 0.15 m intervals, then followed every route with the 120 Hz player controller. All route centerlines were clear. Maximum sampled rise/run was 0.54 on roads and 1.14 on tracks, below the 1.42 movement limit.
+- The market hillside lane took 4.75 s. The wash loop link took 5.76 s, the western grove link 2.86 s, and the new cross-basin footpath 2.57 s at full input. A marked-route circuit through all five regions wrapped 360° in 60.17 s.
+- A continuous playthrough collected all eight parts, used Rivet’s scanner, repaired the ship, and completed the flight to Mycora in 98.46 simulated seconds. Pickup indices and version 1 saves still use the existing format.
+- Compared the other five planets’ generated terrain, scenery, shadows, pickups and collision data against the earlier baseline. All hashes matched.
+- In 390 × 844 Chromium touch emulation, tested joystick movement, pinch zoom, Fit, free orbit, collision recovery from an older save, ship repair and the complete trip to Mycora. Reviewed all five regions and both hemispheres.
+- Vexora’s solid mesh is 123,402 triangles, up from 92,418 in V3. Terrain resolution remains 52,272 triangles. The added geometry stays in the existing WebGL batches. Physical-phone frame rate remains unmeasured.
+
+### V3.1 portrait captures
+
+[Crashlands](screenshots/v3.1/01-crashlands.png) · [Market](screenshots/v3.1/02-frontier-village.png) · [Outpost](screenshots/v3.1/03-mechanics-outpost.png) · [Industrial district](screenshots/v3.1/04-old-industrial-district.png) · [Salvage Basin](screenshots/v3.1/05-salvage-basin.png)
+
+[Whole planet](screenshots/v3.1/06-whole-planet.png) · [Far side](screenshots/v3.1/07-whole-planet-far-side.png) · [Wash](screenshots/v3.1/08-wash.png) · [Hillside](screenshots/v3.1/09-hillside.png) · [Dry grove](screenshots/v3.1/10-dry-grove.png) · [Service stop](screenshots/v3.1/11-service-stop.png)
+
+## V3 geographical prototype history
 
 Vexora now has five surface regions. The layout uses spherical longitude/latitude anchors and metre offsets around each site. Region terrain, roads, landmark placements, pickup positions and NPC reservations are defined in [vexora-layout.js](../../../src/js/worlds/vexora-layout.js). The material boundaries blend across ridges, scrub belts and valleys. Fences and banks frame selected approaches and leave open routes across the surface.
 
-## Regions and retained landmarks
+### V3 regions and retained landmarks
 
 Coordinates below are longitude and latitude in degrees, rounded for this overview. The approximate shares use the strongest regional material weight at 30,000 equal-area samples of the sphere, including transitional land. They describe visual catchments with soft boundaries.
 
@@ -18,7 +50,7 @@ The basin has an eastern road ramp, a western mine-to-floor descent and an easte
 
 All ten [documented character positions](CHARACTERS.md) are reserved in layout data. Nine use static low-poly silhouettes, and Rivet retains the existing character and scanner interaction. NPC-06 also has a future destination at the crash repair camp. The calibration dish, generator, tools, crane, shipwreck and delivery pad are scenery. The mine, mansion and other buildings are closed surface exteriors.
 
-## Scale and traversal
+### V3 scale and traversal
 
 Radius stays at **34 units** with the existing **4.9 units/s** walking speed, camera and portrait zoom. A fixed-heading lap from spawn took **44.73 s** with terrain and collision enabled, compared with **43.72 s** in the V2 collision run. The denser scenery and alternate routes made a 30–32 unit experiment unnecessary for this pass.
 
@@ -39,7 +71,7 @@ Times are simulated at 120 Hz with full movement input, stopping within 0.2 m of
 | Mine approach along east rim to ramp | 5.24 s |
 | South bypass to the eastern ramp | 7.67 s |
 
-## Verification and limits
+### V3 verification and limits
 
 - Sampled all six roads and eight tracks at roughly 0.15 m intervals and followed each with the fixed-step controller. The highest sampled rise/run was 0.81 on roads and 1.14 on tracks, below the 1.42 controller limit. Verified an attempted crossing into a village house stops at its collider.
 - Walked a continuous route through all five regions, collected all eight active pickups, received Rivet’s scanner and used its hint, repaired the spacecraft and completed the flight to Mycora. The scripted run took 100.41 simulated seconds, including the 5.22 s flight. Pickup bit indices, including the coupler at index 1, and the version 1 save format retain their existing meaning.

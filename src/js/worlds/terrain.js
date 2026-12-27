@@ -1,4 +1,5 @@
 import { regionalColor, regionalHeight } from './lumora-regions.js';
+import { drainageWeight } from './vexora-drainage.js';
 import { regionMaterials, regionScore } from './vexora-layout.js';
 import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js';
 import { outward, triangle } from '../geometry/mesh.js';
@@ -137,6 +138,7 @@ export function landscape(n, scene) {
     h = mix(h, scene.archive.height, plateau(n,scene.archive.n,.61,1.27,radius));
   }
   if (scene.spec.id === 'lumora') h = regionalHeight(n,h);
+  if (scene.spec.id === 'vexora') h -= .42 * drainageWeight(n,radius);
   const padSite = scene.ship || scene.landing;
   return padSite ? mix(h, .15, plateau(n, padSite, scene.ship ? 1.42 : 1.53, 2.85, radius)) : h;
 }
@@ -189,6 +191,9 @@ function terrainColor(n, scene, variation) {
     const wear = 1 - smooth(.78, 1.79, road);
     const roadTint = vexoraMaterial(n,weather,0,1);
     color = blend(blend(color, shelf, shoulder * .32), roadTint, wear * .85);
+    const damp = drainageWeight(n,radius);
+    const mineral = blend([.40,.37,.29],[.29,.34,.29],weather);
+    color = blend(color,mineral,damp*.79);
   } else if (scene.spec.id === 'lumora') {
     color = regionalColor(n,color);
     const shoulder = 1 - smooth(.92, 1.78, road);

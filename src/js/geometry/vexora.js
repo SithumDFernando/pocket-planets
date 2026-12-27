@@ -1,5 +1,5 @@
 import { add, cross, frameAt, local, scale, sub, tangent, unit } from '../math.js';
-import { beam, box, hull, tier } from './mesh.js';
+import { beam, box, hull, pointed, tier } from './mesh.js';
 import { boulderFaces, boulderPoints } from './vexora-boulder.js';
 import { shadow, surface } from '../worlds/terrain.js';
 
@@ -308,18 +308,19 @@ export function waterTower(scene, n, facing) {
   block(-.78,-.95,2.42,.20,.17,.16,amber,.77);
 }
 
-export function suppliesStall(scene, n, facing) {
+export function suppliesStall(scene, n, facing, layout = 0) {
   const site = atSite(scene,n,facing);
   const { block, bar } = site;
   site.footprint(1.95,1.12);
+  const cloth = [[trim,rust],[[.46,.62,.60],coal],[[.75,.57,.40],cedar]][layout];
   for (const x of [-.86,.86]) {
     for (const y of [-.46,.5]) bar([x,y,-.10],[x,y,y<0 ? 1.55 : 1.83],.085,cedar);
   }
   for (const [i,x] of [-.79,-.47,-.15,.17,.49,.81].entries()) {
     hull(site.mesh,site.point(x,0,1.68),site.axes,
       [[-.16,-.69,-.17],[.16,-.69,-.17],[.16,.65,.19],[-.16,.65,.19]],
-      [[0,1,2,3],[3,2,1,0]],i%2 ? trim : rust);
-    block(x,-.69,1.48,.322,.045,.14,i%2 ? trim : rust);
+      [[0,1,2,3],[3,2,1,0]],cloth[i%2]);
+    block(x,-.69,1.48,.322,.045,.14,cloth[i%2]);
   }
   block(0,.01,.66,1.91,.64,.15,cedar);
   block(0,.05,.37,1.66,.51,.55,cedar);
@@ -483,4 +484,96 @@ export function residentBlockout(scene, n, facing, variant) {
     block(0,.17,.65*size,.25,.18,.36,trim);
   }
   shadow(scene.shadows,n,.30,.29,.43,[.03,0],scene);
+}
+
+export function supplyCrate(scene, n, facing, stacked = false) {
+  const site = atSite(scene,n,facing);
+  site.footprint(.85,.64);
+  site.block(0,0,.23,.85,.64,.54,cedar);
+  for (const x of [-.32,.32]) site.block(x,0,.23,.071,.66,.55,trim);
+  if (stacked) {
+    site.block(-.07,.04,.66,.64,.49,.36,[.46,.51,.45]);
+    site.block(-.07,-.21,.66,.30,.025,.11,iron);
+  }
+}
+
+export function tireStack(scene, n, count = 2) {
+  const site = atSite(scene,n);
+  const rings = Array.from({length:10},(_,i) => i);
+  for (let level=0; level<count; level++) {
+    const points = [];
+    for (const [r,z] of [[.43,0],[.46,.14],[.32,.20],[.22,.16]]) {
+      for (const i of rings) {
+        const a = i * Math.PI / 5;
+        points.push([r*Math.cos(a),r*Math.sin(a),z+level*.175-.016]);
+      }
+    }
+    const faces = [];
+    for (let ring=0; ring<3; ring++) {
+      for (const i of rings) {
+        const a = ring*10+i, b = ring*10+(i+1)%10;
+        faces.push([a,b,b+10,a+10]);
+      }
+    }
+    hull(site.mesh,site.origin,site.axes,points,faces,coal);
+  }
+  site.footprint(.82,.82);
+}
+
+export function serviceIsland(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  site.footprint(2.38,1.24);
+  block(0,0,.02,2.4,1.27,.20,stone);
+  for (const [i,x] of [-.64,.57].entries()) {
+    block(x,.10,.54,.46,.43,1.10,i ? rust : iron);
+    block(x,-.14,.80,.30,.063,.30,coal);
+    block(x,-.177,.83,.23,.027,.14,[.52,.58,.47]);
+    block(x,.11,1.16,.57,.51,.17,trim);
+    bar([x+.23,.13,.82],[x+.38,-.02,.33],.065,coal);
+    bar([x+.38,-.02,.33],[x+.30,-.21,.22],.065,coal);
+    bar([x+.30,-.21,.22],[x+.25,-.25,.64],.065,coal);
+  }
+  bar([-1.17,.48,.06],[-1.17,.48,2.37],.11,iron);
+  block(-.74,.48,2.12,.86,.095,.32,rust);
+  block(-.74,.42,2.12,.59,.026,.085,trim);
+}
+
+export function roadsideSign(scene, n, facing, style) {
+  const site = atSite(scene,n,facing);
+  site.footprint(.15,.15);
+  site.block(0,0,.55,.11,.14,1.19,cedar);
+  site.block(.12,-.03,1.06,.81,.115,.25,style ? iron : rust);
+  site.block(.11,-.098,1.09,.48,.025,.055,trim,.16);
+  site.block(-.22,-.10,1.07,.08,.027,.12,amber,.38);
+}
+
+export function dryTree(scene, n, facing, size) {
+  const site = atSite(scene,n,facing,size);
+  const { bar } = site;
+  const trunk = [.38,.30,.26];
+  scene.obstacles.push({n,size:.20*size});
+  shadow(scene.shadows,n,.66*size,.52*size,.30,[.18,-.10],scene);
+  bar([-.02,0,-.19],[.12,.15,1.66],.17,trunk);
+  bar([.11,.07,.94],[-.48,.24,1.75],.100,trunk);
+  bar([.12,.13,1.3],[.65,.04,1.86],.082,trunk);
+  bar([.10,.13,1.44],[.03,.36,2.13],.073,trunk);
+  const leaves = [[.58,.44,.32],[.53,.50,.35],[.65,.48,.31]];
+  for (const [i,[x,y,z,r]] of [[-.52,.16,1.76,.37],[.63,.04,1.89,.29],[.03,.36,2.13,.34]].entries()) {
+    pointed(site.mesh,site.point(x,y,z),site.axes,r*size,-.12*size,.24*size,leaves[i],.07,5,.07*size);
+  }
+}
+
+export function yardTrough(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  site.footprint(1.50,.75);
+  block(0,0,.04,1.52,.79,.25,stone);
+  block(0,0,.23,1.41,.69,.18,iron);
+  for (const x of [-.69,.69]) block(x,0,.36,.11,.72,.22,stone);
+  for (const y of [-.34,.34]) block(0,y,.36,1.46,.103,.22,stone);
+  block(0,0,.336,1.27,.54,.035,[.31,.40,.38],.37);
+  bar([.56,.46,.10],[.56,.46,.81],.13,rust);
+  bar([.56,.46,.81],[.56,.16,.81],.086,zinc);
+  block(.56,.15,.76,.098,.091,.098,iron);
 }

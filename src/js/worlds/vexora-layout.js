@@ -34,10 +34,10 @@ const at = siteCoordinates;
 export const landmarks = {
   antenna: [24,21],
   dryRidge: [44,31],
-  manor: at(industrial,-9,7),
+  manor: at(industrial,-12,8.5),
   mine: at(basin,2,12),
-  crane: at(basin,6,3),
-  wreck: at(basin,1,.3),
+  crane: at(basin,7.7,3.9),
+  wreck: at(basin,.75,-1.75),
   territory: at(basin,-4,-5)
 };
 const { antenna, dryRidge, manor, mine } = landmarks;
@@ -46,9 +46,9 @@ const { antenna, dryRidge, manor, mine } = landmarks;
 // occupies a smaller catchment, with a compact hardpack pad inside it.
 export const regionMaterials = [
   [crash, .00, [.65,.48,.35], [.36,.31,.29], [.76,.62,.47]],
-  [village, .22, [.68,.55,.42], [.51,.36,.31], [.76,.64,.51]],
-  [workshop, -.095, [.55,.49,.41], [.35,.38,.36], [.65,.58,.48]],
-  [industrial, .067, [.53,.35,.28], [.31,.31,.34], [.66,.46,.35]],
+  [village, .22, [.64,.49,.37], [.46,.39,.35], [.74,.60,.46]],
+  [workshop, -.095, [.52,.49,.43], [.34,.41,.38], [.65,.59,.47]],
+  [industrial, .067, [.57,.37,.27], [.30,.31,.33], [.65,.47,.35]],
   [basin, -.083, [.50,.38,.33], [.32,.25,.25], [.65,.54,.44]]
 ].map(([site,bias,soil,rock,path]) => ({ n: vexoraDirection(site), bias, soil, rock, path }));
 
@@ -56,9 +56,29 @@ export function regionScore(n, region) {
   return dot(n, region.n) + region.bias;
 }
 
+// Lots step uphill around the market and turn toward different lanes and yards.
+const villageLots = [
+  [-15,7,-14.7,4.0,7,.51], [-11.9,4.6,-10.8,1.4,0,.38],
+  [-16.5,-.8,-16,2.7,3,.16], [-12.6,-4.8,-9,-4.9,5,.17],
+  [-6.7,-8.9,-4.9,-6.2,2,.12], [-2.7,-10.5,-2.5,-6.9,6,.18],
+  [5.3,-5.35,5.9,-2.3,4,.20], [14.0,3.9,12.0,1.6,1,.36],
+  [11.9,8.3,8.7,6.8,9,.57], [9.6,12.9,6.6,11.4,11,.79],
+  [1.8,10.4,2.2,7.0,13,.69], [-1.25,14.1,-4.5,11.5,8,.96],
+  [-8.4,10.1,-6.3,12.7,10,.68], [-13.6,16.1,-12.7,12.8,12,1.06]
+];
+const inVillage = ([x,y]) => at(village,x,y);
+export const villageHouses = villageLots.map(([x,y,frontX,frontY,style]) =>
+  [inVillage([x,y]),inVillage([frontX,frontY]),style]);
+
 const crashGate = at(crash,-2.5,.05);
-const villageGate = at(village,12,0);
-const villageWest = at(village,-12,0);
+const marketJunction = [1,-1.2];
+const southJunction = [-7,.7];
+const villageStreet = [[19,-4.8],[15.8,-2.1],[12.2,-1.65],[8.7,-.35],[4.4,-.85],
+  marketJunction,[-3.6,-.1],southJunction,[-12,.8],[-17.2,3.4]];
+const villageWest = inVillage(villageStreet.at(-1));
+const villageSouth = [southJunction,[-8.7,-4.7],[-10.1,-8.1],[-9.2,-12.5]];
+const villageHill = [marketJunction,[-.7,2.4],[-2.4,5.9],[-4.4,9.9],
+  [-6.5,13.2],[-10.8,13.3],[-14.4,12.8]];
 const yardGate = at(workshop,0,-4.7);
 const worksGate = at(industrial,0,-4.9);
 const ramp = at(basin,13,-4.8);
@@ -67,10 +87,10 @@ const antennaApproach = at(antenna,0,-1.7);
 const bypass = [[146,-47], at(basin,-7,-13), at(basin,1,-13), at(basin,10,-10), ramp];
 
 export const roads = [
-  [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],[-20,6],at(village,15,-5),at(village,15,0),villageGate,villageWest],
-  [at(village,-7,-8.2),at(village,-7,6.0),at(village,9,6.0),at(village,9,-5.2),at(village,-7,-5.2)],
-  [villageWest,[-66,33],[-88,35],[-110,28],[-111,16],at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
-  [at(village,-7,-8.2),[-53,11],[-57,-10],[-52,-20],at(workshop,7.45,-3.9),yardGate],
+  [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],[-20,6],...villageStreet.map(inVillage)],
+  villageHill.map(inVillage),
+  [villageWest,at(village,-21,6),[-78,38],[-91,35],[-103,29],at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
+  [...villageSouth.map(inVillage),[-53,4],[-57,-10],[-52,-20],at(workshop,11.8,-1.32),at(workshop,7.45,-3.9),yardGate],
   [yardGate,[-66,-42],[-51,-48],[-29,-47],[-12,-37],[-5,-24],crashGate],
   [worksGate,[-132,1],[-153,-15],[-173,-27],[171.5,-39.2],ramp,at(basin,9,-2),at(basin,7,.4)]
 ];
@@ -79,22 +99,25 @@ export const tracks = [
   [at(crash,-1.4,3.1),[11,10],[14,19],antennaApproach,[34,24],dryRidge,[63,34],[88,29],[113,15],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [at(crash,3.1,-4.0),[22,-26],[52,-39],[81,-48],[116,-51],...bypass],
   [yardGate,[-87,-53],[-116,-60],[-151,-53],[170,-40.3],[171.5,-39.2]],
-  [at(industrial,-10,-4.5),at(industrial,-12,2),at(industrial,-9,3.65),at(industrial,-15.5,2.6),[-155,37],[-150,42],[-178,52],[155,39],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
+  [at(industrial,-10,-4.5),at(industrial,-14,1.35),at(industrial,-12,5.2),at(industrial,-17.8,5.3),[-157,38],[-155,49],[-178,52],[155,39],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [mineEntry,at(basin,-3.5,9.5),at(basin,-6,8),at(basin,-7,5),at(basin,-5,2),at(basin,-2.1,-.55)],
-  [mineEntry,at(basin,2.0,8.15),at(basin,5.1,8.55),at(basin,8.75,9.85),at(basin,12,7),at(basin,14,2),ramp],
-  [at(village,9,6),[-14,54],[37,63],[72,62]],
-  [[52,-39],[37,-23],[38,-5],[48,7],dryRidge]
+  [mineEntry,at(basin,2,8.15),at(basin,5.1,8.55),at(basin,8.75,9.85),at(basin,12,7),at(basin,14,2),ramp],
+  [[8.7,-.35],[10.15,3.5],[7.9,6.8],[6.25,10.9],[4.55,15.4]].map(inVillage).concat([[-14,57],[37,63],[72,62]]),
+  [[52,-39],[37,-23],[38,-5],[48,7],dryRidge],
+  [[-8.7,-4.7],[-3.2,-6.35],[2.7,-7.1],[8.55,-9.25],[13.2,-9.6],[16.6,-7.8],[19,-4.8]].map(inVillage),
+  [[-14.4,12.8],[-18.7,13.6],[-22.4,12.8],[-25.9,10.5],[-21,6]].map(inVillage),
+  [at(basin,-5,2),at(basin,-1,2.6),at(basin,3.8,1.9),at(basin,7,.4)]
 ];
 
 export const npcSites = [
-  ['NPC-01', 'Crash witness', at(village,10.8,1.5), 0],
-  ['NPC-02', 'Village resident', at(village,1.3,2.85), 1],
-  ['NPC-03', 'Elder', at(village,-5.60,6.48), 2],
-  ['NPC-04', 'Supplies merchant', at(village,3.9,3.15), 3],
-  ['NPC-05', 'Ordinary resident', at(village,-3.5,-5.45), 1],
-  ['NPC-06', 'Rivet', at(workshop,2.36,-2.76), null],
-  ['NPC-07', 'Mechanic assistant', at(workshop,-2.65,-3.0), 3],
-  ['NPC-08', 'Retired industrial worker', at(industrial,5.15,-3.9), 2],
+  ['NPC-01', 'Crash witness', at(village,14.65,.18), 0],
+  ['NPC-02', 'Village resident', at(village,1.65,.95), 1],
+  ['NPC-03', 'Elder', at(village,-5.60,7.04), 2],
+  ['NPC-04', 'Supplies merchant', at(village,6.40,1.90), 3],
+  ['NPC-05', 'Ordinary resident', at(village,-8.55,-.6), 1],
+  ['NPC-06', 'Rivet', at(workshop,3.8,-1.95), null],
+  ['NPC-07', 'Mechanic assistant', at(workshop,-4.75,-2.8), 3],
+  ['NPC-08', 'Retired industrial worker', at(industrial,7.55,-3.12), 2],
   ['NPC-09', 'Salvage keeper', at(basin,9.55,.3), 0],
   ['NPC-10', 'Travelling explorer', [31,23], 3]
 ];
@@ -126,22 +149,24 @@ export const vexora = {
     [[-105,-49],1.72,13], [[-139,-57],1.4,10], [[-162,-49],1.5,9],
     [[-172,17],2.2,12], [[-150,54],1.50,11], [[-120,52],1.64,10],
     [[-88,21],1.35,11], [[-81,55],1.85,12], [[-46,59],.98,12],
-    [[-10,49],1.55,12], [[12,64],2.12,13], [[167,38],1.42,11]
+    [at(village,-5,15),1.16,11], [at(village,-23,12),-.57,7.3], [[-10,49],1.55,12], [[12,64],2.12,13], [[167,38],1.42,11]
   ],
   shelves: [[manor,1.10,3.5,6.7], [antenna,1.57,2.0,4.1], [at(basin,-6,9),.49,1.25,3.5]],
   pads: [
-    [at(crash,3.4,-1.0),.16,2.2,3.9], [village,.24,11,15.2], [workshop,.38,6.3,9.6],
-    [industrial,.31,7.0,10.3], [mine,.30,2.65,4.8]
+    [at(crash,6.2,-1.15),.14,2.55,4.9], [at(village,2.15,1.1),.28,5.80,9.3],
+    ...villageLots.map(([x,y,,,,height]) => [at(village,x,y),height,1.95,3.25]),
+    [workshop,.38,7.85,11.4], [at(workshop,10.4,-7.6),.38,2,4.5],
+    [industrial,.31,7.0,10.3], [at(industrial,8.1,.8),.45,2.3,4.1], [mine,.30,2.65,4.8]
   ],
   impact: ['impact', at(crash,-.6,2.8), 6.3, 1.10, .91],
   finds: [at(crash,-2.9,2.15), at(basin,6.95,1.4), at(workshop,3.70,-3.7),
     at(industrial,-2.05,-4.45), at(basin,-2.1,-.55), at(basin,.35,8.13),
-    at(industrial,-9,3.65), at(village,-5.35,5.95)]
+    at(industrial,-12,5.2), at(village,-3.8,6.35)]
 };
 
 export const vexoraDetails = {
   terrain: ['crater', basin, 15.5, 13.4, -.24],
-  landmark: at(workshop,-2.75,-.55),
+  landmark: at(workshop,-5.05,.1),
   resident: { name: 'Rivet', at: npcSites[5][2], lines: [
     'I keep the old salvage lift moving. The good parts turn up where the ground buckled around the impact.',
     'The crash site is downhill from here. See the orange wings? That’s your ship.'
