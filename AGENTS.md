@@ -56,6 +56,15 @@ docs/                    Design and playtest notes
 .github/workflows/       GitHub Pages deployment from src/
 ```
 
+### Reusable world production specs
+
+Use these shared specs when planning or implementing any planet:
+
+- [Worldbuilding and geography](docs/specs/WORLD_BUILDING.md) for readable regions, traversal, settlements, density, scale and scenery.
+- [Low-poly assets and mobile rendering](docs/specs/LOW_POLY_PRODUCTION.md) for choosing procedural geometry, Sculta, imported models, lighting and performance checks.
+
+These specs capture reusable decisions learned while building Vexora. A planet's approved design documents take precedence for its identity and content. A planet's implementation notes should contain measured results rather than presenting one world's numbers as universal.
+
 - Keep `main` as the working and deployed branch. Take snapshot branches from the specific commit the project owner approves at each milestone.
 - Preserve native browser modules, relative URLs, and the dependency-free game runtime. GitHub Pages publishes `src/` without a build step.
 - Preserve the six-world journey, title and save flows, and touch controls unless the task changes them. Retest affected paths at a phone-sized viewport.

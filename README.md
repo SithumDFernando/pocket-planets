@@ -19,6 +19,7 @@ Pocket Planets runs in a WebGL-capable browser using native JavaScript modules a
 - The [Narrative Bible V1.0](docs/NARRATIVE_BIBLE_V1_0.md) records the locked six-world story, character journey, climax and ending. **Contains story spoilers.** It supersedes V0.2 for narrative conflicts; the playable prototype does not yet implement the full story.
 - The [V0.2 creative and prototype handoff](docs/MICRO_PLANET_GAME_HANDOFF_V0_2.md) records the original design direction and agreed versus open decisions. Its public copy omits personal account and service-credit details.
 - The [V0.10 session summary](docs/SESSION_SUMMARY_V0_10.md) records recent changes, verification, and the next focus.
+- [Shared worldbuilding rules](docs/specs/WORLD_BUILDING.md) and [low-poly production guidance](docs/specs/LOW_POLY_PRODUCTION.md) capture reusable geography and mobile asset-pipeline decisions.
 
 ## Source and local play
 
