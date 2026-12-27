@@ -62,3 +62,10 @@ Audition/source/model/settings pending; no credits consumed. See [scene 07](../p
 | VEX_RUST | Rust | Low, rough, mature, blunt dry humor, cautious but helpful | TBD |
 
 Audition/source/model/settings pending. See [scene 08](../planets/01-vexora/dialogue/08_PROPULSION_REPAIR.md).
+
+## Vexora wilderness casting — approved personality
+| Voice key | Character | Voice direction | Provider ID |
+|---|---|---|---|
+| VEX_ORIN | Orin | Mature, smooth, calm and approachable, observant and philosophical, gentle warmth | TBD |
+
+Audition/source/model/settings pending. See [scene 09](../planets/01-vexora/dialogue/09_FLIGHT_CALIBRATION.md).
