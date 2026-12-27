@@ -1,0 +1,24 @@
+# The Crash
+
+Illustrated opening: drifting spacecraft, warning lights and shaking, uncontrolled descent, cut to black before impact, silence and wind. No anomaly explanation, Nexaris or rescue revelation.
+
+## Approved primary script
+
+| ID | Speaker | Dialogue / subtitle | Delivery | Trigger | Priority |
+|---|---|---|---|---|---|
+| VEX-001 | Computer | Warning. Flight systems unresponsive. | Calm, urgent | Flight malfunction | Essential |
+| VEX-002 | Zulu | What? What's happening? | Alarmed | Warning | Essential |
+| VEX-003 | Computer | Attempting emergency landing. | Mechanical | Emergency descent | Essential |
+| VEX-004 | Computer | Unable to establish flight control. | Distorted | Descent failure | Essential |
+| VEX-005 | Zulu | Come on... come on! | Desperate | Before impact | Essential |
+
+## Alternate line bank — candidates for later selection
+
+These are new creative proposals, not locked playback or approved recordings. Use selectively instead of or alongside appropriate primary lines, avoiding repetition.
+
+| ID | Speaker | Dialogue / subtitle | Delivery | Trigger | Priority |
+|---|---|---|---|---|---|
+| VEX-ALT-001 | Zulu | No, no, no. Not now. | Alarmed | Malfunction | Optional / candidate |
+| VEX-ALT-002 | Zulu | Hold together. Just a little longer. | Urgent, sincere | Descent | Optional / candidate |
+| VEX-ALT-003 | Computer | Flight control unavailable. | Controlled urgency | Malfunction | Optional / candidate |
+| VEX-ALT-004 | Zulu | I can't steer! | Frightened | Descent | Optional / candidate |
