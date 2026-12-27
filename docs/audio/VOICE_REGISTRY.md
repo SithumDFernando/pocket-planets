@@ -29,3 +29,14 @@ Preview text: Warning. Flight systems unresponsive. Attempting emergency landing
 | SHIP | Custom or suitable library, undecided | TBD | Audition eleven_v4 / eleven_v3 if available | TBD | Fictional names to be confirmed | Pending | TBD |
 
 Model candidates follow [official audio tag guidance](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4); verify actual access and costs before generation. No credits spent or voices created by this documentation update.
+
+## Vexora village casting — approved personalities, auditions pending
+| Voice key | Character | Voice direction | Provider ID |
+|---|---|---|---|
+| VEX_PIP | Pip | Curious, energetic, talkative | TBD |
+| VEX_MIRA | Mira | Friendly, sensible, caring, warm conversational | TBD |
+| VEX_BRAM | Elder Bram | Gentle, thoughtful, nostalgic, older-sounding | TBD |
+| VEX_TINK | Tink | Cheerful, lively, humorous merchant | TBD |
+| VEX_NOX | Nox | Relaxed, casual, dry humor | TBD |
+
+Suitable existing licensed voices may be used; no custom slot allocations or actual settings approved yet. See [scene 04](../planets/01-vexora/dialogue/04_FRONTIER_VILLAGE.md).
