@@ -81,5 +81,7 @@ Primary dialogue and cast approved 27 December 2026. Branch additions and exact 
 | VEX-ALT-070 | Zulu | I'm Zulu, by the way. | `[friendly] I'm Zulu, by the way.` | friendly | Normal Mira route before VEX-073 | Conditional candidate |
 | VEX-ALT-071 | Pip | I'm Pip! | `[cheerfully] I'm Pip!` | cheerfully | Mira-first route after VEX-056 | Conditional candidate |
 | VEX-ALT-072 | Mira | I'm Mira. Nice to meet you. | `[warmly] I'm Mira. Nice to meet you.` | warmly | Normal Mira route before VEX-073 | Conditional candidate |
+| VEX-ALT-073 | Pip | I did! Something enormous fell out of the sky! | `[excited] I did! Something enormous fell out of the sky!` | excited | Pip after Mira | Conditional candidate |
+| VEX-ALT-074 | Zulu | My ship crashed nearby. | `[matter-of-fact] My ship crashed nearby.` | matter-of-fact | Optional disclosure to Nox after failed startup | Optional / candidate |
 
 Normal route requires a short name introduction (ALT-070 and ALT-072) before VEX-073; on Mira-first route she introduces herself in ALT-051. These additions are candidates. No line ID implies playback order.
