@@ -13,7 +13,7 @@ Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Vi
 | NPC-07 | Bolt — mechanic assistant | Workshop | Equipment hints |
 | NPC-08 | Grit — retired industrial worker | Industrial district | Generator hints |
 | NPC-09 | Rust — salvage keeper | Salvage basin | Coupler guidance |
-| NPC-10 | Travelling explorer | Crashlands/wilderness | Rumors about other worlds, optional Mycora foreshadowing |
+| NPC-10 | Orin — travelling explorer | Crashlands/wilderness | Rumors about other worlds, optional Mycora foreshadowing |
 
 Zulu and spacecraft computer are recurring characters outside the local cap. Mycora recommendation can be delivered by Rivet, informed by traveller rumors; exact speaker and lines open for dialogue chat. No guarantee of fuel or early knowledge of Nexaris.
 
@@ -33,3 +33,6 @@ Grit: nostalgic, knowledgeable, patient, older masculine weathered voice; preser
 
 ## Salvage cast — approved 27 December
 Rust: gruff, independent, cautious and secretly helpful, low rough mature voice, blunt humor; protects salvage basin and its inhabitants. VEX_RUST voice key, audition pending. Scrapper: territorial rocky-shelled alien creature, not villain; peaceful bypass available. See [scene 08](dialogue/08_PROPULSION_REPAIR.md).
+
+## Wilderness cast — approved 27 December
+Orin: adventurous, observant, philosophical, mature smooth calm voice. Has visited Mycora, knows its inhabitants draw energy from living things but not how or whether compatible as fuel. Optional travel philosophy and antenna guidance. Voice key VEX_ORIN; audition pending. See [scene 09](dialogue/09_FLIGHT_CALIBRATION.md).
