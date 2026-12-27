@@ -7,6 +7,7 @@ Active design focus. Five-region surface design and chapter progression approved
 - [QUESTS](QUESTS.md)
 - [CHARACTERS](CHARACTERS.md)
 - [ASSET MANIFEST](ASSET_MANIFEST.md)
+- [Dialogue scripts and alternate line bank](dialogue/README.md)
 - [AUDIO DESIGN](AUDIO_DESIGN.md)
 - [IMPLEMENTATION](IMPLEMENTATION.md)
 - [Visual references](references/README.md)
