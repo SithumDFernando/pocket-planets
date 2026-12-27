@@ -48,3 +48,10 @@ Suitable existing licensed voices may be used; no custom slot allocations or act
 | VEX_BOLT | Bolt | Younger, enthusiastic, energetic, expressive, playful and occasionally sheepish | TBD |
 
 Use existing suitable licensed voices or audition custom designs within budget. Actual model/settings and pronunciation pending. See [scene 05](../planets/01-vexora/dialogue/05_MEETING_RIVET.md).
+
+## Vexora industrial casting — approved personality
+| Voice key | Character | Voice direction | Provider ID |
+|---|---|---|---|
+| VEX_GRIT | Grit | Older masculine, slightly weathered, patient, thoughtful, nostalgic and warm; occasional dry observations | TBD |
+
+Audition/source/model/settings pending; no credits consumed. See [scene 07](../planets/01-vexora/dialogue/07_POWER_RESTORATION.md).
