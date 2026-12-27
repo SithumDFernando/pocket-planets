@@ -13,9 +13,11 @@ Opening batch approved for creative development 27 December 2026. Primary lines 
 | 07 Power Restoration | [07_POWER_RESTORATION.md](07_POWER_RESTORATION.md) | Approved; tags unauditioned |
 | 08 Propulsion Repair | [08_PROPULSION_REPAIR.md](08_PROPULSION_REPAIR.md) | Approved; tags unauditioned |
 | 09 Flight Calibration | [09_FLIGHT_CALIBRATION.md](09_FLIGHT_CALIBRATION.md) | Approved; tags unauditioned |
-| 10 Leap of Faith | 10_THE_LEAP_OF_FAITH.md | Pending |
+| 10 Leap of Faith | [10_THE_LEAP_OF_FAITH.md](10_THE_LEAP_OF_FAITH.md) | Approved; tags unauditioned |
 | 11 Optional Dialogue | [11_OPTIONAL_DIALOGUE.md](11_OPTIONAL_DIALOGUE.md) | Exploration candidate bank; growing |
 
 See [shared conventions](../../../audio/README.md), [voice registry](../../../audio/VOICE_REGISTRY.md), [characters](../CHARACTERS.md), [audio design](../AUDIO_DESIGN.md), [quests](../QUESTS.md). Preserve locked narrative knowledge boundaries. Primary sequence uses listed order; conditional and alternate lines trigger selectively. No audio generated yet.
 
 See [dialogue flow](DIALOGUE_FLOW.md) for state conditions, branch sequences, repeat behavior and test scenarios. New scenes must document early/current/completed encounters.
+
+All ten main scenes drafted and approved. Scene 11 remains an expandable optional bank. Before audio production, audit line IDs, conditional routes, knowledge gates, pronunciation, and recording priority; approval is not implementation or recording verification.
