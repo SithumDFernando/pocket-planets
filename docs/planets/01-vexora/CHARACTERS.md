@@ -10,7 +10,7 @@ Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Vi
 | NPC-04 | Tink — supplies merchant | Village stall | Optional local information |
 | NPC-05 | Nox — ordinary resident | Village street/resting area | Casual conversation |
 | NPC-06 | Rivet, mechanic | Workshop then crash site | Required; tools, travel, diagnosis, repairs, departure advice |
-| NPC-07 | Mechanic assistant | Workshop | Equipment hints |
+| NPC-07 | Bolt — mechanic assistant | Workshop | Equipment hints |
 | NPC-08 | Retired industrial worker | Industrial district | Generator hints |
 | NPC-09 | Salvage keeper | Salvage basin | Coupler guidance |
 | NPC-10 | Travelling explorer | Crashlands/wilderness | Rumors about other worlds, optional Mycora foreshadowing |
@@ -24,3 +24,6 @@ Zulu: relatable adventurer, warm and curious, youthful adult, occasionally dry o
 
 ## Village cast
 Pip: curious, energetic, talkative. Mira: friendly, sensible, caring. Elder Bram: gentle, nostalgic, wise. Tink: cheerful, entrepreneurial, humorous. Nox: relaxed, mildly sarcastic. See [village dialogue](dialogue/04_FRONTIER_VILLAGE.md) and [conditional flow](dialogue/DIALOGUE_FLOW.md). Actual voices remain pending.
+
+## Workshop cast — approved 27 December
+Rivet: mature practical mechanic, resourceful, slightly grumpy, compassionate, dry humor, cautious about promises. Bolt: enthusiastic younger assistant, proud but occasionally mistaken, energetic and playful. Voice keys VEX_RIVET and VEX_BOLT; auditions pending. See [scene 05](dialogue/05_MEETING_RIVET.md).
