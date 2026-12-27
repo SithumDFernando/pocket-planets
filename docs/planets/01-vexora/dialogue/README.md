@@ -9,7 +9,7 @@ Opening batch approved for creative development 27 December 2026. Primary lines 
 | 03 Silent Ship | [03_THE_SILENT_SHIP.md](03_THE_SILENT_SHIP.md) | Approved opening |
 | 04 Frontier Village | [04_FRONTIER_VILLAGE.md](04_FRONTIER_VILLAGE.md) | Primary approved; conditional variants proposed |
 | 05 Meeting Rivet | [05_MEETING_RIVET.md](05_MEETING_RIVET.md) | Approved; tags unauditioned |
-| 06 Damage Assessment | 06_DAMAGE_ASSESSMENT.md | Pending |
+| 06 Damage Assessment | [06_DAMAGE_ASSESSMENT.md](06_DAMAGE_ASSESSMENT.md) | Approved; tags unauditioned |
 | 07 Power Restoration | 07_POWER_RESTORATION.md | Pending |
 | 08 Propulsion Repair | 08_PROPULSION_REPAIR.md | Pending |
 | 09 Flight Calibration | 09_FLIGHT_CALIBRATION.md | Pending |
