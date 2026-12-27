@@ -1,9 +1,15 @@
-import { lumoraRegions, regionRay } from './lumora-regions.js';
+import {
+  backRidge, farMeadow, farmMill, globePoint, lighthouseSite, orchard, outerPasture, regionRay,
+  regions, southMeadow, woodlandGlade
+} from './lumora-regions.js';
 import { cross, distance, frameAt, local, random, scale, tangent, TAU, unit } from '../math.js';
 import { beam, box, cream, hull, lens, outward, tier, triangle } from '../geometry/mesh.js';
 import { appendModel } from '../geometry/ship.js';
 import { groundRadius, shadow, surface, trailDistance } from './terrain.js';
-import { greenhouseApproach, greenhouseScale, lumoraDirection as direction, lumoraHomes, lumoraPond, lumoraSites } from './lumora-layout.js';
+import {
+  farmShed, gardenBeds, greenhouseApproach, greenhouseScale, lumoraDirection as direction,
+  lumoraHomes, lumoraPond, lumoraSites
+} from './lumora-layout.js';
 
 const stone = [.91,.74,.51];
 const wood = [.53,.32,.23];
@@ -224,7 +230,7 @@ function meadow(scene, n, size, tint) {
 function gardens(scene) {
   const { mesh } = scene;
   const crops = [[.50,.79,.35],[.75,.52,.73],[.96,.69,.34]];
-  for (const [x,y] of [[8.2,10.15],[10.2,11.0],[12.45,12.5],[14.65,13.9]]) {
+  for (const [x,y] of gardenBeds) {
     for (let column=-1; column<=1; column++) {
       for (let row=-2; row<=2; row++) {
         const n = direction([x+column*.47,y+row*.47]);
@@ -238,68 +244,49 @@ function gardens(scene) {
   }
   for (const [x,y] of [[-8.4,10.2],[-8.5,10.8],[-8.6,11.4],[-2.45,-.3],
     [-2.16,.06],[1.2,1.5],[1.5,2],[2.64,5.1],[2.75,5.7],[-3.04,3.86],
-    [16.8,6.96],[16.6,7.53],[20.4,8.8],[20.4,9.34]]) {
+    [14.5,6.92],[15.4,6.8],[15.9,8.6],[16.7,8.9]]) {
     meadow(scene,direction([x,y]),.56,(x+y)%2 > 1 ? flower : gold);
   }
 }
 
-function regionalLake(scene, region) {
-  const sectors = 40;
-  const levels = 7;
-  function vertex(ring, sector) {
-    const angle = sector*TAU/sectors;
-    const curve = .93 + .090*Math.sin(3*angle) + .046*Math.cos(5*angle);
-    const ray = regionRay(region,curve*ring/levels*region.width*Math.cos(angle),
-      curve*ring/levels*region.length*Math.sin(angle));
-    return scale(ray,scene.spec.radius-.16);
-  }
-  for (let j=1; j<=levels; j++) {
-    for (let i=0; i<sectors; i++) {
-      const a = vertex(j-1,i), b = vertex(j,i), c = vertex(j,i+1);
-      const tint = scale(water,.87+.018*j+.052*Math.cos(i*.6+j*.5));
-      outward(scene.mesh,a,b,c,[0,0,0],tint,1,.40);
-      if (j>1) outward(scene.mesh,a,c,vertex(j-1,i+1),[0,0,0],tint,1,.40);
-    }
-  }
-}
-
-function fieldRows(scene, region, flowerRows) {
-  const colors = flowerRows
-    ? [[.79,.38,.64],[.65,.37,.69],[.93,.55,.56]]
-    : [[.32,.57,.25],[.60,.74,.27],[.89,.66,.25]];
+function fieldRows(scene, anchor, plots) {
+  const colors = [[.37,.58,.27],[.62,.74,.30],[.88,.66,.28]];
+  const at = (x,y) => regionRay(anchor,x,y);
   const lift = (x,y,height) => {
-    const n = regionRay(region,x*landmarkScale,y*landmarkScale);
+    const n = at(x,y);
     return scale(n,groundRadius(n,scene)+height*landmarkScale);
   };
-  for (const x of [-5.6,5.6]) {
-    for (const y of [-4.1,4.1]) {
-      const plot = Math.abs(x+y) > 6 ? 2 : 0;
-      for (let row=-3; row<=3; row++) {
-        const start = x + row*1.05;
-        for (let step=0; step<8; step++) {
-          const bottom = y-3.25+step*.81;
-          const top = bottom+.81;
-          const curve = .23*Math.sin(bottom*.65);
-          if (trailDistance(regionRay(region,(start+curve)*landmarkScale,(bottom+.4)*landmarkScale),scene) < 1.36) continue;
-          const a = lift(start-.46+curve,bottom,.055);
-          const b = lift(start+.46+curve,bottom,.055);
-          const c = lift(start+.46+curve,top,.055);
-          const d = lift(start-.46+curve,top,.055);
-          const e = lift(start+curve,bottom,.26);
-          const f = lift(start+curve,top,.26);
-          const tint = scale(colors[(plot+(y>0 ? 1 : 0))%3],step%2 ? .92 : 1);
-          outward(scene.mesh,a,e,f,[0,0,0],tint);
-          outward(scene.mesh,a,f,d,[0,0,0],tint);
-          outward(scene.mesh,e,b,c,[0,0,0],scale(tint,.78));
-          outward(scene.mesh,e,c,f,[0,0,0],scale(tint,.78));
-        }
+  // The mill lane separates three irregular plots. Rows follow the hill contours
+  // at the original bed width and height, with shorter edges at the headlands.
+  for (const [x,y,rows,steps,palette,shear] of plots) {
+    for (let row=0; row<rows; row++) {
+      const start = x + (row-(rows-1)/2)*1.05*landmarkScale;
+      const count = steps - Math.floor(Math.abs(row-(rows-1)/2));
+      const point = (step) => {
+        const along = (step-(count/2))*.81*landmarkScale;
+        return [start + shear*along + .31*Math.sin(along*.61),y+along];
+      };
+      for (let step=0; step<count; step++) {
+        const [u,v] = point(step), [nextU,nextV] = point(step+1);
+        const ray = at((u+nextU)*.5,(v+nextV)*.5);
+        if (trailDistance(ray,scene) < 1.75 ||
+            scene.obstacles.some(prop => distance(prop.n,ray,scene.spec.radius) < 2.8)) continue;
+        const half = .46*landmarkScale;
+        const a = lift(u-half,v,.055), b = lift(u+half,v,.055);
+        const c = lift(nextU+half,nextV,.055), d = lift(nextU-half,nextV,.055);
+        const e = lift(u,v,.26), f = lift(nextU,nextV,.26);
+        const tint = scale(colors[palette],step%2 ? .94 : 1);
+        outward(scene.mesh,a,e,f,[0,0,0],tint);
+        outward(scene.mesh,a,f,d,[0,0,0],tint);
+        outward(scene.mesh,e,b,c,[0,0,0],scale(tint,.82));
+        outward(scene.mesh,e,c,f,[0,0,0],scale(tint,.82));
       }
     }
   }
 }
 
-function lookout(scene, n, windmill) {
-  const [origin, frame] = placeSolid(scene,n,1.65*landmarkScale,1.55*landmarkScale);
+function lookout(scene, n, windmill, approach) {
+  const [origin, frame] = placeSolid(scene,n,1.65*landmarkScale,1.55*landmarkScale,approach);
   const o = [0,0,0], axes = frameAt([0,0,1]), mesh = [];
   tier(mesh,o,axes,-.33,.24,1.65,1.59,10,stone);
   tier(mesh,o,axes,.19,3.85,1.32,.81,10,cream);
@@ -326,60 +313,97 @@ function lookout(scene, n, windmill) {
   appendModel(scene.mesh,mesh,origin,frame,landmarkScale);
 }
 
-function decorateRegions(scene, rng) {
+function restSpot(scene, {n, benchSide = 1}) {
+  const rest = regionRay(n,benchSide*1.42,.62);
+  const [o,frame] = placeSolid(scene,rest,.88,.31,n);
+  box(scene.mesh,o,frame,0,0,.36,1.75,.61,.15,wood);
+  for (const x of [-.65,.65]) box(scene.mesh,o,frame,x,0,.16,.21,.46,.39,stone);
+  meadow(scene,regionRay(n,-benchSide*1.2,.5),.87,flower);
+}
+
+function decorateLandscape(scene) {
+  const rng = random(scene.spec.seed+743);
+  const {radius} = scene.spec;
+  const destinations = [scene.resident, ...scene.neighbors, ...scene.loot];
   function clear(n, size) {
-    return trailDistance(n,scene) > 1.2 &&
-      scene.loot.every(item => distance(item.n,n,32) > .9+size*.2) &&
-      scene.obstacles.every(prop => distance(prop.n,n,32) > (prop.size ?? 1.3)+size*.52);
+    return trailDistance(n,scene) > 1.5 + size*.1 &&
+      destinations.every(item => distance(item.n,n,radius) > 1.45+size*.23) &&
+      scene.obstacles.every(prop => distance(prop.n,n,radius) >
+        (prop.footprint ? Math.hypot(...prop.footprint.slice(2)) : prop.size) + size*.55);
   }
-  const putTree = (region,x,y,size,variant) => {
-    const n = regionRay(region,x,y);
-    if (clear(n,size)) tree(scene,n,size,variant);
-  };
-  for (const region of lumoraRegions) {
-    const { kind, width, length } = region;
-    const at = (x,y) => regionRay(region,x,y);
-    if (kind === 'lake') {
-      regionalLake(scene,region);
-      for (const [x,y,size,style] of [[-6.5,-12.9,2.2,2],[-3,-13.6,1.8,0],[2,-13.1,1.9,1]]) {
-        house(scene,{at:at(x,y),facing:at(x,y+4),size,style});
-      }
+  function grove(anchor, plan, sizes, variants = [0,1,2]) {
+    for (const [i,[x,y]] of plan.entries()) {
+      const n = regionRay(anchor,x,y);
+      const size = sizes[0]+rng()*sizes[1];
+      if (clear(n,size)) tree(scene,n,size,variants[i%variants.length]);
     }
-    if (kind === 'fields' || kind === 'flowers') {
-      fieldRows(scene,region,kind === 'flowers');
-      lookout(scene,at(0,0),true);
+  }
+  const at = globePoint;
+  const nearbyTrees = [[-12.8,.2],[-14.8,2.5],[-14.2,6.3],[-12.6,9.9],[-7.8,15.8],
+    [-6.6,-6.5],[-3.2,-8.8],[5.5,-7.1],[7.3,-6.3],[11.9,-6.8],[16.9,-.9],[18,4.1]];
+  for (const [i,position] of nearbyTrees.entries()) {
+    const n = direction(position);
+    const size = 2*(.94+rng()*.74);
+    if (clear(n,size)) tree(scene,n,size,i%3);
+  }
+
+  // Orchard rows leave an open aisle and taper into loose trees on the pasture.
+  const row = [-7,-3.5,0,3.5,7];
+  grove(orchard,[-5,-1.4,5.8].flatMap((y,i) => row.map(x => [x+i*.46,y+x*.08])),
+    [1.78,.38],[2,0,2,2,0]);
+  grove(at(120,-52),[[-5,1],[-3,3],[0,1],[2,-2],[5,-1]],[1.3,1.32],[0,2,0]);
+  grove(at(65,-16),[[-4,2],[-2,1],[0,0],[2,-.9],[5,-1.1]],[1.3,1.32],[0,0,2]);
+
+  // Interlocking woodland edges leave a meadow between them, with the crowns
+  // tallest in the interior and scattered deciduous trees along the exits.
+  grove(at(-85,26),[[-8,-2],[-6,2],[-4,-1],[-2,3],[0,0],[2,4],[3,1],[5,-2],[6,2],
+    [8,3],[-6,6],[-3,6],[1,7],[5,6]],[1.6,1.02],[1,1,0,1,2]);
+  grove(at(-109,2),[[-8,2],[-6,.4],[-4,-3],[-3,3],[0,0],[2,3],[3,-2],[6,1],[8,-1],
+    [-7,-2],[-1,-6],[3,-6],[6,-4]],[1.6,1.02],[1,0,1,1,2]);
+  grove(at(-65,-13),[[-5,3],[-4,-2],[-2,1],[.5,-2],[3,-3],[4,1],[7,-.2]],
+    [1.3,1.32],[0,1,2]);
+  grove(at(-135,-25),[[-7,-1],[-5,-3],[-3,.3],[0,-3],[2,0],[6,-1]],[1.3,1.32],[0,1,0]);
+  grove(at(-159,2),[[-5,-2],[-4,1],[-1,-.5],[1.4,1],[4,-1],[6,.5]],[1.3,1.32],[0,1,2]);
+  grove(at(174,-50),[[-4,-2],[-3,2],[0,0],[3,2],[5,-1]],[1.3,1.32],[2,0,1]);
+  grove(at(173,-8),[[-7,-1],[-5,2],[-3,.4],[-.5,1.1],[2,-.4],[4,-1.6],[7,-1.8]],
+    [1.3,1.32],[0,2,0,0,1]);
+  grove(at(-141,-40),[[-6,-1],[-3,-2],[-1,0],[1,1],[4,1],[6,3]],
+    [1.3,1.32],[1,0,2,0]);
+  grove(at(-110,-38),[[-4,2],[-3,-1],[0,0],[2,2],[4,-.5],[7,2]],[1.3,1.32],[1,2,0]);
+  grove(at(-34,-44),[[-7,2],[-4,1],[-1,-1],[2,-2],[4,-4]],[1.3,1.32],[0,2,0]);
+  grove(at(27,-62),[[-5,2],[-2,1],[1,-1],[4,0],[7,2]],[1.3,1.32],[0,0,1]);
+  grove(at(27,52),[[-5,2],[-2,-1],[0,2],[3,0],[6,-2],[7,2]],[1.3,1.32],[0,1,2]);
+  grove(at(-46,53),[[-5,-2],[-2,1],[.5,-1],[3,1],[6,0]],[1.3,1.32],[2,1,0]);
+
+  // Broken ledges step down from the back ridge toward the grassy saddles.
+  for (const [anchor, offsets] of [
+    [backRidge,[[-5,4],[-3,2],[0,5],[2,3],[6,3],[7,-1]]],
+    [at(113,59),[[-6,-1],[-4,2],[0,3],[3,2],[6,-.5]]],
+    [at(-169,30),[[-2,1],[3,3],[5,1]]]
+  ]) {
+    for (const [i,[x,y]] of offsets.entries()) {
+      const n = regionRay(anchor,x,y);
+      const size = 1.5 + rng()*2.2;
+      if (!clear(n,size) || trailDistance(n,scene) < 1.55 + size*.95) continue;
+      const [o,axes] = placeSolid(scene,n,size*.56,size*.51);
+      tier(scene.mesh,o,axes,-.52,size*.64,size*.68,size*.39,6,[.60,.59,.49],i%2 ? .62 : -.47);
+      tier(scene.mesh,o,axes,size*.64,size*.86,size*.39,size*.17,6,[.73,.69,.53]);
     }
-    if (kind === 'hamlet') {
-      surfacePatch(scene,region.n,[0,1.3,2.8,3.3],[stone,stone,cream]);
-      for (const [x,y,size,style] of [[-4.4,0,2.1,0],[-3.7,4.3,2,2],[.3,4.8,2.5,1],
-        [4.5,3,2.1,0],[4.7,-1,2.4,2],[.7,-4.7,2.0,1]]) {
-        house(scene,{at:at(x,y),facing:region.n,size,style});
-      }
-    }
-    if (kind === 'ridge') {
-      lookout(scene,region.n,false);
-      for (const [i,[x,y]] of [[-8,-4],[-7,-2],[-5,7],[-3,6],[7,3],[9,2],[7,-5],[1,-8]].entries()) {
-        const n = at(x,y);
-        if (!clear(n,1)) continue;
-        const size = 1.5 + rng()*2.2;
-        const [o,axes] = placeSolid(scene,n,size*.56,size*.51);
-        tier(scene.mesh,o,axes,-.52,size*.64,size*.68,size*.39,6,[.60,.59,.49],i%2 ? .62 : -.47);
-        tier(scene.mesh,o,axes,size*.64,size*.86,size*.39,size*.17,6,[.73,.69,.53]);
-      }
-    }
-    if (kind === 'orchard') {
-      for (let x=-9; x<=9; x+=3) {
-        for (let y=-6; y<=6; y+=3) putTree(region,x,y,1.78+rng()*.38,y%2 ? 2 : 0);
-      }
-      house(scene,{at:at(0,-9),facing:region.n,size:2.4,style:1});
-    }
-    const count = kind === 'woods' ? 48 : 18;
-    for (let i=0; i<count; i++) {
-      const angle = rng()*TAU;
-      const ring = kind === 'woods' ? .15+.81*Math.sqrt(rng()) : .85+.39*rng();
-      const x = width*ring*Math.cos(angle);
-      const y = length*ring*Math.sin(angle);
-      putTree(region,x,y,1.3+rng()*1.32,kind === 'woods' && i%3 ? 1 : i%3);
+  }
+
+  // Small drifts frame open meadows and the lake approach rather than covering them.
+  for (const [anchor, plan] of [
+    [southMeadow,[[-5,.9],[-4,0],[-3,-.5],[-2.2,-1.6],[3.5,3],[4.9,3.4],[5.6,2.5],[7,1]]],
+    [farMeadow,[[-5,2],[-4.1,1.4],[-3.2,.4],[-3,.1],[2.8,-3.5],[4,-4],[5,-3.7]]],
+    [woodlandGlade,[[-4,3],[-3.3,3.9],[-2.4,4.7],[3,1.8],[4.4,2.1],[5,2.9]]],
+    [scene.landmark,[[-4.8,-4.4],[-3.5,-5.2],[-2.6,-5.7],[2.8,-6.3],[3.8,-5.8],[5,-4.5]]],
+    [at(147,-18),[[-5,2],[-3.8,1.5],[-2.2,1],[3,1.8],[4.7,3.3],[5.5,3.7]]],
+    [at(-28,-65),[[-4.9,1.8],[-3.5,2.5],[-2.8,1.1],[-1.3,.6],[2.6,-1],[4,-1.4],[5,-2.8]]],
+    [at(-158,1),[[-5,1.5],[-4.2,.9],[-3,-.2],[3,3],[4,3.9],[5,3.4]]]
+  ]) {
+    for (const [i,[x,y]] of plan.entries()) {
+      const n = regionRay(anchor,x,y);
+      if (clear(n,.8)) meadow(scene,n,.57+rng()*.40,i%3 ? flower : gold);
     }
   }
 }
@@ -387,67 +411,18 @@ function decorateRegions(scene, rng) {
 export function decorateLumora(scene) {
   arrivalAndPlaza(scene);
   for (const entry of lumoraHomes) house(scene,entry);
+  house(scene,farmShed);
   greenhouse(scene);
   pond(scene);
   gardens(scene);
-  const rng = random(scene.spec.seed+743);
-  const nearby = [
-    [-7.7,2.7],[-8.8,4.1],[-10,3.2],[-11.8,1.4],[-13.6,1.5],[-14.6,2.9],[-14.2,6.5],
-    [-13.1,7.8],[-11.65,8.6],[-9.1,12.9],[-6.5,13.2],[-1.7,11.9],[-2.7,3.2],
-    [2.7,-1],[-6.4,-3.5],[5.1,1.1],[6.6,-.6],[11.8,-.84],[14.9,1.5],
-    [-5,-6.4],[-3.1,-7.6],[-5.8,-9.2],[.8,-5.8],[3.6,-4.2],[5.2,-6.5],
-    [6.6,-8.3],[9.3,-8.8],[11.5,-6.7],[14.8,-6],[15.8,-7.3],
-    [17.2,1.8],[18.25,3],[21.1,5.6],[22.4,8.3],[14.1,8.55],[8.1,8.5]
-  ];
-  for (const [i, at] of nearby.entries()) {
-    const n = direction(at);
-    const size = 2*(.94+rng()*.74);
-    if (trailDistance(n,scene) < 1.0 ||
-        scene.obstacles.some(prop => distance(prop.n,n,32) <
-          (prop.footprint ? Math.hypot(...prop.footprint.slice(2)) : prop.size)+size*.41) ||
-        scene.loot.some(item => distance(item.n,n,32) < 1.05)) continue;
-    tree(scene,n,size,i%3);
-    const [x,y] = at;
-    meadow(scene,direction([x+.67,y-.86]),.57,i%2 ? flower : gold);
-  }
-  for (const { n } of scene.neighbors) {
-    const axes = frameAt(n);
-    const rest = unit(local(scale(n,32),axes,1.25,.5,0));
-    const o = surface(rest,scene);
-    const frame = frameAt(rest);
-    box(scene.mesh,o,frame,0,0,.36,1.75,.61,.15,wood);
-    for (const x of [-.65,.65]) box(scene.mesh,o,frame,x,0,.16,.21,.46,.39,stone);
-    scene.obstacles.push({ n: rest, footprint: [frame[0],frame[1],.88,.31] });
-    meadow(scene,unit(local(scale(n,32),axes,-1.2,.5,0)),.87,flower);
-  }
-  decorateRegions(scene,rng);
-  // These groves interrupt the grass between districts and leave the roads open.
-  for (const at of [[-10,-8,30],[8,-10,30],[-17,-3,25],[21,-15,22],[-15,22,23],
-    [17,24,14],[-23,-20,-15],[-9,22,-23],[16,3,-29],[25,-11,-21],[2,-27,-24]]) {
-    const n = direction(at);
-    const axes = frameAt(n);
-    for (let i=0; i<10; i++) {
-      const angle = i*2.39996;
-      const reach = 1.8*Math.sqrt(i);
-      const ray = unit(local(scale(n,32),axes,reach*Math.cos(angle),reach*Math.sin(angle),0));
-      if (trailDistance(ray,scene) < 1.55 ||
-          scene.obstacles.some(prop => distance(prop.n,ray,32) < (prop.size ?? 1.7)+.8) ||
-          scene.loot.some(item => distance(item.n,ray,32) < 1.2)) continue;
-      tree(scene,ray,.9+rng()*1.08,i%3);
-    }
-  }
-  // Small stands fill the spaces between districts.
-  for (let i=0; i<136; i++) {
-    const z = rng()*2-1;
-    const angle = rng()*TAU;
-    const ring = Math.sqrt(1-z*z);
-    const n = [ring*Math.cos(angle),ring*Math.sin(angle),z];
-    if (distance(n,direction([2,5]),scene.spec.radius) < 21 || trailDistance(n,scene) < 1.48) continue;
-    if (lumoraRegions.some(region => distance(region.n,n,32) < 13)) continue;
-    if (scene.loot.some(item => distance(item.n,n,scene.spec.radius) < 1.1)) continue;
-    const size = .55+rng()*.83;
-    tree(scene,n,size,Math.floor(rng()*3));
-    const companion = unit(local(surface(n,scene),frameAt(n),size*1.18,-size*.77,0));
-    meadow(scene,companion,size*.42,i%2 ? gold : flower);
-  }
+  lookout(scene,farmMill,true,regionRay(regions.farm,0,1));
+  lookout(scene,lighthouseSite,false,regionRay(lighthouseSite,0,-3.4));
+  for (const neighbor of scene.neighbors) restSpot(scene,neighbor);
+  fieldRows(scene,regions.farm,[
+    [-7.2,-4.6,6,8,0,.16], [6,3.6,5,8,1,-.25], [9.2,-2.8,3,6,2,.24]
+  ]);
+  fieldRows(scene,outerPasture,[
+    [-4.5,1.4,5,9,0,.38], [4.4,2.6,4,7,2,-.29]
+  ]);
+  decorateLandscape(scene);
 }

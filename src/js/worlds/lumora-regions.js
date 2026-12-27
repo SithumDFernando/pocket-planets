@@ -1,116 +1,100 @@
-import { blend, dot, frameAt, local, scale, smooth, tangent, TAU, unit } from '../math.js';
+import { add, blend, dot, frameAt, local, scale, smooth, unit } from '../math.js';
 
-const definitions = [
-  { kind: 'lake', at: [0,-32,22], width: 12, length: 8, color: [.89,.76,.49] },
-  { kind: 'orchard', at: [-30,-12,10], width: 13, length: 10, color: [.65,.76,.29] },
-  { kind: 'fields', at: [32,-8,9], width: 12, length: 11, color: [.68,.77,.34] },
-  { kind: 'woods', at: [0,32,8], width: 16, length: 11, color: [.30,.57,.32] },
-  { kind: 'ridge', at: [-30,12,-24], width: 15, length: 11, color: [.60,.64,.45] },
-  { kind: 'flowers', at: [21,23,-22], width: 14, length: 11, color: [.72,.64,.43] },
-  { kind: 'lake', at: [4,-4,-34], width: 13, length: 9, color: [.89,.76,.49] },
-  { kind: 'hamlet', at: [14,-30,-17], width: 13, length: 10, color: [.55,.73,.37] }
+export const lumoraRadius = 25;
+const radians = Math.PI / 180;
+
+export function globePoint(longitude, latitude) {
+  const lon = longitude * radians;
+  const lat = latitude * radians;
+  return [Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)];
+}
+
+// Preserve authored east/north spacing on the tangent plane at each anchor.
+export function regionRay(anchor, x, y) {
+  const height = Math.sqrt(lumoraRadius ** 2 - x ** 2 - y ** 2);
+  return scale(local(scale(anchor,height),frameAt(anchor),x,y,0),1/lumoraRadius);
+}
+
+export const regions = {
+  village: globePoint(-9,10),
+  farm: globePoint(91,-15),
+  gardens: globePoint(35,17),
+  woods: globePoint(-83,3),
+  highlands: globePoint(117,54)
+};
+
+const materials = [
+  [regions.village, .12, [.49,.72,.32], [.65,.79,.39]],
+  [regions.farm, .04, [.51,.67,.27], [.75,.79,.42]],
+  [regions.gardens, -.09, [.33,.65,.37], [.65,.78,.39]],
+  [regions.woods, .06, [.34,.59,.29], [.61,.75,.37]],
+  [regions.highlands, .08, [.39,.58,.38], [.63,.68,.46]]
 ];
 
-export const lumoraRegions = definitions.map(region => {
-  const n = unit(region.at);
-  const axes = frameAt(n);
-  return { ...region, n, axes };
-});
+export const southMeadow = globePoint(-20,-49);
+export const farMeadow = globePoint(-156,-32);
+export const woodlandGlade = globePoint(-96,17);
+export const lighthouseSite = globePoint(80,47);
+export const farmMill = regionRay(regions.farm,-5.1,3.7);
+export const orchard = globePoint(97,-39);
+export const backRidge = globePoint(153,38);
+export const outerPasture = globePoint(150,-22);
 
-export function regionRay(region, x, y) {
-  return unit(local(scale(region.n,32),region.axes,x,y,0));
-}
+const meadowDrifts = [
+  [southMeadow, [9,5], [.72,.79,.35]],
+  [globePoint(-28,-65), [9,6], [.68,.76,.40]],
+  [farMeadow, [10,6], [.70,.72,.47]],
+  [woodlandGlade, [7,4], [.64,.76,.39]],
+  [outerPasture, [8,5], [.70,.73,.34]],
+  [globePoint(-158,1), [8,5], [.64,.74,.39]]
+].map(([center, size, tint]) => [center,frameAt(center),size,tint]);
 
-export function regionProfile(n, region) {
-  if (dot(n,region.n) < .86) return null;
-  const x = dot(n,region.axes[0])*32;
-  const y = dot(n,region.axes[1])*32;
-  const u = x/region.width;
-  const v = y/region.length;
-  const inlet = region.kind === 'lake' ? .13*Math.sin(4*u+1.7*v) + .06*Math.cos(6*v-2*u) : 0;
-  const shape = Math.hypot(u,v)/(1+inlet);
-  return shape < 1.14 ? {x,y,shape} : null;
-}
+
+// A chain of summits, with lower saddles between them and grass below the rock.
+const crests = [
+  [globePoint(86,52), 2.9, 8.5],
+  [globePoint(114,61), 4.1, 10.1],
+  [globePoint(142,53), 3.5, 9.2],
+  [backRidge, 2.75, 8.2],
+  [globePoint(-171,25), 1.6, 7.9]
+];
+const pastureHills = [
+  [globePoint(166,-14),1.15,9], [globePoint(-163,-12),.95,7.5],
+  [globePoint(-149,-47),1.45,10], [globePoint(-20,-67),1.35,10]
+];
+const crestWeight = (n, center, width) =>
+  1 - smooth(1.3,width,lumoraRadius * Math.sqrt(Math.max(0,2-2*dot(n,center))));
 
 export function regionalHeight(n, height) {
-  for (const region of lumoraRegions) {
-    const profile = regionProfile(n,region);
-    if (!profile) continue;
-    const { x,y,shape } = profile;
-    const edge = 1 - smooth(.70,1.14,shape);
-    switch (region.kind) {
-      case 'lake': {
-        const shore = smooth(.64,.88,shape);
-        const floor = -.84 + 1.24*shore;
-        height += (floor-height)*edge;
-        break;
-      }
-      case 'ridge':
-        height += 3.4*(1-smooth(.13,1.03,shape)) + .47*Math.cos(x*.5)*edge;
-        break;
-      case 'fields':
-        height += (.44 + .36*Math.tanh(1.25*y/region.length))*edge;
-        break;
-      default:
-        height += .32*edge;
-    }
-  }
+  for (const [center, rise, width] of crests) height += rise * crestWeight(n,center,width);
+  for (const [center, rise, width] of pastureHills) height += rise * crestWeight(n,center,width);
   return height;
 }
 
 export function regionalColor(n, color) {
-  for (const region of lumoraRegions) {
-    const profile = regionProfile(n,region);
-    if (!profile) continue;
-    const { x,y,shape } = profile;
-    const edge = 1 - smooth(.58,1.1,shape);
-    let tint = region.color;
-    if (region.kind === 'lake') {
-      color = blend(color,tint,smooth(.58,.76,shape)*(1-smooth(.90,1.08,shape))*.94);
-      continue;
-    }
-    if (region.kind === 'ridge') {
-      tint = blend([.53,.57,.43],[.66,.64,.56],.5+.5*Math.sin(x*.6+y*.3));
-    }
-    if (region.kind === 'flowers') {
-      tint = blend([.49,.66,.32],[.77,.47,.66],smooth(-.35,.6,Math.sin(x*.85+y*.29)));
-    }
-    color = blend(color,tint,edge*.84);
+  const scores = materials.map(([center,bias]) => dot(n,center) + bias);
+  const peak = Math.max(...scores);
+  const [x,y,z] = n;
+  const grain = smooth(-.9,.85,Math.sin(19*x+10*z)*.47 + Math.cos(13*y-9*z)*.62);
+  let meadow = [0,0,0];
+  let total = 0;
+  for (const [i,[,,shade,sun]] of materials.entries()) {
+    const weight = smooth(-.37,0,scores[i]-peak);
+    meadow = add(meadow,scale(blend(shade,sun,grain),weight));
+    total += weight;
   }
-  return color;
-}
-
-// The routes meet a path around each district, leaving the landscape in its center intact.
-export function regionalRoutes(homeGates) {
-  const entries = lumoraRegions.map(() => []);
-  function gate(index, target) {
-    const region = lumoraRegions[index];
-    const forward = unit(tangent(target,region.n));
-    const angle = Math.atan2(dot(forward,region.axes[1]),dot(forward,region.axes[0]));
-    entries[index].push(angle);
-    return ringPoint(region,angle);
+  let result = blend(color,scale(meadow,1/total),.74);
+  for (const [center,[east,north],[width,length],tint] of meadowDrifts) {
+    if (dot(n,center) < .83) continue;
+    const u = dot(n,east)*lumoraRadius / width;
+    const v = dot(n,north)*lumoraRadius / length;
+    const shape = Math.hypot(u,v+.23*Math.sin(u*3));
+    result = blend(result,tint,(1-smooth(.34,1.04,shape))*(.47+grain*.30));
   }
-  function ringPoint(region, angle) {
-    const curve = 1 + .085*Math.sin(3*angle+.4) + .045*Math.cos(5*angle);
-    return regionRay(region,curve*Math.cos(angle)*(region.width+1.25),
-      curve*Math.sin(angle)*(region.length+1.25));
-  }
-  const routes = [[0,1],[0,2],[0,7],[1,3],[1,4],[2,3],[2,5],[2,7],[3,4],[3,5],[4,6],[5,6],[6,7]]
-    .map(([a,b]) => [gate(a,lumoraRegions[b].n),gate(b,lumoraRegions[a].n)]);
-  for (const [index, at] of homeGates) routes.push([at,gate(index,unit(at))]);
-  for (const [index, region] of lumoraRegions.entries()) {
-    const angles = entries[index].concat(Array.from({length:16},(_,i) => i*TAU/16))
-      .map(angle => (angle+TAU)%TAU).sort((a,b) => a-b)
-      .filter((angle,i,all) => !i || angle-all[i-1] > .00001);
-    routes.push(angles.concat(angles[0]).map(angle => ringPoint(region,angle)));
-  }
-  const connectors = definitions.length;
-  return routes.map((route,index) => {
-    if (index >= routes.length-connectors) return route;
-    const [a,b] = route;
-    const mid = unit(blend(unit(a),unit(b),.5));
-    const [right,forward] = frameAt(mid);
-    const bend = index%2 ? 2.7 : -2.4;
-    return [a,unit(local(scale(mid,32),[right,forward,mid],bend,.8,0)),b];
-  });
+  let rock = 0;
+  for (const [center, rise, width] of crests) rock += rise * crestWeight(n,center,width);
+  const bedding = .5 + .5*Math.sin(62*y+21*z+4*Math.sin(15*x));
+  result = blend(result,blend([.51,.56,.47],[.69,.70,.56],bedding),
+    smooth(1.45,3.5,rock)*.85);
+  return result;
 }
