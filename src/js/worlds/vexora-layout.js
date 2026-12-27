@@ -1,7 +1,7 @@
 import { cross, dot, local, scale } from '../math.js';
 
 const degrees = Math.PI / 180;
-const radius = 30;
+const radius = 28;
 
 export function vexoraDirection([longitude, latitude]) {
   const lon = longitude * degrees;
@@ -108,10 +108,10 @@ const bypass = [[146,-47], at(basin,-7,-13), at(basin,1,-13), at(basin,10,-10), 
 export const roads = [
   [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],at(village,23,-9.5),...villageStreet.map(inVillage)],
   villageHill.map(inVillage),
-  [villageWest,at(village,-21,6),[-93,36],[-103,29],at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
-  [...villageSouth.map(inVillage),[-54,-6],at(workshop,9.66,5.85),at(workshop,10.75,-.25),at(workshop,7.45,-3.9),yardGate],
+  [villageWest,at(village,-21,6),[-93,36],at(industrial,13.75,5.75),at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
+  [...villageSouth.map(inVillage),[-54,-10.4],at(workshop,9.66,5.85),at(workshop,10.75,-.25),at(workshop,7.45,-3.9),yardGate],
   [yardGate,[-66,-42],[-51,-48],[-29,-47],[-12,-37],[-5,-24],crashGate],
-  [worksGate,[-132,1],[-153,-15],[-173,-27],[171.5,-39.2],ramp,at(basin,11.85,-3.68),at(basin,11.95,-.67),at(basin,9,-2),at(basin,7,.4)]
+  [worksGate,[-132,1],[-153,-15],[-173,-30],[171.5,-39.2],ramp,at(basin,11.85,-3.68),at(basin,11.95,-.67),at(basin,9,-2),at(basin,7,.4)]
 ];
 
 export const tracks = [
@@ -126,21 +126,27 @@ export const tracks = [
   [[-8.7,-4.7],[-3.2,-6.35],[2.7,-7.1],[8.55,-9.25],[13.2,-9.6],[16.6,-7.8],[19,-4.8]].map(inVillage),
   [[-14.4,12.8],[-18.7,13.6],[-22.4,12.8],[-25.9,10.5],[-21,6]].map(inVillage),
   [at(basin,-5,2),at(basin,-1,2.6),at(basin,3.8,1.9),at(basin,7,.4)],
-  [at(basin,12,7),at(basin,14.28,6.98),at(basin,15.6,6.82)]
+  [at(basin,12,7),at(basin,14.28,6.98),at(basin,15.6,6.82)],
+  [[88,29],[86,17],[84,3],[86,-8],[90,-18],[87,-29],[81,-48]],
+  [[90,-18],[100,-22],[108,-26],[111,-35],[116,-51]],
+  [[-116,-60],[-123,-54],[-126,-49],[-124,-42],[-118,-37],[-111,-33]],
+  [[116,-51],[109,-61],[107,-67],[114,-71],[125,-74]]
 ];
 
+// Reserved cast locations for future story work. Only Rivet is instantiated.
 export const npcSites = [
-  ['NPC-01', 'Crash witness', at(village,14.65,.18), 0],
-  ['NPC-02', 'Village resident', at(village,1.65,.95), 1],
-  ['NPC-03', 'Elder', at(village,-5.60,7.04), 2],
-  ['NPC-04', 'Supplies merchant', at(village,6.40,1.90), 3],
-  ['NPC-05', 'Ordinary resident', at(village,-8.55,-.6), 1],
-  ['NPC-06', 'Rivet', at(workshop,3.8,-1.95), null],
-  ['NPC-07', 'Mechanic assistant', at(workshop,-4.75,-2.8), 3],
-  ['NPC-08', 'Retired industrial worker', at(industrial,7.55,-3.12), 2],
-  ['NPC-09', 'Salvage keeper', at(basin,9.55,.3), 0],
-  ['NPC-10', 'Travelling explorer', [31,23], 3]
+  ['NPC-01', 'Crash witness', at(village,14.65,.18)],
+  ['NPC-02', 'Village resident', at(village,1.65,.95)],
+  ['NPC-03', 'Elder', at(village,-5.60,7.04)],
+  ['NPC-04', 'Supplies merchant', at(village,6.40,1.90)],
+  ['NPC-05', 'Ordinary resident', at(village,-8.55,-.6)],
+  ['NPC-06', 'Rivet', at(workshop,3.8,-1.95)],
+  ['NPC-07', 'Mechanic assistant', at(workshop,-4.75,-2.8)],
+  ['NPC-08', 'Retired industrial worker', at(industrial,7.55,-3.12)],
+  ['NPC-09', 'Salvage keeper', at(basin,9.55,.3)],
+  ['NPC-10', 'Travelling explorer', [31,23]]
 ];
+
 
 // Optional terrain destinations and vegetation belts. Each cluster follows a local
 // bank or ridge; individual plants and stones are placed along that formation.
@@ -156,7 +162,7 @@ export const outcrops = [
 // The order and eight-bit save mask are stable. Index 1 is the drive coupler.
 export const vexora = {
   id: 'vexora', name: 'Vexora', label: 'Forgotten junkyard', resource: 'Salvage', pickup: 'Salvage recovered',
-  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 2.45, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
+  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 2.29, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
   sky: ['#344852','#192630','#0d151f'],
   palette: [[.49,.36,.30],[.62,.46,.36],[.34,.29,.28],[.60,.46,.35],[.72,.58,.44]],
   ship: crash, basin, routes: roads, tracks,
@@ -174,21 +180,21 @@ export const vexora = {
     [[-88,21],1.35,11], [[-81,55],1.85,12], [[-46,59],.98,12],
     [at(village,-5,15),1.16,11], [at(village,-23,12),-.57,7.3], [[-10,49],1.55,12], [[12,64],2.12,13], [[167,38],1.42,11]
   ],
-  shelves: [[at(basin,15.6,6.82),.85,1.55,4.2], [at(basin,14,2),.96,1.3,3.8], [manor,1.10,3.5,6.7], [antenna,1.57,2.0,4.1], [at(basin,-6,9),.49,1.25,3.5]],
+  shelves: [[at(basin,15.6,6.82),.85,1.55,4.2], [at(basin,14,2),.96,1.3,3.8], [manor,1.10,3.5,6.7], [antenna,1.57,2.0,4.1], [at(basin,-6,9),.49,1.25,4.8]],
   pads: [
     [at(crash,6.2,-1.15),.14,2.55,4.9], [at(village,2.15,1.1),.28,5.80,9.3],
     ...villageLots.map(([x,y,,,,height]) => [at(village,x,y),height,1.95,3.25]),
     [workshop,.38,7.85,11.4], [at(workshop,10.4,-7.6),.38,2,4.5],
     [industrial,.31,7.0,10.3], [at(industrial,8.1,.8),.45,2.3,4.1], [mine,.30,2.65,4.8]
   ],
-  impact: ['impact', at(crash,-.6,2.8), 6.3, 1.10, .91],
+  impact: ['impact', at(crash,-.7,3.05), 5.15, 1.32, 1.13],
   finds: [at(crash,-2.9,2.15), at(basin,6.95,1.4), at(workshop,3.70,-3.7),
     at(industrial,-2.05,-4.45), at(basin,-2.1,-.55), at(basin,.35,8.13),
     at(industrial,-12,5.2), at(village,-3.8,6.35)]
 };
 
 export const vexoraDetails = {
-  terrain: ['crater', basin, 15.5, 13.4, -.24],
+  terrain: ['crater', basin, 16.8, 13.85, -.24],
   landmark: at(workshop,-5.05,.1),
   resident: { name: 'Rivet', at: npcSites[5][2], lines: [
     'I keep the old salvage lift moving. The good parts turn up where the ground buckled around the impact.',

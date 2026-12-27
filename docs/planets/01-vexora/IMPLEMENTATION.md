@@ -1,5 +1,30 @@
 # Vexora implementation
 
+## V3.3 impact bowl and backcountry
+
+The radius is **28 units**, down from 30. The existing local plans still use their authored east/north spacing for roads, landmark clusters and structure footprints. The reduction removes about 13% of the sphere’s area. On the rendered terrain, none of the 91 house-center distances decreased. The minimum went from 3.46 m to 3.53 m and the median nearest-house spacing from 4.56 m to 4.57 m. The default portrait zoom is 2.29× for comparable metre-scale framing.
+
+- **Backcountry.** Connected ridges break up the eastern plain, with a low saddle leading through a sheltered grove. The west side has a separate band of rock and another walkable pass. A lower escarpment near the south pole has a short spur off the basin road. Pale and dark rock seams, taller dry trees, smaller trees and patches of scrub give the terrain different silhouettes. Some ground between the ridge and settlement is still open for future exploration and challenges.
+- **Crashlands.** A bent debris gouge runs downhill to a lopsided impact bowl with a dark floor and a stony pushed-up lip. The rocket’s level contact area now sits about 0.76 m below the nominal radius. The west approach remains open for repair, and the existing camp stays outside the bowl.
+- **Salvage Basin.** The nominal crater footprint grows from 31.0 × 26.8 m to 33.6 × 27.7 m. The wider edge and smoother mine shelf retain access to the rim, wreck floor, eastern switchback and bypass.
+- **Cast.** The nine decorative resident stand-ins have been removed. Their placement data remains available for the future cast. Rivet remains in the outpost with his existing collision and scanner interaction.
+
+### V3.3 verification
+
+All six roads and sixteen tracks were sampled at about 0.15 m intervals and walked with the 120 Hz player controller. All were clear. Maximum sampled rise/run was 1.12 on roads at the edge of the impact bowl and 1.03 on tracks. The eastern saddle, grove route and western pass took 8.10 s, 4.93 s and 3.67 s. The southern shelf spur took 2.77 s. The marked circuit dropped from 53.70 s to 51.36 s.
+
+The continuous eight-part route checked Rivet’s scanner, repair and arrival at Mycora in 89.70 simulated seconds. In portrait Chromium at 390 × 844, joystick, pinch, Fit, orbit, recovery of an older four-part save, repair and the launch to Mycora passed. The other five planets’ generated terrain, scenery, shadows, pickup and collision data matched the 30-unit baseline. Vexora has 128,506 solid triangles with the same 52,272 terrain triangles. Physical-phone frame rate remains unmeasured.
+
+### V3.3 portrait and orbit comparisons
+
+| View | Radius 30 | Radius 28 |
+| --- | --- | --- |
+| Eastern ridge from orbit | [Before](screenshots/v3.3/30-ridge-orbit.png) | [After](screenshots/v3.3/28-ridge-orbit.png) |
+| Southern terrain from orbit | [Before](screenshots/v3.3/30-south-orbit.png) | [After](screenshots/v3.3/28-south-orbit.png) |
+| Rocket landing site | [Before](screenshots/v3.3/30-rocket.png) | [After](screenshots/v3.3/28-rocket.png) |
+
+[Dry grove](screenshots/v3.3/28-grove.png) · [Saddle](screenshots/v3.3/28-saddle.png) · [Southern shelf](screenshots/v3.3/28-southern-shelf.png) · [Village](screenshots/v3.3/28-village.png) · [Salvage Basin](screenshots/v3.3/28-basin.png)
+
 ## V3.2 smaller sphere and regional entrances
 
 Vexora uses a **30-unit radius**, down from 34. The nominal surface area falls by 22%. Districts retain the same angular anchors. Their authored local plans use the same east/north distances as the 34-unit build, projected onto the new sphere. Paths between those anchors take up the reduction. Structure scale, house headings, porch sizes and collision footprints use their existing dimensions.

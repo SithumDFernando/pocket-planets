@@ -463,29 +463,6 @@ export function brokenSpacecraft(scene, n, facing) {
   block(.16,.36,.54,.63,1.15,.52,coal);
 }
 
-export function residentBlockout(scene, n, facing, variant) {
-  const site = atSite(scene,n,facing);
-  const { block, bar, round } = site;
-  const size = [1.04,.95,1.12,.87][variant];
-  const coat = [[.61,.36,.26],[.31,.54,.52],[.59,.52,.36],[.49,.38,.57]][variant];
-  const skin = [[.51,.68,.61],[.68,.56,.43],[.50,.60,.63],[.67,.58,.40]][variant];
-  for (const x of [-.11,.11]) {
-    block(x,-.045,.09*size,.16,.26,.23*size,coal);
-    bar([x,0,.14],[x*.75,0,.49*size],.13,coat);
-    bar([x*1.85,0,.43*size],[x*1.56,0,.72*size],.11,coat);
-  }
-  round(0,0,.34*size,.77*size,.18,.21,6,coat);
-  round(0,0,.73*size,1.13*size,.21,.15,7,skin);
-  block(0,-.18,1.00*size,.23,.08,.09,iron);
-  if (variant%2 === 0) {
-    round(0,0,1.07*size,1.12*size,.29,.27,7,cedar);
-    round(0,0,1.12*size,1.24*size,.19,.14,7,coat);
-  } else {
-    block(0,.17,.65*size,.25,.18,.36,trim);
-  }
-  shadow(scene.shadows,n,.30,.29,.43,[.03,0],scene);
-}
-
 export function supplyCrate(scene, n, facing, stacked = false) {
   const site = atSite(scene,n,facing);
   site.footprint(.85,.64);

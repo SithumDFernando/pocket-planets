@@ -1,7 +1,7 @@
 import { distance, mix, random, scale, TAU, UP } from '../math.js';
 import {
   antennaTower, atSite, bench, brokenSpacecraft, dryPlant, dryTree, factory, fence, frontHouse,
-  garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, residentBlockout, retainingWall, roadsideSign, rock,
+  garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, retainingWall, roadsideSign, rock,
   salvageCrane, salvageEngine, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tankBattery, timberGate, tireStack, waterTower, workbench, wreck, yardTrough
 } from '../geometry/vexora.js';
 import { clearSurface } from '../player.js';
@@ -72,6 +72,9 @@ export function decorateVexora(scene) {
   lamp(crash,4.14,-1.28,-1.7);
   lamp(crash,8.30,-3.08,-3.8);
   rail(crash,7.62,1.05,10.64,.58);
+  rock(scene,at(crash,3.85,-1.99),1.41,.63,[.58,.43,.34],.62);
+  rock(scene,at(crash,3.72,1.69),1.18,.53,[.62,.47,.37],1.31);
+  rock(scene,at(crash,2.87,-3.12),1.31,.55,[.55,.40,.31],1.7);
   boulder(crash,4.38,4.42,1.86,1.39,1);
   boulder(crash,5.44,4.88,1.13,.81,0);
   antennaTower(scene,at(antenna,.05,.99),at(antenna,-1.5,-2));
@@ -120,7 +123,7 @@ export function decorateVexora(scene) {
     dryTree(scene,at(village,x,y),at(village,x+1,y-.25),height);
   }
   for (const [x,y,width,height,index] of [[4.25,-11.47,1.6,.72,2],[8.27,-12.35,2.25,1.09,1],
-    [11.8,-14.6,2.12,.9,0],[14.62,-16.25,2.35,1.22,3],[18.40,-15.57,1.9,.84,2],
+    [11.8,-14.6,2.12,.9,0],[14.62,-16.25,2.35,1.22,3],[16.92,-14.82,1.9,.84,2],
     [17.9,-20.72,2.8,1.23,0],[14.8,10.25,2.35,1.48,1],[-11.5,17.34,2.7,1.33,2]]) {
     boulder(village,x,y,width,height,index);
   }
@@ -138,7 +141,7 @@ export function decorateVexora(scene) {
     dryTree(scene,at(village,x,y),at(village,x+.4,y-.7),height);
   }
   boulder(village,-3.43,-15.85,2.54,1.32,2);
-  boulder(village,-3.35,-22.43,2.30,1.17,0);
+  boulder(village,-6.37,-23.8,2.30,1.17,0);
   bench(scene,at(village,-2.76,-17.38),at(village,-1.8,-16.1));
 
   // The timber opening marks the change from dusty trail to the slate work yard.
@@ -257,8 +260,49 @@ export function decorateVexora(scene) {
   fragment(mine,-2.95,-1.78,'barrel');
 
   drawDrainage(scene);
-  for (const [, , position, variant] of npcSites) {
-    if (variant !== null) residentBlockout(scene,at(position),at(position,-.6,-1.6),variant);
+
+  // Outcrops extend the skyline along the ridge spine while leaving saddles open.
+  const ridgeStone = [[.44,.36,.33],[.55,.44,.36],[.43,.42,.42]];
+  for (const [i,[site,x,y,w,h,turn]] of [
+    [[62,10],-1.2,1.2,3.05,1.82,.1], [[67,6],0,1,3.7,2.24,.4], [[74,4],.8,.5,3.32,1.72,.14],
+    [[92,7],-.25,1.77,4.15,2.41,.6], [[99,8],.6,.7,3.4,2.06,.3], [[107,9],.5,1.1,3.15,1.72,.22],
+    [[114,5],.4,1.52,3.38,1.52,.38], [[124,-1],1.3,-.6,2.65,1.36,.7],
+    [[71,-35],.2,1.6,3.45,1.69,.41], [[79,-36],.8,.37,2.9,1.46,.2],
+    [[111,-32],1.44,1.65,3.43,1.88,.56], [[118,-30],1.72,1.5,3.85,1.71,.58],
+    [[-102,-52],.24,.75,3.86,2.13,.71], [[-113,-48],.18,1.4,3.40,1.65,.57],
+    [[-135,-48],-.4,1.37,3.77,2.04,.45], [[-143,-43],.29,1.43,4.1,2.12,.84],
+    [[-150,-38],.48,.65,3.38,1.98,.71],
+    [[56,-69],.6,-.8,2.87,1.63,.55], [[71,-73],.4,-.9,3.54,1.89,.58],
+    [[91,-73],-.6,-1.2,3.74,1.86,.90], [[103,-75],.74,-.96,2.78,1.29,.8],
+    [[139,-65],1.03,-1.16,3.50,1.79,.63]
+  ].entries()) {
+    const n=at(site,x,y);
+    if (trailDistance(n,scene)>w*.80+1.0 && clearSurface(n,scene,null)) {
+      rock(scene,n,w,h,ridgeStone[i%3],turn);
+    }
+  }
+
+  // Tall trees mark the hollows from the hilltops. Low scrub kept near the
+  // trunks gives the groves layers while leaving walking gaps at ground level.
+  for (const [area,trees] of [
+    [[96,-24],[[-3.1,2.5,2.2],[-.4,3.6,1.55],[2.35,2.2,1.88],[3.4,-.15,1.38],
+      [.65,-2.76,2.05],[-2.82,-2.25,1.56],[-4.5,.2,2.04],[1.4,4.85,1.1]]],
+    [[102,-32],[[-3.3,.0,1.74],[-1.75,-2.7,2.22],[1.05,-3.05,1.60],[3.15,-1.1,1.94],
+      [3.66,1.65,1.43],[1.45,3.3,2.16],[-1.16,2.8,1.52]]],
+    [[-135,-58],[[-3.55,-1.32,1.64],[-1.32,-3.42,1.98],[1.42,-2.03,1.42],[3.85,.75,2.11],
+      [1.36,2.71,1.45],[-1.55,2.9,1.87],[-4.29,1.44,1.18]]]
+  ]) {
+    for (const [x,y,size] of trees) {
+      const n=at(area,x,y);
+      if (trailDistance(n,scene)<1.45 || !clearSurface(n,scene,null)) continue;
+      dryTree(scene,n,at(area,x-.74,y+.62),size);
+      dryPlant(scene,at(area,x+.60,y-.46),size*.51,1);
+      dryPlant(scene,at(area,x-.72,y+.18),size*.39,1);
+    }
+  }
+  for (const [site,x,y,front] of [[[84,3],-1.2,.75,-1.5], [[90,-18],.95,.7,-1],
+    [[-126,-49],-1.28,.71,-.95]]) {
+    if (trailDistance(at(site,x,y),scene)>1.0) lamp(site,x,y,front);
   }
 
   // Low ribs and scrub belts leave each road open and give the empty hemisphere

@@ -1,5 +1,6 @@
 import { regionalColor, regionalHeight } from './lumora-regions.js';
 import { drainageWeight } from './vexora-drainage.js';
+import { impactBowl, ridgeHeight } from './vexora-relief.js';
 import { districts, regionMaterials, regionScore, vexoraDirection } from './vexora-layout.js';
 import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js';
 import { outward, triangle } from '../geometry/mesh.js';
@@ -37,8 +38,9 @@ function terrainFeature(n, feature, radius) {
         Math.max(floor*.92,bench*.77,rim*.94,edge*.42)];
     }
     case 'impact': {
-      const scar = edge * (1 - smooth(.13,.8,Math.abs(y + .14 * Math.sin(x * 6))));
-      return [-.28 * scar, [.29,.23,.22], scar * .88];
+      const bend = y + .32*Math.sin(x*2.8) + .13*x*x;
+      const scar = edge * (1 - smooth(.12,.82,Math.abs(bend)));
+      return [-.48 * scar, [.28,.215,.198], scar * .90];
     }
     case 'hollow': {
       const bend = Math.abs(x - .3 * Math.sin(y * 3.6));
@@ -125,7 +127,11 @@ export function landscape(n, scene) {
   h += wear * mix(.25, 1, smooth(.3, 1.25, road));
   const feature = terrainFeature(n, scene.feature, radius);
   if (feature) h += feature[0] * mix(.45,1,smooth(.37,1.4,road));
-  if (scene.impact) h += terrainFeature(n, scene.impact, radius)?.[0] ?? 0;
+  if (scene.impact) {
+    const [bowl] = impactBowl(n);
+    const scar = terrainFeature(n,scene.impact,radius)?.[0] ?? 0;
+    h += bowl + scar + ridgeHeight(n,radius)*mix(.68,1,smooth(.37,1.5,road));
+  }
   for (const [center, height, flat, width] of scene.shelves) {
     h = mix(h, height, plateau(n, center, flat, width, radius));
   }
@@ -143,7 +149,7 @@ export function landscape(n, scene) {
   if (scene.spec.id === 'lumora') h = regionalHeight(n,h);
   if (scene.spec.id === 'vexora') h -= .42 * drainageWeight(n);
   const padSite = scene.ship || scene.landing;
-  return padSite ? mix(h, .15, plateau(n, padSite, scene.ship ? 1.42 : 1.53, 2.85, radius)) : h;
+  return padSite ? mix(h, scene.impact ? -.76 : .15, plateau(n, padSite, scene.ship ? 1.42 : 1.53, 2.85, radius)) : h;
 }
 
 // A cube-sphere mesh. Movement and shadows use the same triangles as the renderer.
@@ -204,6 +210,11 @@ function terrainColor(n, scene, variation) {
     const damp = drainageWeight(n);
     const mineral = blend([.40,.37,.29],[.29,.34,.29],weather);
     color = blend(color,mineral,damp*.79);
+    const ridge = ridgeHeight(n,radius);
+    const rockBand = blend([.38,.35,.34],[.58,.47,.37],striation);
+    color = blend(color,rockBand,smooth(.23,2.7,ridge)*.76*(1-wear*.64));
+    const [,bowl,rim] = impactBowl(n);
+    color = blend(blend(color,[.29,.225,.21],bowl*.82),[.65,.51,.38],rim*.54);
   } else if (scene.spec.id === 'lumora') {
     color = regionalColor(n,color);
     const shoulder = 1 - smooth(.92, 1.78, road);
