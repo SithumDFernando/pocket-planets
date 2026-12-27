@@ -1,5 +1,5 @@
-import { blend, local, RIGHT, UP } from '../math.js';
-import { amber, bevel, box, COMPONENTS, cream, lens, mint, navy, outward } from './mesh.js';
+import { blend, local, RIGHT, UP } from '../math.js?v=lumora-20261227b';
+import { amber, bevel, box, COMPONENTS, cream, lens, mint, navy, outward } from './mesh.js?v=lumora-20261227b';
 
 export const HULL_RADIUS = 1.29 * 1.5;
 

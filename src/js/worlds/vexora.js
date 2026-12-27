@@ -1,14 +1,14 @@
-import { distance, mix, random, scale, TAU, UP } from '../math.js';
+import { distance, mix, random, scale, TAU, UP } from '../math.js?v=lumora-20261227b';
 import {
   antennaTower, atSite, bench, brokenSpacecraft, dryPlant, dryTree, factory, fence, frontHouse,
   garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, retainingWall, roadsideSign, rock,
   salvageCrane, salvageEngine, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tankBattery, timberGate, tireStack, waterTower, workbench, wreck, yardTrough
-} from '../geometry/vexora.js';
-import { clearSurface } from '../player.js';
-import { outward } from '../geometry/mesh.js';
-import { groundRadius, trailDistance } from './terrain.js';
-import { drainage } from './vexora-drainage.js';
-import { districtPoint, districts, landmarks, npcSites, outcrops, vexoraDirection, villageHouses } from './vexora-layout.js';
+} from '../geometry/vexora.js?v=lumora-20261227b';
+import { clearSurface } from '../player.js?v=lumora-20261227b';
+import { outward } from '../geometry/mesh.js?v=lumora-20261227b';
+import { groundRadius, trailDistance } from './terrain.js?v=lumora-20261227b';
+import { drainage } from './vexora-drainage.js?v=lumora-20261227b';
+import { districtPoint, districts, landmarks, npcSites, outcrops, vexoraDirection, villageHouses } from './vexora-layout.js?v=lumora-20261227b';
 
 const rockTints = [[.47,.37,.32],[.44,.42,.39],[.55,.43,.34],[.38,.36,.36]];
 

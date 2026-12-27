@@ -1,11 +1,11 @@
-import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js';
-import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js';
-import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js';
-import { appendModel, appendShip } from './geometry/ship.js';
-import { FOOTPRINT_LIFE } from './player.js';
-import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js';
-import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js';
-import { shadow, surface } from './worlds/terrain.js';
+import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=lumora-20261227b';
+import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=lumora-20261227b';
+import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=lumora-20261227b';
+import { appendModel, appendShip } from './geometry/ship.js?v=lumora-20261227b';
+import { FOOTPRINT_LIFE } from './player.js?v=lumora-20261227b';
+import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=lumora-20261227b';
+import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js?v=lumora-20261227b';
+import { shadow, surface } from './worlds/terrain.js?v=lumora-20261227b';
 
 const neutralTint = [1,1,1];
 const transitSky = { sky: ['#25374b','#121e34','#090e1e'] };

@@ -1,7 +1,7 @@
-import { add, cross, frameAt, local, scale, sub, tangent, unit } from '../math.js';
-import { beam, box, hull, pointed, tier } from './mesh.js';
-import { boulderFaces, boulderPoints } from './vexora-boulder.js';
-import { shadow, surface } from '../worlds/terrain.js';
+import { add, cross, frameAt, local, scale, sub, tangent, unit } from '../math.js?v=lumora-20261227b';
+import { beam, box, hull, pointed, tier } from './mesh.js?v=lumora-20261227b';
+import { boulderFaces, boulderPoints } from './vexora-boulder.js?v=lumora-20261227b';
+import { shadow, surface } from '../worlds/terrain.js?v=lumora-20261227b';
 
 const iron = [.29,.35,.36];
 const zinc = [.42,.49,.48];

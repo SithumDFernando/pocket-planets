@@ -1,4 +1,4 @@
-import { blend, cross, dot, local, RIGHT, sub, tangent, TAU, unit, UP } from '../math.js';
+import { blend, cross, dot, local, RIGHT, sub, tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
 
 export const COMPONENTS = 11;
 

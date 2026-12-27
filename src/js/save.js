@@ -1,7 +1,7 @@
-import { clamp, frameAt, local, scale, tangent, TAU, unit, UP } from './math.js';
-import { clearSurface, newPlayer } from './player.js';
-import { shipLocation, worlds } from './worlds/definitions.js';
-import { weatherPhase, WEATHER_CYCLE } from './worlds/rift.js';
+import { clamp, frameAt, local, scale, tangent, TAU, unit, UP } from './math.js?v=lumora-20261227b';
+import { clearSurface, newPlayer } from './player.js?v=lumora-20261227b';
+import { shipLocation, worlds } from './worlds/definitions.js?v=lumora-20261227b';
+import { weatherPhase, WEATHER_CYCLE } from './worlds/rift.js?v=lumora-20261227b';
 
 const SAVE_KEY = 'zulu.micro-planet.journey';
 const SAVE_VERSION = 1;

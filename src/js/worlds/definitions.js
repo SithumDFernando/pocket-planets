@@ -1,5 +1,5 @@
-import { lumora, lumoraDetails } from './lumora-layout.js';
-import { vexora, vexoraDetails } from './vexora-layout.js';
+import { lumora, lumoraDetails } from './lumora-layout.js?v=lumora-20261227b';
+import { vexora, vexoraDetails } from './vexora-layout.js?v=lumora-20261227b';
 
 // Each destination owns its routes, terrain profile, props and collectibles.
 export const worlds = [

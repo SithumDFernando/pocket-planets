@@ -1,9 +1,9 @@
-import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js';
-import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js';
-import { shadow, surface, trailDistance } from './terrain.js';
-import { riftDirection, riftTrack } from './rift.js';
-import { decorateLumora } from './lumora.js';
-import { decorateVexora } from './vexora.js';
+import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
+import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js?v=lumora-20261227b';
+import { shadow, surface, trailDistance } from './terrain.js?v=lumora-20261227b';
+import { riftDirection, riftTrack } from './rift.js?v=lumora-20261227b';
+import { decorateLumora } from './lumora.js?v=lumora-20261227b';
+import { decorateVexora } from './vexora.js?v=lumora-20261227b';
 
 function landingMarkers(scene) {
   const n = scene.landing;

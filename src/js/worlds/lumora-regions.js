@@ -1,4 +1,4 @@
-import { add, blend, dot, frameAt, local, scale, smooth, unit } from '../math.js';
+import { add, blend, dot, frameAt, local, scale, smooth, unit } from '../math.js?v=lumora-20261227b';
 
 export const lumoraRadius = 25;
 const radians = Math.PI / 180;

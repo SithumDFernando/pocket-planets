@@ -1,4 +1,4 @@
-import { add, dot, RADIUS, scale, smooth, unit, UP } from '../math.js';
+import { add, dot, RADIUS, scale, smooth, unit, UP } from '../math.js?v=lumora-20261227b';
 
 export function makeRift(feature) {
   const near = scale(feature.b,dot(feature.b,UP) >= 0 ? 1 : -1);

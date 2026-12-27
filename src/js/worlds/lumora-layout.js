@@ -1,8 +1,8 @@
-import { unit } from '../math.js';
+import { unit } from '../math.js?v=lumora-20261227b';
 import {
   backRidge, farMeadow, farmMill, globePoint, lighthouseSite, lumoraRadius as radius,
   orchard, outerPasture, regionRay, regions, southMeadow, woodlandGlade
-} from './lumora-regions.js';
+} from './lumora-regions.js?v=lumora-20261227b';
 
 export const lumoraDirection = position =>
   position.length === 2 ? regionRay([0,0,1],...position) : unit(position);

@@ -1,5 +1,5 @@
-import { worlds } from './worlds/definitions.js';
-import { STORM_SECONDS, WEATHER_CYCLE, weatherPhase } from './worlds/rift.js';
+import { worlds } from './worlds/definitions.js?v=lumora-20261227b';
+import { STORM_SECONDS, WEATHER_CYCLE, weatherPhase } from './worlds/rift.js?v=lumora-20261227b';
 
 export function createUI({ getJourney, getInput, saveStore, saveGame, resetFrameTime }) {
   const element = id => document.getElementById(id);

@@ -1,10 +1,10 @@
-import { lumoraDetails } from '../worlds/lumora-layout.js';
-import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js';
-import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js';
-import { appendModel } from './ship.js';
-import { groundRadius, shadow, surface } from '../worlds/terrain.js';
-import { riftDirection, riftIsOpen } from '../worlds/rift.js';
-import { COUPLER, CROWN_SPORE, worlds } from '../worlds/definitions.js';
+import { lumoraDetails } from '../worlds/lumora-layout.js?v=lumora-20261227b';
+import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
+import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js?v=lumora-20261227b';
+import { appendModel } from './ship.js?v=lumora-20261227b';
+import { groundRadius, shadow, surface } from '../worlds/terrain.js?v=lumora-20261227b';
+import { riftDirection, riftIsOpen } from '../worlds/rift.js?v=lumora-20261227b';
+import { COUPLER, CROWN_SPORE, worlds } from '../worlds/definitions.js?v=lumora-20261227b';
 
 export function drawRift(scene, mesh, glows, view, time) {
   const { rift } = scene;

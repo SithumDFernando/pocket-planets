@@ -1,4 +1,4 @@
-import { cross, dot, local, scale } from '../math.js';
+import { cross, dot, local, scale } from '../math.js?v=lumora-20261227b';
 
 const degrees = Math.PI / 180;
 const radius = 28;

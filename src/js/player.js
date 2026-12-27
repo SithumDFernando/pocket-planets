@@ -1,8 +1,8 @@
-import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js';
-import { HULL_RADIUS } from './geometry/ship.js';
-import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js';
-import { riftCrossing, riftIsOpen } from './worlds/rift.js';
-import { groundRadius, surface } from './worlds/terrain.js';
+import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js?v=lumora-20261227b';
+import { HULL_RADIUS } from './geometry/ship.js?v=lumora-20261227b';
+import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js?v=lumora-20261227b';
+import { riftCrossing, riftIsOpen } from './worlds/rift.js?v=lumora-20261227b';
+import { groundRadius, surface } from './worlds/terrain.js?v=lumora-20261227b';
 
 export const FOOTPRINT_LIFE = 2.6;
 const WALK_SPEED = 4.9;
