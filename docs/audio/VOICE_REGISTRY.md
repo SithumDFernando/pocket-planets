@@ -55,3 +55,10 @@ Use existing suitable licensed voices or audition custom designs within budget. 
 | VEX_GRIT | Grit | Older masculine, slightly weathered, patient, thoughtful, nostalgic and warm; occasional dry observations | TBD |
 
 Audition/source/model/settings pending; no credits consumed. See [scene 07](../planets/01-vexora/dialogue/07_POWER_RESTORATION.md).
+
+## Vexora salvage casting — approved personality
+| Voice key | Character | Voice direction | Provider ID |
+|---|---|---|---|
+| VEX_RUST | Rust | Low, rough, mature, blunt dry humor, cautious but helpful | TBD |
+
+Audition/source/model/settings pending. See [scene 08](../planets/01-vexora/dialogue/08_PROPULSION_REPAIR.md).
