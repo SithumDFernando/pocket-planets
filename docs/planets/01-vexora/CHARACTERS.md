@@ -36,3 +36,6 @@ Rust: gruff, independent, cautious and secretly helpful, low rough mature voice,
 
 ## Wilderness cast — approved 27 December
 Orin: adventurous, observant, philosophical, mature smooth calm voice. Has visited Mycora, knows its inhabitants draw energy from living things but not how or whether compatible as fuel. Optional travel philosophy and antenna guidance. Voice key VEX_ORIN; audition pending. See [scene 09](dialogue/09_FLIGHT_CALIBRATION.md).
+
+## Chapter farewell
+All ten local NPCs have optional farewell candidates; Rivet's main farewell accompanies launch. Rust may gift borrowed engineering tool, optional; future mandatory mechanics cannot assume possession. See [scene 10](dialogue/10_THE_LEAP_OF_FAITH.md).
