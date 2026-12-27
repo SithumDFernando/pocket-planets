@@ -1,5 +1,48 @@
 # Vexora implementation
 
+## V3.2 smaller sphere and regional entrances
+
+Vexora uses a **30-unit radius**, down from 34. The nominal surface area falls by 22%. Districts retain the same angular anchors. Their authored local plans use the same east/north distances as the 34-unit build, projected onto the new sphere. Paths between those anchors take up the reduction. Structure scale, house headings, porch sizes and collision footprints use their existing dimensions.
+
+All 91 house-center pairs were compared on the rendered terrain. None moved closer together. The closest pair increased from 3.37 m to 3.46 m, and median nearest-house spacing rounds to 4.55 m versus 4.56 m. These figures are straight-line distances between structure origins. New sessions open at 2.45× zoom to preserve comparable metre-scale framing in the player camera.
+
+- **Mechanic’s Outpost** has a slate hardstand ringed by a low ridge. A timber gate and paired task lights mark the road from the village. Fences define the parts yard and leave the service stop, lift and workbench accessible.
+- **Old Industrial District** starts in iron-red dust at an overhead pipe bridge. Low brick retaining walls edge the factory terrace, and stacked equipment and twin tanks distinguish the factory and generator apron from the nearby manor.
+- **Salvage Basin** has pale rock bands above an ash-dark wreck field. The lit eastern road doubles back between two ledges before joining the basin floor. The high rim continues to a small overlook, and the western mine descent and long bypass remain walkable.
+- **Frontier Village and Crashlands** retain the market, irregular residential lanes, wash and repair camp. Their approaches were checked again where the smaller sphere brings neighboring features closer.
+
+### V3.2 route comparison
+
+Measured with the fixed-step player controller at full walking input. Times are along the marked routes to the same destinations, including the updated approaches.
+
+| Route | Radius 34 | Radius 30 |
+| --- | ---: | ---: |
+| Awakening point through village to west lane | 13.41 s | 12.32 s |
+| Village south lane to the outpost yard | 10.70 s | 9.27 s |
+| Village west lane through the industrial district | 10.48 s | 8.89 s |
+| Outpost to the west ship approach | 9.48 s | 8.30 s |
+| Factory gate to basin floor | 12.88 s | 12.28 s |
+| Marked-route circuit around the planet | 60.17 s | 53.70 s |
+
+All six roads and twelve tracks were sampled at about 0.15 m and walked end to end. Maximum sampled rise/run was 0.71 on roads and 1.31 on the older mine descent, within the movement limit of 1.42. A continuous run collected all eight parts, used Rivet’s scanner, repaired the spacecraft and arrived at Mycora in 91.74 simulated seconds. The other five planets’ terrain, scenery, shadows, collision and pickup data matched the 34-unit build.
+
+Portrait Chromium touch emulation passed joystick movement, pinch zoom, Fit, free orbit, recovery of a version 1 save, and the full repair and departure to Mycora.
+
+The solid mesh contains 125,738 triangles, including the same 52,272 terrain triangles as before. Physical-phone frame rate has yet to be measured. Gate, pipes, tanks, rim walls and wreck fragments are environmental scenery.
+
+### V3.2 portrait comparison
+
+Each pair uses the equivalent local position and comparable framing at 390 × 844.
+
+| View | Radius 34 | Radius 30 |
+| --- | --- | --- |
+| Market and village spacing | [Before](screenshots/v3.2/34-village.png) | [After](screenshots/v3.2/30-village.png) |
+| Outpost entrance | [Before](screenshots/v3.2/34-outpost.png) | [After](screenshots/v3.2/30-outpost.png) |
+| Factory entrance | [Before](screenshots/v3.2/34-factory.png) | [After](screenshots/v3.2/30-factory.png) |
+| Salvage Basin | [Before](screenshots/v3.2/34-basin.png) | [After](screenshots/v3.2/30-basin.png) |
+
+[Switchback](screenshots/v3.2/30-switchback.png) · [Rim overlook](screenshots/v3.2/30-basin-overlook.png) · [Whole planet](screenshots/v3.2/30-whole-planet.png)
+
 ## V3.1 settlement and landscape pass
 
 The radius remains 34 units. The same five regional centers and 14 village houses are in use. The village footprints now occupy much more of the hillside, and the median nearest-house gap is 4.48 m from center to center. House positions and porch headings are individually authored. The market opens onto a crooked main street, with offshoots to the hillside lanes, wash crossing and western grove path.

@@ -1,6 +1,6 @@
 import { regionalColor, regionalHeight } from './lumora-regions.js';
 import { drainageWeight } from './vexora-drainage.js';
-import { regionMaterials, regionScore } from './vexora-layout.js';
+import { districts, regionMaterials, regionScore, vexoraDirection } from './vexora-layout.js';
 import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js';
 import { outward, triangle } from '../geometry/mesh.js';
 import { riftTrack } from './rift.js';
@@ -30,8 +30,11 @@ function terrainFeature(n, feature, radius) {
       const bench = smooth(.40,.56,lip) * (1 - smooth(.66,.88,lip));
       const rim = 1 - smooth(.04,.23,Math.abs(lip - .89));
       const gaps = smooth(.12,.46,Math.abs(y + .17 * x));
-      return [-2.52*floor - .46*bench + .97*rim*gaps,
-        blend([.63,.47,.35],[.35,.25,.25],floor), Math.max(floor*.70,bench*.43,rim*.45)];
+      const bedding = smooth(.07,.19,Math.abs(lip-.72)) * (1 - smooth(.94,1.10,lip));
+      const chalk = blend([.61,.47,.36],[.77,.66,.52],bedding);
+      const ash = blend(chalk,[.265,.237,.236],floor);
+      return [-2.62*floor - .52*bench + 1.20*rim*gaps, ash,
+        Math.max(floor*.92,bench*.77,rim*.94,edge*.42)];
     }
     case 'impact': {
       const scar = edge * (1 - smooth(.13,.8,Math.abs(y + .14 * Math.sin(x * 6))));
@@ -138,7 +141,7 @@ export function landscape(n, scene) {
     h = mix(h, scene.archive.height, plateau(n,scene.archive.n,.61,1.27,radius));
   }
   if (scene.spec.id === 'lumora') h = regionalHeight(n,h);
-  if (scene.spec.id === 'vexora') h -= .42 * drainageWeight(n,radius);
+  if (scene.spec.id === 'vexora') h -= .42 * drainageWeight(n);
   const padSite = scene.ship || scene.landing;
   return padSite ? mix(h, .15, plateau(n, padSite, scene.ship ? 1.42 : 1.53, 2.85, radius)) : h;
 }
@@ -148,13 +151,16 @@ const faceAxes = [
   [0, 1, 2, 1], [0, 1, 2, -1], [1, 0, 2, 1],
   [1, 0, 2, -1], [2, 0, 1, 1], [2, 0, 1, -1]
 ];
+const workshopGround = vexoraDirection(districts.workshop);
+const factoryGround = vexoraDirection(districts.industrial);
+
 function vexoraMaterial(n, weather, gully, wear) {
   const scores = regionMaterials.map(region => regionScore(n, region));
   const peak = Math.max(...scores);
   let color = [0,0,0];
   let weight = 0;
   for (const [index, region] of regionMaterials.entries()) {
-    const share = smooth(-.38,0,scores[index] - peak);
+    const share = smooth(-.22,0,scores[index] - peak);
     if (!share) continue;
     const rock = mix(.10,.77,weather) * gully;
     const ground = blend(region.soil,region.rock,rock);
@@ -190,8 +196,12 @@ function terrainColor(n, scene, variation) {
     const shoulder = 1 - smooth(1.72, 2.60, road);
     const wear = 1 - smooth(.78, 1.79, road);
     const roadTint = vexoraMaterial(n,weather,0,1);
-    color = blend(blend(color, shelf, shoulder * .32), roadTint, wear * .85);
-    const damp = drainageWeight(n,radius);
+    color = blend(blend(color, shelf, shoulder * .32), roadTint, wear * .77);
+    const hardstand = plateau(n,workshopGround,6.8,11.8,radius);
+    const ironDust = plateau(n,factoryGround,8.8,16.65,radius);
+    color = blend(color,blend([.38,.43,.43],[.49,.54,.52],wear),hardstand*.74);
+    color = blend(color,blend([.52,.26,.175],[.72,.44,.29],wear),ironDust*.57);
+    const damp = drainageWeight(n);
     const mineral = blend([.40,.37,.29],[.29,.34,.29],weather);
     color = blend(color,mineral,damp*.79);
   } else if (scene.spec.id === 'lumora') {

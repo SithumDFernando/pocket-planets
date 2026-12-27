@@ -1,5 +1,5 @@
-import { clamp, cross, dot, mix, smooth } from '../math.js';
-import { districts, vexoraDirection } from './vexora-layout.js';
+import { clamp, dot, mix, smooth } from '../math.js';
+import { districtFrame, districtOffsets, districts } from './vexora-layout.js';
 
 // Station offsets in each local tangent plane. A zero water width breaks the
 // surface at gravel crossings while keeping the eroded channel continuous.
@@ -14,26 +14,21 @@ export const drainage = [
 ];
 
 const beds = drainage.map(({site,stations}) => {
-  const n = vexoraDirection(site);
-  const longitude = site[0] * Math.PI / 180;
-  const east = [Math.cos(longitude),0,-Math.sin(longitude)];
-  const north = cross(n,east);
+  const frame = districtFrame(site);
   const extent = Math.max(...stations.map(([x,y,,bank]) => Math.hypot(x,y)+bank));
   const segments = stations.slice(1).map(([endX,endY,endWater,endBank],i) => {
     const [x,y,water,bank] = stations[i];
     const dx = endX-x, dy = endY-y;
     return {x,y,water,bank,dx,dy,lengthSquared:dx*dx+dy*dy,endWater,endBank};
   });
-  return {n,east,north,extent,segments};
+  return {frame,extent,segments};
 });
 
-export function drainageWeight(n, radius) {
+export function drainageWeight(n) {
   let weight = 0;
   for (const bed of beds) {
-    const alignment = dot(n,bed.n);
-    if (alignment < .74) continue;
-    const x = dot(n,bed.east)*radius/alignment;
-    const y = dot(n,bed.north)*radius/alignment;
+    if (dot(n,bed.frame.n) < .58) continue;
+    const [x,y] = districtOffsets(n,bed.frame);
     if (x*x+y*y > bed.extent*bed.extent) continue;
     for (const segment of bed.segments) {
       const tx = x-segment.x, ty = y-segment.y;

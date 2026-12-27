@@ -1,8 +1,8 @@
 import { distance, mix, random, scale, TAU, UP } from '../math.js';
 import {
   antennaTower, atSite, bench, brokenSpacecraft, dryPlant, dryTree, factory, fence, frontHouse,
-  garage, generator, lantern, manor, minePortal, repairTent, residentBlockout, roadsideSign, rock,
-  salvageCrane, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tireStack, waterTower, workbench, wreck, yardTrough
+  garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, residentBlockout, retainingWall, roadsideSign, rock,
+  salvageCrane, salvageEngine, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tankBattery, timberGate, tireStack, waterTower, workbench, wreck, yardTrough
 } from '../geometry/vexora.js';
 import { clearSurface } from '../player.js';
 import { outward } from '../geometry/mesh.js';
@@ -120,7 +120,7 @@ export function decorateVexora(scene) {
     dryTree(scene,at(village,x,y),at(village,x+1,y-.25),height);
   }
   for (const [x,y,width,height,index] of [[4.25,-11.47,1.6,.72,2],[8.27,-12.35,2.25,1.09,1],
-    [11.8,-14.6,2.12,.9,0],[14.62,-16.25,2.35,1.22,3],[19.95,-16.05,1.9,.84,2],
+    [11.8,-14.6,2.12,.9,0],[14.62,-16.25,2.35,1.22,3],[18.40,-15.57,1.9,.84,2],
     [17.9,-20.72,2.8,1.23,0],[14.8,10.25,2.35,1.48,1],[-11.5,17.34,2.7,1.33,2]]) {
     boulder(village,x,y,width,height,index);
   }
@@ -138,10 +138,22 @@ export function decorateVexora(scene) {
     dryTree(scene,at(village,x,y),at(village,x+.4,y-.7),height);
   }
   boulder(village,-3.43,-15.85,2.54,1.32,2);
-  boulder(village,-5.60,-21.19,2.30,1.17,0);
+  boulder(village,-3.35,-22.43,2.30,1.17,0);
   bench(scene,at(village,-2.76,-17.38),at(village,-1.8,-16.1));
 
-  // Working yard: keep the approach open between the shed, garage and lift.
+  // The timber opening marks the change from dusty trail to the slate work yard.
+  timberGate(scene,at(workshop,9.7,-2.60),at(workshop,12.1,-1.15));
+  for (const [x,y,endX,endY] of [[-8.28,1.28,-8.23,4.94],[-8.23,4.94,-6.58,7.1],
+    [-6.58,7.1,-3.81,7.65],[6.70,1.54,7.45,3.42],[7.45,3.42,7.7,6.25],
+    [1.78,-5.68,4.36,-5.52],[4.36,-5.52,6.58,-5.21]]) rail(workshop,x,y,endX,endY);
+  for (const [x,y,w,h] of [[-9.15,2.41,3.12,1.98],[-8.76,6.39,3.65,1.82],[-6.58,8.23,2.45,1.46],[-4.35,9.19,2.78,1.58]]) {
+    rock(scene,at(workshop,x,y),w,h,[.37,.43,.44],x);
+  }
+  roadsideSign(scene,at(workshop,12.82,-3.40),at(workshop,14.6,-1.7),1);
+  lamp(workshop,-2.74,-4.9,-3);
+  lamp(workshop,6.1,-4.95,-3.1);
+
+  // Working yard: the lift and bench have room on either side of the garage.
   garage(scene,at(workshop,-.65,3.43),at(workshop,.25,-1.7));
   salvageLift(scene,scene.landmark,at(workshop,-2.75,-3));
   frontHouse(scene,at(workshop,5.68,4.59),at(workshop,4.95,.3),2);
@@ -150,8 +162,10 @@ export function decorateVexora(scene) {
   lamp(workshop,-4.21,-1.27,-2.4);
   for (const [x,y,kind] of [[-3.73,2.32,'barrel'],[-3.5,1.54,'barrel'],[3.69,.81,'barrel'],
     [4.95,-.65,'hull'],[5.33,1.08],[4.88,-2.05]]) fragment(workshop,x,y,kind);
-  rail(workshop,-7.12,.38,-7.02,4.46);
   rail(workshop,2.8,7.08,5.93,7.37);
+  tireStack(scene,at(workshop,6.16,2.37),2);
+  crate(workshop,7.37,.37,true);
+  crate(workshop,6.72,-.24,false);
   serviceIsland(scene,at(workshop,10.4,-7.6),at(workshop,9.4,-5.4));
   tireStack(scene,at(workshop,12.0,-7.9),3);
   tireStack(scene,at(workshop,13.08,-8.52),1);
@@ -160,12 +174,24 @@ export function decorateVexora(scene) {
   lamp(workshop,8.77,-5.77,-4.4);
   lamp(workshop,11.89,-6.51,-4);
 
+  // Brick and pipework define the old industrial terrace from the road.
+  pipeBridge(scene,at(industrial,8.58,-5.94),at(industrial,7,-5.5));
+  tankBattery(scene,at(industrial,2.95,4.69),at(industrial,3.8,2.1));
+  const brick = [.48,.29,.23];
+  for (const [ax,ay,bx,by] of [[-9.78,-2.49,-7.69,-2.43],[-7.69,-2.43,-5.47,-2.58],
+    [-5.47,-2.58,-3.2,-2.87],[-8.97,-.40,-8.09,1.22],[-8.09,1.22,-8.27,3.37],
+    [3.06,6.03,5.59,5.97],[5.59,5.97,8.2,5.78]]) {
+    retainingWall(scene,at(industrial,ax,ay),at(industrial,bx,by),brick);
+  }
   factory(scene,at(industrial,-.6,.59),at(industrial,-.6,-4));
   generator(scene,at(industrial,8.4,.21),at(industrial,7.15,-4.8));
   fragment(industrial,-4.65,.33,'hull');
   fragment(industrial,-4.55,2.15,'barrel');
   fragment(industrial,5.54,1.95);
-  rail(industrial,-5.2,-2.83,-3.15,-2.83);
+  crate(industrial,-6.55,-1.57,true);
+  crate(industrial,6.59,3.55,true);
+  tireStack(scene,at(industrial,4.85,4.62),3);
+  roadsideSign(scene,at(industrial,12.40,-6.53),at(industrial,13,-4.0),0);
   rail(industrial,9.74,2.73,10.45,4.62);
   rail(industrial,6.96,4.55,10.45,4.62);
   crate(industrial,6.6,1.47,true);
@@ -181,17 +207,37 @@ export function decorateVexora(scene) {
   dryPlant(scene,at(estate,-3.59,-.85),1.48,0);
   dryPlant(scene,at(estate,3.81,1.32),1.61,0);
 
-  // Working floor on the east side; broken ground and future territory on the south-west.
+  // Pale ledges frame the high rim. Amber markers lead down the switchback.
+  for (const [x,y,w,h,turn] of [[10.15,11.15,2.8,1.62,1.5],[12.73,9.34,3.48,1.96,.9],
+    [14.97,9.49,3.06,1.65,.4],[15.8,4.35,2.26,1.53,1.18],[16.3,-1.02,2.38,1.24,1.7],
+    [18.3,1.2,2.68,1.48,1],[-8.78,7.12,2.55,1.37,.22]]) {
+    rock(scene,at(basin,x,y),w,h,[.72,.62,.50],turn);
+  }
+  for (const [ax,ay,bx,by] of [[13.53,5.38,15.58,5.47],[15.58,5.47,16.76,6.04],
+    [12.63,-2.79,12.69,-1.57],[12.87,-.42,11.72,1.29]]) {
+    retainingWall(scene,at(basin,ax,ay),at(basin,bx,by),[.65,.57,.46]);
+  }
+  bench(scene,at(basin,15.77,7.8),at(basin,12.9,5.7));
+  lamp(basin,15.30,5.95,7.8);
+  lamp(basin,14.55,-2.42,-4.8);
+  lamp(basin,10.48,-.38,-2.5);
+  roadsideSign(scene,at(basin,15.02,-5.31),at(basin,14.55,-7.5),0);
+
+  // The floor is ash-dark with ruined equipment apart from the crane's work area.
   salvageCrane(scene,at(crane),at(basin,9.5,1.35));
   const delivery = atSite(scene,at(basin,10.76,2.26),at(basin,9.1,-.4));
   for (const [x,y] of [[-.77,-.57],[.77,-.57],[-.77,.57],[.77,.57]]) {
     delivery.block(x,y,.02,.36,.15,.10,[.84,.66,.43],.27);
   }
   brokenSpacecraft(scene,at(hull),at(basin,2.42,2.3));
+  salvageEngine(scene,at(basin,.7,4.84),at(basin,-.8,5.33));
+  salvageEngine(scene,at(basin,2.17,-5.52),at(basin,3.4,-4.4));
+  crate(basin,-2.29,5.59,true);
+  crate(basin,5.3,-4.61,false);
   for (const [x,y,width,height,index] of [[-5.0,-5.9,3.5,2,0],[-6.3,-3.2,2.6,1.67,1],
     [-3.9,-7.8,2.8,1.31,2],[-6.7,-6.0,1.65,.97,3],[-9.65,1.0,3.65,2.32,2],
-    [-10.4,3.95,2.40,1.30,1],[-4.40,13.4,2.30,1.54,3],[5.44,-8.74,2.32,1.36,1],
-    [3.90,6.45,2.19,1.21,0],[8.95,6.85,2.5,1.57,2],[8.0,-6.35,2.0,1.28,1]]) {
+    [-10.4,3.95,2.40,1.30,1],[-4.40,13.4,2.30,1.54,3],[3.65,-8.9,2.32,1.36,1],
+    [3.90,6.45,2.19,1.21,0],[8.95,6.85,2.5,1.57,2],[7.55,-4.35,2.0,1.28,1]]) {
     boulder(basin,x,y,width,height,index);
   }
   for (const [x,y,kind] of [[-4.25,4.45,'hull'],[3.9,-4.3,'hull'],[6.17,-2.80,'barrel'],

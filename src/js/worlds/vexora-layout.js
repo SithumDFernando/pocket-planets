@@ -1,7 +1,7 @@
-import { cross, dot, local, scale, unit } from '../math.js';
+import { cross, dot, local, scale } from '../math.js';
 
 const degrees = Math.PI / 180;
-const radius = 34;
+const radius = 30;
 
 export function vexoraDirection([longitude, latitude]) {
   const lon = longitude * degrees;
@@ -9,11 +9,30 @@ export function vexoraDirection([longitude, latitude]) {
   return [Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)];
 }
 
-export function districtPoint(site, x = 0, y = 0) {
+export function districtFrame(site) {
   const n = vexoraDirection(site);
   const lon = site[0] * degrees;
-  const east = [Math.cos(lon), 0, -Math.sin(lon)];
-  return unit(local(scale(n, radius), [east, cross(n, east), n], x, y, 0));
+  const east = [Math.cos(lon),0,-Math.sin(lon)];
+  return { n, east, north: cross(n,east) };
+}
+
+const layoutReferenceRadius = 34;
+
+export function districtPoint(site, x = 0, y = 0) {
+  const { n, east, north } = districtFrame(site);
+  // Preserve the east/north spacing of the authored 34-unit district plans.
+  // The shorter sphere changes the radial coordinate and the travel between
+  // anchors, leaving local paths, footprints and the village lots full-size.
+  const projection = layoutReferenceRadius / Math.hypot(layoutReferenceRadius,x,y);
+  const u = x * projection, v = y * projection;
+  const height = Math.sqrt(radius*radius-u*u-v*v);
+  return scale(local(scale(n,height),[east,north,n],u,v,0),1/radius);
+}
+
+export function districtOffsets(point, { east, north }) {
+  const u = dot(point,east)*radius, v = dot(point,north)*radius;
+  const projection = Math.sqrt(layoutReferenceRadius*layoutReferenceRadius-u*u-v*v)/layoutReferenceRadius;
+  return [u/projection,v/projection];
 }
 
 export function siteCoordinates(site, x, y) {
@@ -47,9 +66,9 @@ const { antenna, dryRidge, manor, mine } = landmarks;
 export const regionMaterials = [
   [crash, .00, [.65,.48,.35], [.36,.31,.29], [.76,.62,.47]],
   [village, .22, [.64,.49,.37], [.46,.39,.35], [.74,.60,.46]],
-  [workshop, -.095, [.52,.49,.43], [.34,.41,.38], [.65,.59,.47]],
-  [industrial, .067, [.57,.37,.27], [.30,.31,.33], [.65,.47,.35]],
-  [basin, -.083, [.50,.38,.33], [.32,.25,.25], [.65,.54,.44]]
+  [workshop, -.095, [.42,.47,.46], [.29,.35,.36], [.54,.57,.53]],
+  [industrial, .067, [.64,.36,.25], [.40,.26,.23], [.68,.46,.34]],
+  [basin, -.083, [.59,.50,.41], [.43,.38,.34], [.70,.60,.47]]
 ].map(([site,bias,soil,rock,path]) => ({ n: vexoraDirection(site), bias, soil, rock, path }));
 
 export function regionScore(n, region) {
@@ -87,26 +106,27 @@ const antennaApproach = at(antenna,0,-1.7);
 const bypass = [[146,-47], at(basin,-7,-13), at(basin,1,-13), at(basin,10,-10), ramp];
 
 export const roads = [
-  [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],[-20,6],...villageStreet.map(inVillage)],
+  [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],at(village,23,-9.5),...villageStreet.map(inVillage)],
   villageHill.map(inVillage),
-  [villageWest,at(village,-21,6),[-78,38],[-91,35],[-103,29],at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
-  [...villageSouth.map(inVillage),[-53,4],[-57,-10],[-52,-20],at(workshop,11.8,-1.32),at(workshop,7.45,-3.9),yardGate],
+  [villageWest,at(village,-21,6),[-93,36],[-103,29],at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
+  [...villageSouth.map(inVillage),[-54,-6],at(workshop,9.66,5.85),at(workshop,10.75,-.25),at(workshop,7.45,-3.9),yardGate],
   [yardGate,[-66,-42],[-51,-48],[-29,-47],[-12,-37],[-5,-24],crashGate],
-  [worksGate,[-132,1],[-153,-15],[-173,-27],[171.5,-39.2],ramp,at(basin,9,-2),at(basin,7,.4)]
+  [worksGate,[-132,1],[-153,-15],[-173,-27],[171.5,-39.2],ramp,at(basin,11.85,-3.68),at(basin,11.95,-.67),at(basin,9,-2),at(basin,7,.4)]
 ];
 
 export const tracks = [
   [at(crash,-1.4,3.1),[11,10],[14,19],antennaApproach,[34,24],dryRidge,[63,34],[88,29],[113,15],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [at(crash,3.1,-4.0),[22,-26],[52,-39],[81,-48],[116,-51],...bypass],
   [yardGate,[-87,-53],[-116,-60],[-151,-53],[170,-40.3],[171.5,-39.2]],
-  [at(industrial,-10,-4.5),at(industrial,-14,1.35),at(industrial,-12,5.2),at(industrial,-17.8,5.3),[-157,38],[-155,49],[-178,52],[155,39],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
+  [at(industrial,-10,-4.5),at(industrial,-14,1.35),at(industrial,-12,5.2),at(industrial,-19.5,4.75),at(industrial,-21.5,12.8),[-165,49],[-178,52],[155,39],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [mineEntry,at(basin,-3.5,9.5),at(basin,-6,8),at(basin,-7,5),at(basin,-5,2),at(basin,-2.1,-.55)],
   [mineEntry,at(basin,2,8.15),at(basin,5.1,8.55),at(basin,8.75,9.85),at(basin,12,7),at(basin,14,2),ramp],
   [[8.7,-.35],[10.15,3.5],[7.9,6.8],[6.25,10.9],[4.55,15.4]].map(inVillage).concat([[-14,57],[37,63],[72,62]]),
   [[52,-39],[37,-23],[38,-5],[48,7],dryRidge],
   [[-8.7,-4.7],[-3.2,-6.35],[2.7,-7.1],[8.55,-9.25],[13.2,-9.6],[16.6,-7.8],[19,-4.8]].map(inVillage),
   [[-14.4,12.8],[-18.7,13.6],[-22.4,12.8],[-25.9,10.5],[-21,6]].map(inVillage),
-  [at(basin,-5,2),at(basin,-1,2.6),at(basin,3.8,1.9),at(basin,7,.4)]
+  [at(basin,-5,2),at(basin,-1,2.6),at(basin,3.8,1.9),at(basin,7,.4)],
+  [at(basin,12,7),at(basin,14.28,6.98),at(basin,15.6,6.82)]
 ];
 
 export const npcSites = [
@@ -136,11 +156,14 @@ export const outcrops = [
 // The order and eight-bit save mask are stable. Index 1 is the drive coupler.
 export const vexora = {
   id: 'vexora', name: 'Vexora', label: 'Forgotten junkyard', resource: 'Salvage', pickup: 'Salvage recovered',
-  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 2.75, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
+  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 2.45, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
   sky: ['#344852','#192630','#0d151f'],
   palette: [[.49,.36,.30],[.62,.46,.36],[.34,.29,.28],[.60,.46,.35],[.72,.58,.44]],
   ship: crash, basin, routes: roads, tracks,
   hills: [
+    [at(workshop,-9.15,1.35),1.68,5.35], [at(workshop,-7.65,7.1),2.12,5.9],
+    [at(workshop,-2.15,9.3),1.62,5.45], [at(industrial,-7.85,-.1),1.12,4.6],
+    [at(basin,12.55,6.18),.75,3.8],
     [at(crash,.1,3.5),.95,3.8], [[13,-20],1.2,7], [dryRidge,2.1,11], [antenna,1.65,7],
     [[34,37],1.5,8], [[17,-31],1.20,8], [[29,-12],.87,7], [[-13,20],.95,8], [[49,52],1.8,11], [[87,49],2.1,13], [[114,54],1.5,10],
     [[78,11],-.88,12], [[58,-6],1.65,11], [[75,-25],2.10,13], [[110,-37],1.35,10],
@@ -151,7 +174,7 @@ export const vexora = {
     [[-88,21],1.35,11], [[-81,55],1.85,12], [[-46,59],.98,12],
     [at(village,-5,15),1.16,11], [at(village,-23,12),-.57,7.3], [[-10,49],1.55,12], [[12,64],2.12,13], [[167,38],1.42,11]
   ],
-  shelves: [[manor,1.10,3.5,6.7], [antenna,1.57,2.0,4.1], [at(basin,-6,9),.49,1.25,3.5]],
+  shelves: [[at(basin,15.6,6.82),.85,1.55,4.2], [at(basin,14,2),.96,1.3,3.8], [manor,1.10,3.5,6.7], [antenna,1.57,2.0,4.1], [at(basin,-6,9),.49,1.25,3.5]],
   pads: [
     [at(crash,6.2,-1.15),.14,2.55,4.9], [at(village,2.15,1.1),.28,5.80,9.3],
     ...villageLots.map(([x,y,,,,height]) => [at(village,x,y),height,1.95,3.25]),

@@ -577,3 +577,84 @@ export function yardTrough(scene, n, facing) {
   bar([.56,.46,.81],[.56,.16,.81],.086,zinc);
   block(.56,.15,.76,.098,.091,.098,iron);
 }
+
+export function timberGate(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block } = site;
+  for (const x of [-2.34,2.34]) {
+    site.footprint(.52,.52,x,0);
+    block(x,0,-.13,.56,.59,.65,stone);
+    block(x,0,1.43,.31,.34,3.35,cedar);
+    block(x,-.24,2.13,.24,.19,.32,amber,.88);
+    block(x,-.237,2.34,.33,.25,.09,iron);
+  }
+  block(0,0,2.97,5.10,.31,.28,cedar);
+  block(0,-.194,2.83,1.48,.14,.43,iron);
+  for (const x of [-.48,0,.48]) block(x,-.28,2.83,.27,.036,.091,trim);
+}
+
+export function tankBattery(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(3.16,1.58);
+  block(0,0,-.16,3.22,1.64,.66,stone);
+  for (const [x,height] of [[-.82,2.78],[.81,2.18]]) {
+    round(x,0,-.03,height,.70,.70,10,rust);
+    round(x,0,height,height+.37,.70,.35,10,zinc);
+    round(x,0,.25,.39,.73,.73,10,iron);
+    round(x,0,height-.32,height-.19,.74,.74,10,iron);
+    bar([x,-.68,.43],[x,-1.08,.43],.17,zinc);
+    bar([x,-1.08,.43],[x,-1.08,.78],.17,zinc);
+  }
+  bar([-.82,.13,3.17],[.81,.13,3.17],.20,rust);
+  bar([.81,.13,3.17],[.81,.13,2.49],.20,rust);
+}
+
+export function pipeBridge(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  for (const x of [-2.53,2.53]) {
+    site.footprint(.64,.68,x,0);
+    block(x,0,-.16,.65,.72,.75,stone);
+    block(x,0,1.60,.27,.28,3.67,iron);
+    block(x,-.21,1.30,.26,.12,.41,rust);
+    bar([x,.06,2.56],[x*.76,.06,3.35],.14,iron);
+  }
+  block(0,0,3.47,5.4,.50,.19,iron);
+  for (const [y,z,width] of [[-.17,3.78,.36],[.24,3.70,.22]]) {
+    bar([-2.85,y,z],[2.9,y,z],width,rust);
+    bar([-2.86,y,z],[-2.86,y,2.20],width,rust);
+    for (const x of [-2.47,0,2.48]) block(x,y,z,.16,width+.048,width+.048,zinc);
+  }
+}
+
+export function retainingWall(scene, a, b, tint) {
+  const midpoint = unit(add(a,b));
+  const site = atSite(scene,midpoint,b);
+  const span = Math.hypot(...sub(surface(a,scene),surface(b,scene)));
+  site.footprint(.66,span);
+  site.block(0,0,-.13,.71,span,.72,stone);
+  site.block(0,0,.27,.62,span,.46,tint);
+  site.block(.046,-.06,.60,.56,span*.96,.24,tint);
+  site.block(-.025,.04,.78,.58,span*.91,.15,stone);
+}
+
+export function salvageEngine(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  site.footprint(1.25,2.25);
+  const points = [];
+  const angles = Array.from({ length: 8 }, (_, i) => i * Math.PI/4);
+  for (const [y,r,z] of [[-1.09,.53,.38],[-.76,.62,.38],[.77,.56,.49],[1.11,.47,.54]]) {
+    points.push(...angles.map(angle=>[r*Math.cos(angle),y,z+r*Math.sin(angle)]));
+  }
+  for (let band=0; band<3; band++) {
+    const faces = angles.map((_,i) => {
+      const a=band*8+i, b=band*8+(i+1)%8;
+      return [a,b,b+8,a+8];
+    });
+    hull(site.mesh,site.origin,site.axes,points,faces,[iron,zinc,rust][band]);
+  }
+  hull(site.mesh,site.origin,site.axes,points,[angles.map((_,i)=>i)],coal);
+  site.block(-.42,-.18,.21,.20,1.53,.52,rust);
+  site.bar([.43,.51,.30],[.48,1.35,.60],.15,iron);
+}
