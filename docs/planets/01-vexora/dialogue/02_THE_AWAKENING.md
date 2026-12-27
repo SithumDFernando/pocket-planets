@@ -1,0 +1,45 @@
+# The Awakening
+
+Zulu wakes away from ship, remembers leaving home on a mission but not why or how he arrived. Wreckage trail guides movement, not a collection quest. Objective: Find your spacecraft. Exploration barks play once, without blocking movement.
+
+## Approved primary script
+
+| ID | Speaker | Dialogue / subtitle | Delivery | Trigger | Priority |
+|---|---|---|---|---|---|
+| VEX-006 | Zulu | Ugh... that's going to hurt tomorrow. | Groggy, uncomfortable | Awakening | Essential |
+| VEX-007 | Zulu | Wait... where am I? | Suddenly alert | Awakening | Essential |
+| VEX-008 | Zulu | Okay, Zulu. Think. | Self-calming | Awakening | Essential |
+| VEX-009 | Zulu | I remember leaving home. I was sent on a mission. | Thoughtful | Memory | Essential |
+| VEX-010 | Zulu | But what was the mission? | Confused | Memory | Essential |
+| VEX-011 | Zulu | And how did I end up here? | Concerned | Memory | Essential |
+| VEX-012 | Zulu | Come on, brain. Anything? | Mild frustration | Memory | Essential |
+| VEX-013 | Zulu | Nothing. Great. | Dry humor | Memory | Essential |
+| VEX-014 | Zulu | Wait... is that part of my ship? | Noticing wreckage | Debris sight | Essential |
+| VEX-015 | Zulu | It must be nearby. Let's have a look. | Hopeful, determined | Control begins | Essential |
+| VEX-016 | Zulu | Yep. That's definitely mine. | Recognition | First debris | Exploration |
+| VEX-017 | Zulu | How many pieces did I lose? | Wry | Second debris | Exploration |
+| VEX-018 | Zulu | That doesn't look like a gentle landing. | Dry observation | Impact scar | Exploration |
+| VEX-019 | Zulu | Smoke! That might be it. | Hopeful | Smoke visible | Exploration |
+| VEX-020 | Zulu | There you are! | Relieved | Ship reveal | Exploration |
+| VEX-021 | Zulu | Oh. Oh, that's not good. | Concerned | Ship approach | Exploration |
+
+## Alternate line bank — candidates for later selection
+
+These are new creative proposals, not locked playback or approved recordings. Use selectively instead of or alongside appropriate primary lines, avoiding repetition.
+
+| ID | Speaker | Dialogue / subtitle | Delivery | Trigger | Priority |
+|---|---|---|---|---|---|
+| VEX-ALT-005 | Zulu | Okay. I'm alive. That's a start. | Relieved | Awakening | Optional / candidate |
+| VEX-ALT-006 | Zulu | I remember home. Everything after that is a blur. | Quiet, uncertain | Memory | Optional / candidate |
+| VEX-ALT-007 | Zulu | I know I was supposed to do something important. | Concerned | Memory | Optional / candidate |
+| VEX-ALT-008 | Zulu | One thing at a time. Find the ship. | Determined | Objective | Optional / candidate |
+| VEX-ALT-009 | Zulu | That's a familiar piece of metal. | Curious | Debris | Optional / candidate |
+| VEX-ALT-010 | Zulu | I hope the rest of the ship is still attached. | Wry | Debris | Optional / candidate |
+| VEX-ALT-011 | Zulu | It's so quiet out here. | Thoughtful | Ambient wilderness | Optional / candidate |
+| VEX-ALT-012 | Zulu | I've never seen plants quite like these. | Wonder | Dry grove | Optional / candidate |
+| VEX-ALT-013 | Zulu | A little higher. Maybe I can see something. | Curious | Ridge | Optional / candidate |
+| VEX-ALT-014 | Zulu | Please be my ship. | Hopeful | Smoke | Optional / candidate |
+| VEX-ALT-015 | Zulu | Found you. | Soft relief | Ship reveal | Optional / candidate |
+| VEX-ALT-016 | Zulu | That looks bad. Really bad. | Concerned | Ship approach | Optional / candidate |
+| VEX-ALT-017 | Zulu | I wonder if anyone else is out here. | Lonely | Ambient wilderness | Optional / candidate |
+| VEX-ALT-018 | Zulu | Better keep following the wreckage. | Practical | Idle hint | Optional / candidate |
