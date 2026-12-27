@@ -40,3 +40,11 @@ Model candidates follow [official audio tag guidance](https://elevenlabs.io/docs
 | VEX_NOX | Nox | Relaxed, casual, dry humor | TBD |
 
 Suitable existing licensed voices may be used; no custom slot allocations or actual settings approved yet. See [scene 04](../planets/01-vexora/dialogue/04_FRONTIER_VILLAGE.md).
+
+## Vexora workshop casting — approved personalities, auditions pending
+| Voice key | Character | Voice direction | Provider ID |
+|---|---|---|---|
+| VEX_RIVET | Rivet | Mature masculine, slightly gravelly, practical and dry, warmth under gruffness | TBD |
+| VEX_BOLT | Bolt | Younger, enthusiastic, energetic, expressive, playful and occasionally sheepish | TBD |
+
+Use existing suitable licensed voices or audition custom designs within budget. Actual model/settings and pronunciation pending. See [scene 05](../planets/01-vexora/dialogue/05_MEETING_RIVET.md).
