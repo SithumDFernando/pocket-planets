@@ -47,3 +47,7 @@ Sculta generates models and studio previews in `tools/assets/`. The first proof 
 ## GitHub Pages
 
 The Pages workflow publishes the contents of `src/`. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. Updates to `main` then deploy `src/index.html` and its relative CSS, JavaScript, and asset files.
+
+## Temporary priority — AI creative production sprint
+
+Until the end of **29 December 2026 (Sri Lanka time)**, the immediate focus is the [Exploiting AI master plan](docs/exploiting-ai/MASTER_PLAN.md): design the six worlds, prototype their geography with Codex, and produce reusable voices, dialogue, music and visual references before subscription resources expire. This is a temporary production priority, not a change to the game's long-term goals. Remove this section and the temporary sprint folder after the sprint, preserving all permanent deliverables.
