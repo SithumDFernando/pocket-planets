@@ -23,3 +23,6 @@ Later scenes: append approved music/SFX directions as dialogue progresses. Recor
 
 ## Workshop and travel cues — scene 05
 Workshop ambience: gentle metallic sounds, occasional tool impacts and machinery; Rivet working: mechanical clicks; equipment pickup: soft confirmation; all tools collected: brief satisfying cue. Journey with Rivet: warmer variation of exploration theme; arrival at crash site: slightly uncertain investigative variation. No separate full workshop track required. Exploration reactions use existing Zulu voice, sparse and nonblocking. Actual assets pending.
+
+## Scene 06 — Damage assessment
+Toolbox/cable connection sounds, soft external scanner tones, subtle uncertainty on damage report, warm hopeful motif during Rivet reassurance, gentle objective confirmation. Wind and occasional repair sounds at temporary camp. Consider reusing Rivet's hope motif later; instrumentation and actual assets pending.
