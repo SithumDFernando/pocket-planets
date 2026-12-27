@@ -7,3 +7,25 @@
 | SHIP | Spacecraft computer | Calm, clear, logical, understated humor; urgent but controlled in emergencies; use post-processing for damaged transmissions | Creative direction approved; actual voice audition pending | TBD |
 
 Local NPC roles are documented in each planet's CHARACTERS.md. Add stable voice keys as casting progresses. Reserve custom voice slots for important recurring characters, maximum 20 custom designs under current sprint plan; existing suitable licensed voices may cover supporting NPCs. Verify provider balance, limits and license before production. Model, settings, pronunciation, sample approval, provenance and actual audio export remain pending.
+
+## Voice production profile schema
+For each voice record voice key, character, source (custom or library), exact voice design prompt if applicable, voice design model, provider voice ID, preview/audition text, selected speech model ID, model-supported settings (stability, similarity, speed, style etc. only where supported), pronunciation notes, sample approval, license/provenance and date. Record actual values rather than defaults guessed from another model. Per-line tagged input belongs in planet scene tables, not this registry.
+
+## Proposed audition briefs — not generated or approved samples
+
+### ZULU
+Voice design prompt: A warm, youthful adult masculine speaking voice for an original alien space explorer. Natural conversational English, clear articulation, approachable mid-range tone, curious and quietly courageous. Light dry humor and gentle self-deprecation, sincere emotional range from disorientation and wonder to determination. Moderate pacing, not theatrical, not a superhero or exaggerated cartoon. Clean close-mic studio sound.
+
+Preview text: Well... at least it's still in one piece. Mostly. I remember leaving home. I was sent on a mission. But what was the mission? Sorry, little ship. We'll get you flying again.
+
+### SHIP
+Voice design prompt: A clear, composed spacecraft assistant voice, intelligent, precise and matter-of-fact. Subtle warmth, understated humor, measured pacing, clean articulation and controlled urgency in emergencies. Naturally spoken rather than exaggerated robotic monotone. Clean studio sound; radio distortion added in post.
+
+Preview text: Warning. Flight systems unresponsive. Attempting emergency landing. Critical system failure. Unable to complete... startup.
+
+| Voice key | Source | Design model | Speech model candidate | Actual settings | Pronunciation | Sample approval | Provenance |
+|---|---|---|---|---|---|---|---|
+| ZULU | Custom or suitable library, undecided | TBD | Audition eleven_v4 / eleven_v3 if available | TBD | Zulu: proposed ZOO-loo; creator confirmation pending | Pending | TBD |
+| SHIP | Custom or suitable library, undecided | TBD | Audition eleven_v4 / eleven_v3 if available | TBD | Fictional names to be confirmed | Pending | TBD |
+
+Model candidates follow [official audio tag guidance](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4); verify actual access and costs before generation. No credits spent or voices created by this documentation update.
