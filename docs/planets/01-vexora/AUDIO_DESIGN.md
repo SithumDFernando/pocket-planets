@@ -35,3 +35,6 @@ Adventurous exploration variation; subtle creature warning and light rhythmic te
 
 ## Scene 09 — Flight calibration
 Spacious peaceful acoustic ridge ambience, gentle wandering-explorer motif, wind and musical silence at viewpoints, old motor and gears, radio static resolving into clear tone, harmonic lock confirmation, spacecraft chime, fuller hopeful hardware-repair theme. Assets pending.
+
+## Scene 10 — Leap of Faith
+Subtle uncertainty at fuel shortage; developing hope motif for decision; peaceful final exploration; intimate acoustic Rivet farewell with space for humor; engine startup and cinematic liftoff arrangement of Vexora theme; spacious cosmic departure and transition to Mycora musical identity. Consider reprise at homecoming. Actual assets pending.
