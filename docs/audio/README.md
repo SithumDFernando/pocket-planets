@@ -11,3 +11,6 @@ Keep clean subtitle text unchanged; the separate generation-text column is copy-
 
 ## Context-aware dialogue flow
 Each planet maintains a `dialogue/DIALOGUE_FLOW.md` specifying persistent knowledge/state flags, eligible line IDs and explicit playback order, branch conditions, quest effects, early/repeat/completed encounters, interruption/skip handling and test scenarios. Keep primary and optional/conditional lines in scene tables; reference IDs rather than duplicating text. Do not assume players visit NPCs in intended order. Prioritize essential conversations over ambient barks; no wrong-context voice lines, duplicate rewards or progression softlocks. See [Vexora example](../planets/01-vexora/dialogue/DIALOGUE_FLOW.md).
+
+## Exploration voice bank
+Every planet should include sparse first-region/landmark observations, neutral pre-NPC reactions, quest-aware variants and repeat-safe optional thoughts. Track discovery separately from NPC knowledge; no automatic quest progression from barks. Suppress during story speech and puzzles; prefer silence over repetition. Document selection and cooldown rules in DIALOGUE_FLOW.md. Use stable exploration IDs (e.g. VEX-EXP-001) and separate clean/tagged text.
