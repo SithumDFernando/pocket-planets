@@ -1,14 +1,14 @@
 # Vexora — NPC role and placement plan V0.1
 
-Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Names (except working Rivet), species, biographies, exact lines, voice assignments and final designs remain open.
+Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Village names and personalities approved 27 December; remaining names (except working Rivet), species, biographies, voice assignments and final designs remain open.
 
 | ID | Role | Region | Function |
 |---|---|---|---|
-| NPC-01 | Crash witness | Village entrance | Required; confirms recent crash |
-| NPC-02 | Village resident | Village square | Required; directs Zulu to Rivet |
-| NPC-03 | Elder | Village | Optional history |
-| NPC-04 | Supplies merchant | Village stall | Optional local information |
-| NPC-05 | Ordinary resident | Village street/resting area | Casual conversation |
+| NPC-01 | Pip — crash witness | Village entrance | Required; confirms recent crash |
+| NPC-02 | Mira — village resident | Village square | Required; directs Zulu to Rivet |
+| NPC-03 | Elder Bram | Village | Optional history |
+| NPC-04 | Tink — supplies merchant | Village stall | Optional local information |
+| NPC-05 | Nox — ordinary resident | Village street/resting area | Casual conversation |
 | NPC-06 | Rivet, mechanic | Workshop then crash site | Required; tools, travel, diagnosis, repairs, departure advice |
 | NPC-07 | Mechanic assistant | Workshop | Equipment hints |
 | NPC-08 | Retired industrial worker | Industrial district | Generator hints |
@@ -20,4 +20,7 @@ Zulu and spacecraft computer are recurring characters outside the local cap. Myc
 Use three or four reusable body archetypes as a working approach, distinguish with proportions, clothing, colors and accessories. Short walk loops, idle work, resting and small ambient organisms can convey life without expensive AI. Prototype NPC positions only; preserve existing Rivet behavior until quest integration. Use suitable existing licensed voices for supporting roles, reserve custom slots for major characters; verify licensing and production separately.
 
 ## Opening recurring character direction — approved 27 December
-Zulu: relatable adventurer, warm and curious, youthful adult, occasionally dry or self-deprecating humor, sincere when stakes matter. Quiet courage rather than fearlessness. Computer: logical, clear, calmly urgent when necessary, occasional understated humor. Emergency fragments before full power restoration are approved opening direction. See [voice registry](../../audio/VOICE_REGISTRY.md) and [dialogue scripts](dialogue/README.md). Actual voice IDs and auditions pending; local NPC personalities and names remain open.
+Zulu: relatable adventurer, warm and curious, youthful adult, occasionally dry or self-deprecating humor, sincere when stakes matter. Quiet courage rather than fearlessness. Computer: logical, clear, calmly urgent when necessary, occasional understated humor. Emergency fragments before full power restoration are approved opening direction. See [voice registry](../../audio/VOICE_REGISTRY.md) and [dialogue scripts](dialogue/README.md). Actual voice IDs and auditions pending; other local NPC personalities and names remain open.
+
+## Village cast
+Pip: curious, energetic, talkative. Mira: friendly, sensible, caring. Elder Bram: gentle, nostalgic, wise. Tink: cheerful, entrepreneurial, humorous. Nox: relaxed, mildly sarcastic. See [village dialogue](dialogue/04_FRONTIER_VILLAGE.md) and [conditional flow](dialogue/DIALOGUE_FLOW.md). Actual voices remain pending.
