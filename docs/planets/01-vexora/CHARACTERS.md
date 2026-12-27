@@ -12,7 +12,7 @@ Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Vi
 | NPC-06 | Rivet, mechanic | Workshop then crash site | Required; tools, travel, diagnosis, repairs, departure advice |
 | NPC-07 | Bolt — mechanic assistant | Workshop | Equipment hints |
 | NPC-08 | Grit — retired industrial worker | Industrial district | Generator hints |
-| NPC-09 | Salvage keeper | Salvage basin | Coupler guidance |
+| NPC-09 | Rust — salvage keeper | Salvage basin | Coupler guidance |
 | NPC-10 | Travelling explorer | Crashlands/wilderness | Rumors about other worlds, optional Mycora foreshadowing |
 
 Zulu and spacecraft computer are recurring characters outside the local cap. Mycora recommendation can be delivered by Rivet, informed by traveller rumors; exact speaker and lines open for dialogue chat. No guarantee of fuel or early knowledge of Nexaris.
@@ -30,3 +30,6 @@ Rivet: mature practical mechanic, resourceful, slightly grumpy, compassionate, d
 
 ## Industrial cast — approved 27 December
 Grit: nostalgic, knowledgeable, patient, older masculine weathered voice; preserves old machinery knowledge. Factory built generators, engines and mining equipment; declining mine output and orders led to closure. Optional history, not required quest. Voice key VEX_GRIT; audition pending. See [scene 07](dialogue/07_POWER_RESTORATION.md).
+
+## Salvage cast — approved 27 December
+Rust: gruff, independent, cautious and secretly helpful, low rough mature voice, blunt humor; protects salvage basin and its inhabitants. VEX_RUST voice key, audition pending. Scrapper: territorial rocky-shelled alien creature, not villain; peaceful bypass available. See [scene 08](dialogue/08_PROPULSION_REPAIR.md).
