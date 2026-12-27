@@ -11,7 +11,7 @@ Adopted role distribution, 27 December 2026. Maximum ten distinct local NPCs. Vi
 | NPC-05 | Nox — ordinary resident | Village street/resting area | Casual conversation |
 | NPC-06 | Rivet, mechanic | Workshop then crash site | Required; tools, travel, diagnosis, repairs, departure advice |
 | NPC-07 | Bolt — mechanic assistant | Workshop | Equipment hints |
-| NPC-08 | Retired industrial worker | Industrial district | Generator hints |
+| NPC-08 | Grit — retired industrial worker | Industrial district | Generator hints |
 | NPC-09 | Salvage keeper | Salvage basin | Coupler guidance |
 | NPC-10 | Travelling explorer | Crashlands/wilderness | Rumors about other worlds, optional Mycora foreshadowing |
 
@@ -27,3 +27,6 @@ Pip: curious, energetic, talkative. Mira: friendly, sensible, caring. Elder Bram
 
 ## Workshop cast — approved 27 December
 Rivet: mature practical mechanic, resourceful, slightly grumpy, compassionate, dry humor, cautious about promises. Bolt: enthusiastic younger assistant, proud but occasionally mistaken, energetic and playful. Voice keys VEX_RIVET and VEX_BOLT; auditions pending. See [scene 05](dialogue/05_MEETING_RIVET.md).
+
+## Industrial cast — approved 27 December
+Grit: nostalgic, knowledgeable, patient, older masculine weathered voice; preserves old machinery knowledge. Factory built generators, engines and mining equipment; declining mine output and orders led to closure. Optional history, not required quest. Voice key VEX_GRIT; audition pending. See [scene 07](dialogue/07_POWER_RESTORATION.md).
