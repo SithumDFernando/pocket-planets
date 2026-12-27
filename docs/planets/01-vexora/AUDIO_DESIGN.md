@@ -20,3 +20,6 @@ Prefer a cohesive main theme and reusable variations over generating five full t
 Opening: spacecraft engine ambience, emergency alarms, electrical interference, impact, dry wind, distant creatures, dusty footsteps, startup electronics, power failure, objective completion. Keep dialogue intelligible; distortion for computer transmissions can be post-processing rather than separate voice identity.
 
 Later scenes: append approved music/SFX directions as dialogue progresses. Record actual asset metadata and archives only when generated and verified.
+
+## Workshop and travel cues — scene 05
+Workshop ambience: gentle metallic sounds, occasional tool impacts and machinery; Rivet working: mechanical clicks; equipment pickup: soft confirmation; all tools collected: brief satisfying cue. Journey with Rivet: warmer variation of exploration theme; arrival at crash site: slightly uncertain investigative variation. No separate full workshop track required. Exploration reactions use existing Zulu voice, sparse and nonblocking. Actual assets pending.
