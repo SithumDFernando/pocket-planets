@@ -75,3 +75,7 @@ Use these findings when planning or reviewing gameplay changes. The family enjoy
 4. **Start at a modest zoom on phones.** Move the default camera closer while leaving a narrow band of visible space above the planet so players can still read its rotation. Check the framing in portrait. Keep pinch zoom available.
 5. **Develop each world's sound.** Give interactions and pickups recognizable sound effects. Use a quiet, distinct background theme on each planet to support its atmosphere.
 6. **Give players more ways to interact.** Explore more caves or other spaces with their own challenges, changing world conditions, and actions beyond walking and dialogue. Consider equipment, tools, and enemy encounters as possibilities to playtest.
+
+## Temporary priority — AI creative production sprint
+
+Until the end of **29 December 2026 (Sri Lanka time)**, read and follow the [Exploiting AI master plan](docs/exploiting-ai/MASTER_PLAN.md) for current task sequencing: planet design approvals, focused Codex geographical prototypes, narrative/NPC casting, dialogue and audio production, visual references, and verified archival. Start approved planet-specific work in parallel where safe; do not implement the complete game or change locked narrative, existing runtime constraints, or branch rules. Permanent guidance above remains in force. Remove this section and the temporary sprint folder after the sprint at the creator's request, retaining approved designs and assets.
