@@ -10,3 +10,7 @@ The creator supplied an example of a colorful spherical diorama with roads, wate
 Avoid industrial wasteland, hostile atmosphere, dense city skylines, war, compulsory combat and another repair mission. Preserve mobile readability and economical procedural assets.
 
 Emotional goals: relief, belonging, beauty and satisfaction. Exact layout, landmark type, architectural details, character identities and reunion staging remain open.
+
+## 27 December — Compact homeworld refinement
+
+Creator direction: reduce Lumora from its documented 32-unit radius to approximately 26 units; address large empty expanses and overly dense prop clusters. Preserve its peaceful, green, inhabited homeworld identity. Aim for a coherent pocket-sized countryside rather than disconnected asset islands. Use intentional landforms, settlement edges, paths, water and cultivated land to connect places. Reuse and redistribute existing assets before adding more. Exact region boundaries and scenery below remain a working prototype proposal, not locked narrative.
