@@ -40,6 +40,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     uniform vec3 uDepth;
     uniform vec3 uLight;
     uniform vec3 uTerrainTint;
+    uniform vec3 uRimTint;
     uniform float uDepthRange;
     uniform vec2 uScale;
     uniform vec2 uOffset;
@@ -52,6 +53,8 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
       float fill = max(0.0, dot(uDepth, aNormal));
       vec3 lighting = vec3(.45, .52, .59) + vec3(.63, .55, .44) * key + .12 * fill;
       vec3 tint = mix(aTint * lighting * uTerrainTint, aTint, aUnlit);
+      float rim = 1.0 - abs(dot(uDepth, aNormal));
+      tint += uRimTint * rim * rim * (1.0 - aUnlit);
       vColor = vec4(tint, aAlpha);
     }
   `;
@@ -112,7 +115,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     );
     for (const { index } of attributes) gl.enableVertexAttribArray(index);
     const uniforms = {};
-    for (const name of ['Right', 'Up', 'Depth', 'Light', 'TerrainTint', 'DepthRange', 'Scale', 'Offset']) {
+    for (const name of ['Right', 'Up', 'Depth', 'Light', 'TerrainTint', 'RimTint', 'DepthRange', 'Scale', 'Offset']) {
       uniforms[name] = gl.getUniformLocation(program, 'u' + name);
     }
     gl.enable(gl.DEPTH_TEST);
@@ -282,9 +285,11 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     if (scene) {
       uploadScene(scene);
       gl.uniform3fv(gpu.uniforms.TerrainTint, scene.spec.twilight ?? neutralTint);
+      gl.uniform3fv(gpu.uniforms.RimTint, scene.spec.id === 'vexora' ? [.11,.047,.023] : [0,0,0]);
       drawBuffer(gpu.terrain, scene.mesh);
     }
     gl.uniform3fv(gpu.uniforms.TerrainTint, neutralTint);
+    gl.uniform3fv(gpu.uniforms.RimTint, [0,0,0]);
     gl.enable(gl.BLEND);
     gl.depthMask(false);
     if (scene) drawBuffer(gpu.shadows, scene.shadows);

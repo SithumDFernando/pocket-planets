@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-Vexora's geographical prototype is on `main` at radius 28. It has five differentiated regions, irregular village streets and market, shaped backcountry ridges and dry groves, a rocket impact bowl, and a larger salvage basin with an alternate route. Cluster spacing was preserved through both radius reductions. Decorative NPC stand-ins were removed while future character sites remain reserved and Rivet's existing scanner interaction is intact.
+Vexora's geographical prototype is on `main` at radius 28. It has five differentiated regions, irregular village streets and market, shaped backcountry ridges and dry groves, a rocket impact bowl, and a larger salvage basin with an alternate route. Cluster spacing was preserved through both radius reductions. A restrained scene-specific rim-light accent now separates the sphere from the dark sky. Decorative NPC stand-ins were removed while future character sites remain reserved and Rivet's existing scanner interaction is intact.
 
 The existing collection, repair and departure flow remains in place. The latest Vexora pass was checked in portrait Chromium with touch controls, save recovery, traversal, pickups and departure to Mycora. All five other planets' generated scene data matched the earlier baseline. Physical-phone performance remains unmeasured.
 

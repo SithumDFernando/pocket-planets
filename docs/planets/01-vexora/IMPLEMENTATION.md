@@ -1,5 +1,13 @@
 # Vexora implementation
 
+## V3.4 restrained rim light
+
+Added a subtle warm Fresnel-style edge tint to Vexora's existing static world mesh. The shader uses the current surface normals and view direction, adds no texture or geometry, and is disabled for the other worlds. It gives the sphere and low-poly silhouettes a little more separation from the dark teal sky while retaining the established palette. The tint is deliberately small and does not add bloom or a post-processing pass.
+
+Reviewed portrait Chromium captures against the radius-28 V3.3 orbit views. The edge accent is visible around the silhouette without washing out the surface colors. The village, basin and rocket close views retain their established appearance. This is a desktop software-WebGL visual comparison; the change has not been profiled on a physical phone.
+
+[Eastern ridge view](screenshots/v3.4/planet-ridge-rim.png) · [Southern view](screenshots/v3.4/planet-southern-rim.png)
+
 ## V3.3 impact bowl and backcountry
 
 The radius is **28 units**, down from 30. The existing local plans still use their authored east/north spacing for roads, landmark clusters and structure footprints. The reduction removes about 13% of the sphere’s area. On the rendered terrain, none of the 91 house-center distances decreased. The minimum went from 3.46 m to 3.53 m and the median nearest-house spacing from 4.56 m to 4.57 m. The default portrait zoom is 2.29× for comparable metre-scale framing.
