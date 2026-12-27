@@ -29,3 +29,6 @@ Toolbox/cable connection sounds, soft external scanner tones, subtle uncertainty
 
 ## Scene 07 — Restoring power
 Industrial wind and hollow metallic ambience, nostalgic variation for Grit's history, electrical hum/switch clicks for circuit puzzle, rising hum and mechanical unlock at success, familiar exploration return, warm swell and recognizable computer startup chime, short next-objective cue. Actual tracks/SFX pending.
+
+## Scene 08 — Propulsion repair
+Adventurous exploration variation; subtle creature warning and light rhythmic tension, smooth return to ambience; crane motor hum, cable tension and clicks, metallic recovery confirmation; brief deep engine test and warm hope motif. Generic Zulu reactions ALT-187–192 reusable across worlds. Assets pending.
