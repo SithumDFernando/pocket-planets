@@ -8,3 +8,6 @@ Read the [Narrative Bible](../NARRATIVE_BIBLE_V1_0.md) for locked story and [AGE
 - [Cryon](04-cryon/README.md)
 - [Nexaris](05-nexaris/README.md)
 - [Lumora](06-lumora/README.md)
+
+## Dialogue and audio
+Use planet-local `dialogue/` scene scripts with stable IDs and separate alternate line banks, and each planet's CHARACTERS.md and AUDIO_DESIGN.md. See [audio production conventions](../audio/README.md) and [shared voice registry](../audio/VOICE_REGISTRY.md). Create scene files incrementally as approved; keep proposals and generated recordings distinct.
