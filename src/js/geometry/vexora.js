@@ -67,7 +67,7 @@ export function frontHouse(scene, n, facing, style) {
   const { block, point } = site;
   const width = style % 3 === 0 ? 2.24 : 1.94;
   const height = style % 3 === 0 ? 1.83 : 1.55;
-  const depth = 1.60;
+  const depth = style % 5 === 2 ? 1.82 : 1.60;
   const front = -depth / 2;
   const walls = [[.67,.48,.34],[.58,.55,.45],[.40,.47,.46],[.63,.39,.29]];
   const roofing = [iron,rust,coal,cedar][style % 4];
@@ -88,6 +88,14 @@ export function frontHouse(scene, n, facing, style) {
     block(0,front-.03,height-.06,width+.09,.17,.44,cedar);
     block(0,front-.128,height-.06,width*.70,.035,.19,trim);
     block(0,front-.153,height-.06,width*.38,.04,.045,rust);
+  }
+  if (style % 4 === 0) {
+    block(width*.31,.41,height+.25,.23,.25,.69,stone);
+    block(width*.31,.41,height+.62,.30,.30,.11,iron);
+  }
+  if (style % 4 === 1) {
+    block(-width*.38,front-.56,.55,.48,.11,.44,iron);
+    block(-width*.38,front-.63,.55,.30,.034,.19,trim);
   }
   lightPool(scene, unit(point(0,front-.58,0)), 1.1);
 }
@@ -257,6 +265,11 @@ export function dryPlant(scene, n, size, variant) {
     bar([0,0,-.11],[.18*size,0,1.19*size],.098*size,bark);
     bar([.09*size,0,.47*size],[-.35*size,.08*size,.92*size],.074*size,bark);
     bar([.13*size,0,.75*size],[.43*size,-.12*size,1.08*size],.057*size,bark);
+    if (size > 1.15) {
+      bar([-.10*size,.05*size,.68*size],[-.23*size,.30*size,1.16*size],.067*size,bark);
+      round(-.34*size,.08*size,.83*size,1.03*size,.035*size,.12*size,5,[.61,.41,.29]);
+      round(.42*size,-.12*size,1.01*size,1.17*size,.080*size,.021*size,5,foliage);
+    }
   } else {
     for (const a of [0,2.1,4.3]) {
       const x = Math.cos(a) * size;
@@ -265,4 +278,209 @@ export function dryPlant(scene, n, size, variant) {
       round(x*.43,y*.43,size*.27,size*.52,.10*size,.02,4,foliage);
     }
   }
+}
+
+export function bench(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  site.footprint(1.25,.43);
+  for (const x of [-.47,.47]) site.block(x,0,.13,.10,.36,.35,iron);
+  site.block(0,0,.31,1.27,.39,.11,trim);
+  site.block(0,.18,.52,1.27,.085,.16,cedar);
+}
+
+export function waterTower(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(2.22,2.22);
+  for (const x of [-.86,.86]) {
+    for (const y of [-.86,.86]) {
+      bar([x*1.2,y*1.2,-.12],[x,y,3.20],.14,cedar);
+      block(x*1.2,y*1.2,.045,.33,.33,.24,stone);
+    }
+    bar([x,-.9,2.68],[x,.99,.39],.092,trim);
+  }
+  block(0,0,3.10,2.09,2.10,.24,cedar);
+  round(0,0,3.19,4.33,1.13,1.08,10,zinc);
+  round(0,0,4.33,4.68,1.17,.28,10,rust);
+  for (const z of [3.30,4.18]) round(0,0,z,z+.075,1.16,1.16,10,iron);
+  bar([.73,-.99,3.25],[.73,-.99,.46],.10,iron);
+  for (const z of [.65,1.16,1.67,2.18,2.69]) block(.94,-1.0,z,.40,.075,.05,trim);
+  block(-.78,-.95,2.42,.20,.17,.16,amber,.77);
+}
+
+export function suppliesStall(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  site.footprint(1.95,1.12);
+  for (const x of [-.86,.86]) {
+    for (const y of [-.46,.5]) bar([x,y,-.10],[x,y,y<0 ? 1.55 : 1.83],.085,cedar);
+  }
+  for (const [i,x] of [-.79,-.47,-.15,.17,.49,.81].entries()) {
+    hull(site.mesh,site.point(x,0,1.68),site.axes,
+      [[-.16,-.69,-.17],[.16,-.69,-.17],[.16,.65,.19],[-.16,.65,.19]],
+      [[0,1,2,3],[3,2,1,0]],i%2 ? trim : rust);
+    block(x,-.69,1.48,.322,.045,.14,i%2 ? trim : rust);
+  }
+  block(0,.01,.66,1.91,.64,.15,cedar);
+  block(0,.05,.37,1.66,.51,.55,cedar);
+  block(-.47,.04,.82,.48,.36,.19,trim);
+  block(.49,.08,.82,.37,.31,.18,zinc);
+}
+
+export function repairTent(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  site.footprint(1.78,1.68);
+  block(0,.03,-.04,1.81,1.68,.20,cedar);
+  gable(site,0,0,.07,1.84,1.67,1.11,[.55,.49,.38]);
+  bar([-.84,-.86,.045],[0,-.86,1.46],.065,trim);
+  bar([.84,-.86,.045],[0,-.86,1.46],.065,trim);
+  block(0,-.84,.33,.38,.047,.64,coal);
+}
+
+export function workbench(scene, n, facing, equipment) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(1.56,.71);
+  for (const x of [-.67,.67]) block(x,0,.31,.16,.60,.77,cedar);
+  block(0,0,.69,1.62,.72,.11,trim);
+  if (equipment) {
+    // Closed toolbox, wrench and driver on the bench. The scanner sits on its rack.
+    block(-.49,-.03,.86,.49,.32,.22,rust);
+    block(-.49,-.03,1.00,.20,.10,.07,iron);
+    bar([-.10,-.10,.77],[.26,.14,.77],.063,zinc);
+    block(.27,.15,.78,.14,.093,.073,zinc);
+    bar([.23,-.21,.77],[.55,-.12,.77],.047,iron);
+    block(.48,-.14,.77,.18,.08,.08,amber);
+    block(0,.31,.99,1.48,.085,.51,cedar);
+    block(.50,.23,1.01,.33,.12,.24,iron);
+    block(.50,.155,1.04,.21,.035,.13,[.38,.76,.68],.44);
+    for (const x of [-.53,-.33,-.12]) block(x,.24,1.02,.06,.12,.30,zinc);
+  } else {
+    round(.49,0,.74,.92,.12,.12,6,iron);
+    block(-.31,.02,.80,.66,.44,.12,zinc);
+  }
+}
+
+export function shopEquipment(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  site.footprint(1.11,.57);
+  site.block(-.29,0,.16,.54,.51,.46,coal);
+  site.block(-.29,0,.33,.55,.53,.10,amber);
+  for (const x of [-.45,-.12]) site.block(x,-.02,.41,.073,.07,.085,zinc);
+  site.round(.35,0,-.05,.06,.27,.27,8,cedar);
+  site.round(.35,0,.06,.39,.19,.19,8,iron);
+  site.round(.35,0,.39,.46,.26,.26,8,cedar);
+}
+
+export function generator(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(2.4,1.64);
+  block(0,0,-.04,2.49,1.71,.23,stone);
+  block(0,0,.48,2.22,1.46,.88,iron);
+  round(-.55,.05,.85,1.65,.49,.49,8,rust);
+  round(-.55,.05,1.65,1.80,.46,.30,8,zinc);
+  bar([-.5,.05,1.76],[.49,.05,1.76],.18,rust);
+  bar([.49,.05,1.76],[.49,.05,1.21],.18,rust);
+  block(.49,.06,1.01,.66,.77,.37,zinc);
+  block(.41,-.75,.60,1.03,.12,.49,coal);
+  for (const x of [.13,.34,.55,.76]) block(x,-.82,.62,.11,.033,.10,rust);
+  block(.40,-.82,.77,.25,.034,.055,[.32,.70,.62],.62);
+  for (const x of [-.94,-.73,-.52,-.31]) block(x,-.75,.51,.062,.07,.48,zinc);
+}
+
+export function antennaTower(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar } = site;
+  site.footprint(1.91,1.65);
+  block(0,0,-.05,1.83,1.62,.24,stone);
+  for (const x of [-.74,.74]) {
+    bar([x,0,.05],[x*.47,0,3.0],.13,iron);
+    bar([x,.50,.03],[x*.45,0,2.7],.093,rust);
+    bar([x,0,.17],[-x*.65,0,2.02],.087,zinc);
+  }
+  bar([0,0,2.70],[0,0,4.02],.24,rust);
+  const ring = [[0,.43,3.63]];
+  for (let i=0; i<8; i++) {
+    const angle = i * Math.PI / 4;
+    ring.push([Math.cos(angle)*1.24,-.24 + Math.sin(angle)*.47,3.79 + Math.sin(angle)*.99]);
+  }
+  const segments = ring.slice(1).map((_,i) => [0,i+1,(i+1)%8+1]);
+  hull(site.mesh,site.point(0,0,3.57),site.axes,
+    ring.map(([x,y,z]) => [x,y,z-3.57]),segments.concat(segments.map(([a,b,c]) => [a,c,b])),zinc);
+  bar([0,.43,3.63],[0,-.70,3.96],.10,iron);
+  block(0,-.77,3.98,.17,.21,.17,amber,.85);
+  block(.61,-.52,.49,.57,.37,.71,iron);
+  block(.60,-.715,.61,.35,.035,.21,[.36,.72,.65],.61);
+}
+
+export function salvageCrane(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(1.65,1.7);
+  block(0,0,-.06,1.8,1.84,.29,stone);
+  round(0,0,.05,.55,.77,.68,8,iron);
+  for (const x of [-.23,.23]) {
+    bar([x,.16,.47],[x,.16,3.69],.18,rust);
+    bar([x,.79,3.63],[x,-2.49,3.63],.15,trim);
+    bar([x,.72,4.02],[x,-2.37,4.02],.11,rust);
+    bar([x,.65,3.65],[x,-.72,4.02],.068,rust);
+    bar([x,-.72,4.02],[x,-2.35,3.65],.068,rust);
+  }
+  block(0,.62,3.58,.86,.69,.40,coal);
+  block(0,-1.86,3.55,.55,.32,.24,iron);
+  bar([0,-1.86,3.51],[0,-1.86,1.65],.051,iron);
+  bar([0,-1.86,1.65],[.24,-1.86,1.48],.084,zinc);
+  bar([.24,-1.86,1.48],[.28,-1.86,1.67],.084,zinc);
+  block(.36,-.29,1.23,.42,.39,.59,iron);
+  block(.36,-.50,1.35,.25,.036,.18,amber,.51);
+}
+
+export function brokenSpacecraft(scene, n, facing) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  site.footprint(2.55,4.37);
+  const crossSection = [[-1.02,.28],[-1.21,.69],[-.64,1.30],[.49,1.32],[1.12,.79],[.96,.25]];
+  const points = crossSection.map(([x,z]) => [x,-1.93,z])
+    .concat(crossSection.map(([x,z],i) => [x*1.09,1.46 + (i%2 ? .18 : -.18),z*1.23]));
+  hull(site.mesh,site.origin,site.axes,points,[
+    [0,1,2,3,4,5], [0,1,7,6], [1,2,8,7], [3,4,10,9], [4,5,11,10], [5,0,6,11]
+  ],[.51,.51,.47]);
+  hull(site.mesh,site.origin,site.axes,[
+    [-.66,-1.92,.96],[.62,-1.92,.95],[.72,-.65,1.36],[-.65,-.58,1.39]
+  ],[[0,1,2,3]],iron,.13);
+  for (const x of [-.79,.66]) {
+    bar([x,-.55,1.03],[x*.95,1.62,.85],.14,zinc);
+    round(x,1.81,-.13,.44,.34,.39,7,iron);
+  }
+  hull(site.mesh,site.origin,site.axes,[
+    [-1,-.6,.60],[-2.88,1.13,.14],[-2.13,1.86,.10],[-.88,1.30,.61],
+    [-1,-.6,.48],[-2.88,1.13,.02],[-2.13,1.86,-.04],[-.88,1.30,.49]
+  ],[[0,1,2,3],[1,5,6,2],[0,4,5,1],[2,6,7,3]],rust);
+  site.footprint(1.29,1.42,-1.88,1.13);
+  block(.16,.36,.54,.63,1.15,.52,coal);
+}
+
+export function residentBlockout(scene, n, facing, variant) {
+  const site = atSite(scene,n,facing);
+  const { block, bar, round } = site;
+  const size = [1.04,.95,1.12,.87][variant];
+  const coat = [[.61,.36,.26],[.31,.54,.52],[.59,.52,.36],[.49,.38,.57]][variant];
+  const skin = [[.51,.68,.61],[.68,.56,.43],[.50,.60,.63],[.67,.58,.40]][variant];
+  for (const x of [-.11,.11]) {
+    block(x,-.045,.09*size,.16,.26,.23*size,coal);
+    bar([x,0,.14],[x*.75,0,.49*size],.13,coat);
+    bar([x*1.85,0,.43*size],[x*1.56,0,.72*size],.11,coat);
+  }
+  round(0,0,.34*size,.77*size,.18,.21,6,coat);
+  round(0,0,.73*size,1.13*size,.21,.15,7,skin);
+  block(0,-.18,1.00*size,.23,.08,.09,iron);
+  if (variant%2 === 0) {
+    round(0,0,1.07*size,1.12*size,.29,.27,7,cedar);
+    round(0,0,1.12*size,1.24*size,.19,.14,7,coat);
+  } else {
+    block(0,.17,.65*size,.25,.18,.36,trim);
+  }
+  shadow(scene.shadows,n,.30,.29,.43,[.03,0],scene);
 }

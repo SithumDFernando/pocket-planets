@@ -1,4 +1,5 @@
 import { regionalColor, regionalHeight } from './lumora-regions.js';
+import { regionMaterials, regionScore } from './vexora-layout.js';
 import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js';
 import { outward, triangle } from '../geometry/mesh.js';
 import { riftTrack } from './rift.js';
@@ -23,9 +24,13 @@ function terrainFeature(n, feature, radius) {
   const edge = 1 - smooth(.74, 1.2, r);
   switch (feature.kind) {
     case 'crater': {
-      const floor = 1 - smooth(.45,.80,r);
-      const rim = 1 - smooth(.08,.29,Math.abs(r - .83 + .11 * x - .06 * y));
-      return [-1.08*floor + .72*rim, [.35,.27,.25], floor*.78];
+      const lip = Math.hypot(x + .11 * y * y, y + .07 * Math.sin(4*x));
+      const floor = 1 - smooth(.30,.76,lip);
+      const bench = smooth(.40,.56,lip) * (1 - smooth(.66,.88,lip));
+      const rim = 1 - smooth(.04,.23,Math.abs(lip - .89));
+      const gaps = smooth(.12,.46,Math.abs(y + .17 * x));
+      return [-2.52*floor - .46*bench + .97*rim*gaps,
+        blend([.63,.47,.35],[.35,.25,.25],floor), Math.max(floor*.70,bench*.43,rim*.45)];
     }
     case 'impact': {
       const scar = edge * (1 - smooth(.13,.8,Math.abs(y + .14 * Math.sin(x * 6))));
@@ -141,6 +146,22 @@ const faceAxes = [
   [0, 1, 2, 1], [0, 1, 2, -1], [1, 0, 2, 1],
   [1, 0, 2, -1], [2, 0, 1, 1], [2, 0, 1, -1]
 ];
+function vexoraMaterial(n, weather, gully, wear) {
+  const scores = regionMaterials.map(region => regionScore(n, region));
+  const peak = Math.max(...scores);
+  let color = [0,0,0];
+  let weight = 0;
+  for (const [index, region] of regionMaterials.entries()) {
+    const share = smooth(-.38,0,scores[index] - peak);
+    if (!share) continue;
+    const rock = mix(.10,.77,weather) * gully;
+    const ground = blend(region.soil,region.rock,rock);
+    color = add(color,scale(blend(ground,region.path,wear),share));
+    weight += share;
+  }
+  return scale(color,1/weight);
+}
+
 function terrainColor(n, scene, variation) {
   const [x, y, z] = n;
   const { phase, radius = RADIUS, palette: [soil, sedimentTint, shale, shelf, track] } = scene.spec;
@@ -153,6 +174,7 @@ function terrainColor(n, scene, variation) {
     .86 * (1 - smooth(-1.40, -.46, ore + .3 * Math.sin(15 * z)))
   );
   let color = blend(sediment, shale, gully);
+  if (scene.spec.id === 'vexora') color = vexoraMaterial(n,weather,.4 + gully,0);
   const feature = terrainFeature(n, scene.feature, radius);
   if (feature) color = blend(color, feature[1], feature[2]);
   const deck = Math.max(...scene.shelves.map(([center, , flat], i) =>
@@ -165,7 +187,8 @@ function terrainColor(n, scene, variation) {
     color = blend(color, shelf, striation * .16);
     const shoulder = 1 - smooth(1.72, 2.60, road);
     const wear = 1 - smooth(.78, 1.79, road);
-    color = blend(blend(color, shelf, shoulder * .53), track, wear * .81);
+    const roadTint = vexoraMaterial(n,weather,0,1);
+    color = blend(blend(color, shelf, shoulder * .32), roadTint, wear * .85);
   } else if (scene.spec.id === 'lumora') {
     color = regionalColor(n,color);
     const shoulder = 1 - smooth(.92, 1.78, road);

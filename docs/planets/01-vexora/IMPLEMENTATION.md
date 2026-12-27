@@ -1,8 +1,68 @@
-# Vexora V2 World Generation Prototype
+# Vexora V3 geographical prototype
+
+Vexora now has five surface regions. The layout uses spherical longitude/latitude anchors and metre offsets around each site. Region terrain, roads, landmark placements, pickup positions and NPC reservations are defined in [vexora-layout.js](../../../src/js/worlds/vexora-layout.js). The material boundaries blend across ridges, scrub belts and valleys. Fences and banks frame selected approaches and leave open routes across the surface.
+
+## Regions and retained landmarks
+
+Coordinates below are longitude and latitude in degrees, rounded for this overview. The approximate shares use the strongest regional material weight at 30,000 equal-area samples of the sphere, including transitional land. They describe visual catchments with soft boundaries.
+
+| Region | Anchor | Approx. share | V2 landmark mapping and V3 changes |
+| --- | --- | ---: | --- |
+| Crashlands | [5, −8] | 19.4% | **VEX-01 Crash site** retains the active ship pad. Zulu wakes at [0, 0] with a low rise, impact scar and debris trail between him and the ship. An outdoor repair camp sits east of the pad. **VEX-08 Dry wilderness** continues through the antenna at [24, 21] to the dry rock ridge and explorer trail near [44, 31]. |
+| Frontier Village | [−43, 29] | 24.1% | **VEX-02 Frontier village** grows from six buildings on one street to fourteen houses across four blocks. An east gate opens onto the main street and market court. Side streets connect the rear lanes, supplies stall, benches, water tower and warm lamps. Five NPCs occupy the entrance, court, stall and streets. |
+| Mechanic’s Outpost | [−65, −31] | 10.8% | **VEX-03 Repair workshop** becomes a compact gravel yard with the garage, existing salvage lift, shed, workbench, parts rack, battery and cable reel. Rivet and the assistant stand on the yard approach. The six tutorial tools are visible as inert props. |
+| Old Industrial District | [−126, 24] | 19.7% | **VEX-04 Abandoned factory** retains its sawtooth roof, chimney, pipes and tank. The new generator and panel stand off the access road. **VEX-06 Forgotten mansion** moves to the raised neighboring lot near [−144, 34], reached by a fenced side lane. |
+| Salvage Basin | [155, −25] | 26.0% | **VEX-05 Salvage crater** expands from a nominal 20.2 × 16.6 m ellipse to 31.0 × 26.8 m, about 2.5 times the projected footprint. The sampled center is about 3.3 m below the north rim. A broken spacecraft near [157, −24], crane at [166, −20] and marked delivery pad occupy the working floor. **VEX-07 Mine entrance** moves to the north rim near [158, −6]. |
+
+The basin has an eastern road ramp, a western mine-to-floor descent and an eastern rim track. The south bypass follows lamps around the outside of the rocky creature territory centered near [147, −33] and joins the eastern ramp. The territory is reserved by rock clusters and short fences. The optional northern ridge walk and southern dry gullies are independent of salvage progression.
+
+All ten [documented character positions](CHARACTERS.md) are reserved in layout data. Nine use static low-poly silhouettes, and Rivet retains the existing character and scanner interaction. NPC-06 also has a future destination at the crash repair camp. The calibration dish, generator, tools, crane, shipwreck and delivery pad are scenery. The mine, mansion and other buildings are closed surface exteriors.
+
+## Scale and traversal
+
+Radius stays at **34 units** with the existing **4.9 units/s** walking speed, camera and portrait zoom. A fixed-heading lap from spawn took **44.73 s** with terrain and collision enabled, compared with **43.72 s** in the V2 collision run. The denser scenery and alternate routes made a 30–32 unit experiment unnecessary for this pass.
+
+Times are simulated at 120 Hz with full movement input, stopping within 0.2 m of the authored waypoints. They exclude exploration pauses and dialogue.
+
+| Route | Time |
+| --- | ---: |
+| Awakening point to west ship approach | 1.18 s |
+| Awakening point to ridge antenna approach | 4.78 s |
+| Awakening point through village to west gate | 12.18 s |
+| Village street circuit | 11.43 s |
+| Village south lane to outpost | 8.03 s |
+| Outpost to west ship approach | 9.46 s |
+| Village west gate through industrial district | 10.66 s |
+| Factory gate to eastern basin floor | 12.88 s |
+| Eastern ramp alone | 1.54 s |
+| Mine approach to basin floor | 3.35 s |
+| Mine approach along east rim to ramp | 5.24 s |
+| South bypass to the eastern ramp | 7.67 s |
+
+## Verification and limits
+
+- Sampled all six roads and eight tracks at roughly 0.15 m intervals and followed each with the fixed-step controller. The highest sampled rise/run was 0.81 on roads and 1.14 on tracks, below the 1.42 controller limit. Verified an attempted crossing into a village house stops at its collider.
+- Walked a continuous route through all five regions, collected all eight active pickups, received Rivet’s scanner and used its hint, repaired the spacecraft and completed the flight to Mycora. The scripted run took 100.41 simulated seconds, including the 5.22 s flight. Pickup bit indices, including the coupler at index 1, and the version 1 save format retain their existing meaning.
+- Compared mesh, terrain, shadow, pickup and collision buffers for all five other planets against the V2 checkout. Their hashes matched.
+- Reviewed the player camera and both hemispheres in Chromium at 390 × 844 CSS pixels. Exercised touch joystick, pinch, Fit, free-view drag and movement lock. Continue recovered a legacy bearing inside a house and preserved its pickup mask. A saved 8/8 run passed touch-button repair and the full departure to Mycora.
+- The V3 solid mesh has 92,418 triangles, including the same 52,272 terrain triangles as V2. It uses the existing batched WebGL mesh, locally generated low-poly scenery and V2’s CC0 boulder. The portrait check used desktop Chromium and software WebGL. Frame rate and sustained responsiveness on a physical phone remain unmeasured.
+- The original [Sculta toolbox](../../../tools/assets/models/vexora-toolbox.sculta) generated in strict mode. Three.js verified the [GLB](../../../tools/assets/exports/vexora-toolbox.glb) at seven meshes, 164 triangles and two materials. The [studio preview](../../../tools/assets/previews/vexora-toolbox.png) and GLB stay in the asset tools. The game draws a matching primitive toolbox through its native geometry code.
+- NPC staging, terrain scale and scenery composition are prototype decisions. The future creature, calibration, crane, generator and workshop equipment have no quest or puzzle behavior.
+
+### Portrait captures
+
+- [Crashlands](screenshots/v3/01-crashlands.png)
+- [Frontier Village](screenshots/v3/02-frontier-village.png)
+- [Mechanic’s Outpost](screenshots/v3/03-mechanics-outpost.png)
+- [Old Industrial District](screenshots/v3/04-old-industrial-district.png)
+- [Salvage Basin](screenshots/v3/05-salvage-basin.png)
+- Whole planet, [village and Crashlands side](screenshots/v3/06-whole-planet.png) and [basin side](screenshots/v3/07-whole-planet-far-side.png)
+
+## V2 world generation history
 
 Vexora expands from a 10-unit sphere to a 34-unit sphere. The player still walks at 4.9 units per second with radial gravity, a transported tangent frame, and the same slope limit. In the fixed-step game simulation at 120 Hz, the same unobstructed great-circle input took **13.10 seconds** on the previous terrain and **44.12 seconds** on V2. A 55° starting heading from spawn also completed a **43.72-second** great-circle lap with the full V2 collision set and parked ship enabled. Road journeys vary with route choice and stops.
 
-## Surface layout
+### V2 surface layout
 
 Coordinates are longitude and latitude in degrees. Zulu starts at [0, 0]. The layout, road waypoints, terrain profiles and pickup positions are editable in [vexora-layout.js](../../../src/js/worlds/vexora-layout.js).
 
@@ -21,7 +81,7 @@ The landmarks alternate between northern and southern belts and span nearly the 
 
 The village houses, garage, factory and mansion are 30% larger with matching footprint colliders. The salvage crater is wider and deeper. The spacecraft model and hull collision radius are 50% larger. Zulu, Rivet and the scattered movable salvage props keep their previous sizes. A temporary eye button enables a free orbit view that stops character movement and resets to the player view when switched off. The world picker is now an icon-only button.
 
-## Terrain, models and compatibility
+### V2 terrain, models and compatibility
 
 The terrain mesh, collision, bootprints and contact shadows sample the same cube-sphere triangles. Building foundations sit on graded ground, and larger structures use tangent-aligned footprint colliders. Deterministic scatter keeps the roads, settlement lots and salvage approaches clear. Muted dusty terrain, a dark teal sky, amber lanterns and warm window light set the twilight palette.
 
@@ -29,7 +89,7 @@ Models use the existing native WebGL mesh primitives. One imported boulder from 
 
 Vexora opens in a closer portrait view. Pinch still zooms in and out, and Fit shows the whole planet. The eight-bit salvage order, scanner, ship repair and Mycora departure use the existing progression. Version 1 saves retain their bearing and progress. If a saved bearing puts Zulu inside new geometry, Continue moves him to nearby clear ground. Older Vexora zoom values are mapped to the expanded view.
 
-## Verification
+### V2 verification
 
 - Walked all eight landmark approaches and collected all eight pickups through the fixed-step journey loop with collision enabled, then repaired the ship and reached Mycora.
 - Compared the terrain and scenery buffers, contact shadows, pickups and collision data for Mycora, Aethron, Cryon, Nexaris and Lumora against the previous commit. All five matched.
