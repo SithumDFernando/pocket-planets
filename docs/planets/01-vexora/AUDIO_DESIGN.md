@@ -32,3 +32,6 @@ Industrial wind and hollow metallic ambience, nostalgic variation for Grit's his
 
 ## Scene 08 — Propulsion repair
 Adventurous exploration variation; subtle creature warning and light rhythmic tension, smooth return to ambience; crane motor hum, cable tension and clicks, metallic recovery confirmation; brief deep engine test and warm hope motif. Generic Zulu reactions ALT-187–192 reusable across worlds. Assets pending.
+
+## Scene 09 — Flight calibration
+Spacious peaceful acoustic ridge ambience, gentle wandering-explorer motif, wind and musical silence at viewpoints, old motor and gears, radio static resolving into clear tone, harmonic lock confirmation, spacecraft chime, fuller hopeful hardware-repair theme. Assets pending.
