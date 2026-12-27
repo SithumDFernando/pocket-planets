@@ -26,3 +26,6 @@ Workshop ambience: gentle metallic sounds, occasional tool impacts and machinery
 
 ## Scene 06 — Damage assessment
 Toolbox/cable connection sounds, soft external scanner tones, subtle uncertainty on damage report, warm hopeful motif during Rivet reassurance, gentle objective confirmation. Wind and occasional repair sounds at temporary camp. Consider reusing Rivet's hope motif later; instrumentation and actual assets pending.
+
+## Scene 07 — Restoring power
+Industrial wind and hollow metallic ambience, nostalgic variation for Grit's history, electrical hum/switch clicks for circuit puzzle, rising hum and mechanical unlock at success, familiar exploration return, warm swell and recognizable computer startup chime, short next-objective cue. Actual tracks/SFX pending.
