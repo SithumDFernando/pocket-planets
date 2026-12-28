@@ -122,7 +122,9 @@ for (const item of report) {
     await mkdir(dirname(item.path),{recursive:true});
     await writeFile(item.path,bytes,{flag:"wx"});
     item.sha256=createHash("sha256").update(bytes).digest("hex");
-    item.bytes=bytes.length; item.status="completed";\n    item.generationId=response.headers.get("history-item-id") || response.headers.get("request-id") || null;\n    item.credits=item.costEstimate;
+    item.bytes=bytes.length; item.status="completed";
+    item.generationId=response.headers.get("history-item-id") || response.headers.get("request-id") || null;
+    item.credits=item.costEstimate;
   } catch (err) { item.status="failed"; item.error=String(err.message || err); console.error(item.id + ": " + item.status + " — " + item.error); }
 }
 const priorEntries = new Map((manifest.entries || []).map((e)=>[e.dialogue_id,e]));
