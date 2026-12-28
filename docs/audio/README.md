@@ -14,3 +14,6 @@ Each planet maintains a `dialogue/DIALOGUE_FLOW.md` specifying persistent knowle
 
 ## Exploration voice bank
 Every planet should include sparse first-region/landmark observations, neutral pre-NPC reactions, quest-aware variants and repeat-safe optional thoughts. Track discovery separately from NPC knowledge; no automatic quest progression from barks. Suppress during story speech and puzzles; prefer silence over repetition. Document selection and cooldown rules in DIALOGUE_FLOW.md. Use stable exploration IDs (e.g. VEX-EXP-001) and separate clean/tagged text.
+
+## V1 production selection
+Each dialogue row includes `V1 production`: `Selected` or `Deferred`. Only selected lines enter bulk V1 generation; audition exceptions stay test-only. Preserve all IDs and original script. Explicit compact playback sequences must not be inferred by merely filtering rows. Prioritize gameplay: short distinct character exchanges, one or two sentences on routine encounters, visual instructions and silence instead of repeated narration. Preserve conditional coverage and essential information via objective summaries on skip. See Vexora dialogue flow V1 override; measure stationary speech in playtest.
