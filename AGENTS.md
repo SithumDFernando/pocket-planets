@@ -91,3 +91,5 @@ Until the end of **29 December 2026 (Sri Lanka time)**, read and follow the [Exp
 
 ## Dialogue and audio documentation
 Read [audio production conventions](docs/audio/README.md) and [shared voice registry](docs/audio/VOICE_REGISTRY.md) for dialogue/audio tasks. Store approved scene scripts in planet-local `dialogue/` files with stable IDs, clean subtitles, separate ElevenLabs tagged generation text, delivery, trigger and priority; keep alternates marked as candidates. Record actual voice/model/settings and asset provenance only after audition/export. Coordinate parallel work: fetch latest main before edits, preserve unrelated changes, avoid overlapping files and never overwrite another agent's work.
+
+Name every dialogue MP3 with the exact, case-sensitive dialogue registry ID, including any ALT or EXP segment (for example, `VEX-032.mp3`, `VEX-ALT-045.mp3`, or `VEX-EXP-001.mp3`). Store it in the matching character directory and record the ID, take, and path in the audio manifest. Keep alternate takes in the archive with distinct take identifiers. Only the chosen take receives the canonical gameplay filename.
