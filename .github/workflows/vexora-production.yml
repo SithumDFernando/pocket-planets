@@ -1,0 +1,51 @@
+name: Vexora V1 speech batch
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Render and inspect the pilot before full production
+        required: true
+        type: choice
+        options: [pilot, full]
+      credit_cap:
+        description: Maximum cumulative credits for V1 production (1 to 30000)
+        required: true
+        type: number
+permissions:
+  contents: read
+concurrency:
+  group: vexora-audio-production
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install MP3 decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Render selected dialogue
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VEXORA_CREDIT_CAP: ${{ inputs.credit_cap }}
+          VEXORA_BATCH_MODE: ${{ inputs.mode }}
+        run: node tools/audio/vexora-production.mjs "$VEXORA_BATCH_MODE"
+      - name: Save receipts and verified files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexora-v1-production-${{ github.run_id }}
+          path: |
+            out/vexora-production/
+            !out/vexora-production/**/*.part
+            !out/vexora-production/**/*.tmp
+          retention-days: 30

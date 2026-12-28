@@ -19,9 +19,12 @@ select{width:100%;padding:.5rem;background:#101723;color:inherit;border:1px soli
 <h1>Vexora voice audition</h1>
 <p class="muted">Development playback check. Audio files are expected beside this page under <code>assets/audio/voices/vexora/</code>; this page does not request provider APIs.</p>
 <section class="card" aria-label="Audition controls">
-<label for="voice">Character</label><select id="voice"></select>
+<label for="library">Library</label>
+<select id="library"><option value="auditions">Approved auditions</option><option value="v1">V1 dialogue</option></select>
+<label for="character">Character filter</label><select id="character"></select>
+<label for="voice">Recording</label><select id="voice"></select>
 <p class="muted" id="line-id"></p><p id="subtitle"></p>
-<div class="controls"><button id="play">Play</button><button class="secondary" id="pause">Pause / resume</button><button class="secondary" id="replay">Replay</button><button class="secondary" id="sequence">Play all in order</button><button class="secondary" id="stop">Stop</button></div>
+<div class="controls"><button id="play">Play</button><button class="secondary" id="pause">Pause / resume</button><button class="secondary" id="replay">Replay</button><button class="secondary" id="sequence">Play list in order</button><button class="secondary" id="stop">Stop</button></div>
 <label for="volume">Volume</label><div class="row"><span>0</span><input id="volume" type="range" min="0" max="1" value=".8" step=".01" aria-label="Volume"><span>100%</span></div>
 <div id="status" role="status" aria-live="polite">Loading manifest…</div>
 <audio id="audio" preload="none"></audio>
@@ -29,14 +32,15 @@ select{width:100%;padding:.5rem;background:#101723;color:inherit;border:1px soli
 <p class="muted">On phones, tap Play to unlock audio. Sequence playback starts from a user gesture; browser interruptions can require tapping Play again.</p>
 <script type="module">
 const $ = (id)=>document.getElementById(id);
-const select=$("voice"), audio=$("audio");
+const select=$("voice"), audio=$("audio"), library=$("library"), character=$("character");
 audio.volume=Number($("volume").value);
-let entries=[], index=0, sequence=false;
-const missing=new Set();
+let entries=[], index=0, sequence=false, auditionEntries=[], v1Entries=[];
+
 function label(e){return e.character+" — "+e.dialogue_id}
 function setStatus(text){$("status").textContent=text}
 function render(){
- const e=entries[index]; if(!e)return;
+ const e=entries[index];
+ if(!e){$("line-id").textContent="";$("subtitle").textContent="";return;}
  $("line-id").textContent=label(e)+(e.runtime_status==="test_only"||e.v1_production==="Deferred"?" · test-only audition":"");
  $("subtitle").textContent=e.subtitle||"Subtitle unavailable";
  audio.pause(); audio.src=new URL((e.actual_path || e.planned_path).replace(/^src\//,""),document.baseURI).href;
@@ -47,23 +51,42 @@ async function check(e){
  catch{return false}
 }
 select.addEventListener("change",()=>{index=Number(select.value);sequence=false;render();});
-$("play").onclick=async()=>{sequence=false;try{await audio.play();setStatus("Playing "+label(entries[index]))}catch(err){setStatus("Audio unavailable: "+err.message)}};
+$("play").onclick=async()=>{if(!entries.length)return;sequence=false;try{await audio.play();setStatus("Playing "+label(entries[index]))}catch(err){setStatus("Audio unavailable: "+err.message)}};
 $("pause").onclick=()=>{if(audio.paused){audio.play().catch(e=>setStatus("Tap Play to resume: "+e.message))}else audio.pause()};
 $("replay").onclick=()=>{sequence=false;audio.currentTime=0;audio.play().catch(e=>setStatus("Audio unavailable: "+e.message))};
 $("stop").onclick=()=>{sequence=false;audio.pause();audio.currentTime=0;setStatus("Stopped")};
-$("sequence").onclick=()=>{sequence=true;index=0;select.value="0";render();audio.play().catch(e=>{sequence=false;setStatus("Tap Play to start playback: "+e.message)})};
+$("sequence").onclick=()=>{if(!entries.length)return;sequence=true;index=0;select.value="0";render();audio.play().catch(e=>{sequence=false;setStatus("Tap Play to start playback: "+e.message)})};
 audio.onended=()=>{if(sequence&&index+1<entries.length){index++;select.value=String(index);render();audio.play().catch(e=>{sequence=false;setStatus("Playback paused by browser: "+e.message)})}else{sequence=false;setStatus("Finished")}};
 $("volume").oninput=(e)=>{audio.volume=Number(e.target.value)};
+function populate(resetCharacter){
+ const source=library.value==="v1"?v1Entries:auditionEntries;
+ if(resetCharacter){
+   const names=[...new Set(source.map(e=>e.character))].sort();
+   character.replaceChildren(new Option("All characters",""),...names.map(name=>new Option(name,name)));
+ }
+ entries=source.filter(e=>!character.value||e.character===character.value);
+ select.replaceChildren(...entries.map((e,i)=>new Option(label(e),String(i))));
+ sequence=false; index=0; audio.pause(); audio.removeAttribute("src"); audio.load();
+ for(const id of ["play","pause","replay","sequence","stop"]) $(id).disabled=!entries.length;
+ render();
+ setStatus(entries.length?entries.length+" recordings available in this list.":"No recordings available in this list.");
+}
+library.onchange=()=>populate(true);
+character.onchange=()=>populate(false);
 try{
  const response=await fetch("assets/audio/manifests/vexora.json");
  if(!response.ok)throw new Error("Manifest HTTP "+response.status);
- const manifest=await response.json(); entries=manifest.entries||[];
- for(const e of entries){const opt=document.createElement("option");opt.value=String(select.options.length);opt.textContent=label(e);select.append(opt)}
- if(!entries.length)throw new Error("Manifest contains no auditions");
- const results=await Promise.all(entries.map(check));
- results.forEach((ok,i)=>{if(!ok)missing.add(entries[i].dialogue_id)});
- index=0;render();
- setStatus(missing.size?missing.size+" of "+entries.length+" audio files missing or unreachable. "+[...missing].join(", "):"All "+entries.length+" audio files are reachable.");
+ const manifest=await response.json();
+ auditionEntries=manifest.entries||[];
+ const production=await fetch("assets/audio/manifests/vexora-production.json");
+ const additional=production.ok?(await production.json()).entries||[]:[];
+ v1Entries=[...auditionEntries.filter(e=>e.v1_eligible),...additional]
+   .sort((a,b)=>a.dialogue_id.localeCompare(b.dialogue_id,undefined,{numeric:true}));
+ populate(true);
+ const results=await Promise.all(auditionEntries.map(check));
+ const missing=auditionEntries.filter((_,i)=>!results[i]).map(e=>e.dialogue_id);
+ if(library.value==="auditions"&&!character.value&&audio.paused)
+   setStatus(missing.length?missing.length+" of "+auditionEntries.length+" audio files missing or unreachable. "+missing.join(", "):"All "+auditionEntries.length+" audio files are reachable.");
 }catch(err){setStatus("Could not load audition manifest or files: "+err.message)}
 </script>
 </body></html>
