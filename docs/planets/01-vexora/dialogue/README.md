@@ -21,3 +21,6 @@ See [shared conventions](../../../audio/README.md), [voice registry](../../../au
 See [dialogue flow](DIALOGUE_FLOW.md) for state conditions, branch sequences, repeat behavior and test scenarios. New scenes must document early/current/completed encounters.
 
 All ten main scenes drafted and approved. Scene 11 remains an expandable optional bank. Before audio production, audit line IDs, conditional routes, knowledge gates, pronunciation, and recording priority; approval is not implementation or recording verification.
+
+## V1 gameplay-first selection (28 December)
+All 880 original lines remain; 495 selected, 385 deferred after trimming scenes 07–10 (55/65/46/62 selected respectively). Use explicit compact sequences in [DIALOGUE_FLOW.md](DIALOGUE_FLOW.md), not automatic sequential playback of all selected lines. Selection is a production plan, not generated audio. Preserve unique personalities, short repeat greetings and essential branch coverage. Verify on mobile before bulk recording.
