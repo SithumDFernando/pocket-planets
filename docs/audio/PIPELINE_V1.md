@@ -44,7 +44,7 @@ Serve `src/` over HTTP and open `/audio-audition.html`. The page uses a relative
 ## Next agent: full V1 production
 
 1. Confirm all 12 approved MP3s have been transferred and verified. Keep approved source recordings; do not regenerate them. Selected and matching audition lines are already satisfied by those recordings; deferred or mismatched takes stay test-only.
-2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, 11 completed eligible clips and 447 lines before the pilot. This includes a new canonical take for the selected Nox row. Review the estimate with the verified API rate.
+2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, 458 complete selected lines and an empty production queue. Recheck the current rate before any additional paid work.
 3. Confirm current account model availability, pricing, credits and licensed voice permissions. Derive the per-character estimate from current pricing.
 4. Review the generated queue and honor every row marked `Selected`, including selected alternate IDs. Exclude only lines marked `Deferred`, and keep deferred or mismatched audition takes test-only. Ensure current selected dialogue text and subtitles match each intended recording.
 5. Set an explicit credit limit and API key in the execution environment, then run the CLI with `--execute`. Start with a small batch and inspect audio/manifest before continuing. Do not exceed the approved cap.
@@ -75,3 +75,11 @@ The separately dispatched **Vexora V1 speech batch** workflow runs on `main` and
 Each run uploads a GitHub Actions artifact containing its receipts, newly decoded MP3s, and the cumulative production manifest. Copy verified new files and the manifest into an asset PR. The workflow refuses to overwrite a canonical file and checks prior assets against the registry and their hashes. If a run stops, inspect the artifact and reconcile any submitted request without a verified audio file using its provider receipt before resuming. Merge verified partial assets before retrying to avoid rebilling.
 
 The browser page offers **Approved auditions** and **V1 dialogue** libraries with a character filter. The V1 list combines eligible original auditions with new canonical takes from the production manifest. New performances are marked pending review. The selected Nox row receives a separate canonical take while its original audition stays in the audition library.
+
+## V1 production result
+
+The V1 playback library contains all 458 selected lines. It uses 447 new Eleven v4 recordings and 11 eligible originals. All 12 original auditions remain available in their own library. The selected Nox line has its own canonical gameplay file and retains its approved audition separately.
+
+The [full batch](https://github.com/SithumDFernando/pocket-planets/actions/runs/52337165253) used a cumulative reservation of 21,531 credits including the pilot. Provider receipts report 8,607 credits across 447 of 447 new files.
+
+All 459 repository MP3s decoded with FFmpeg and matched their recorded checksums. Mobile Chromium playback was verified for generated dialogue, including filter, pause, replay and sequential playback. New performance approvals and gameplay wiring are separate from this audio delivery.
