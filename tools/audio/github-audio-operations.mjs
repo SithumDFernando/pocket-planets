@@ -54,7 +54,8 @@ async function writeReport() {
   report.finished_at=new Date().toISOString();
   await mkdir(outRoot,{recursive:true});
   await writeFile(join(outRoot,"recovery-report.json"),JSON.stringify(report,null,2)+"\n");
-  console.log(JSON.stringify({operation:report.operation,checks:report.checks,history_pages:report.history_pages ?? null,history_items_seen:report.history_items_seen ?? null,\n    recovered_count:report.recovered.length,unresolved:report.unresolved,errors:report.errors},null,2));
+  console.log(JSON.stringify({operation:report.operation,checks:report.checks,history_pages:report.history_pages ?? null,history_items_seen:report.history_items_seen ?? null,
+    recovered_count:report.recovered.length,unresolved:report.unresolved,errors:report.errors},null,2));
   if (report.errors.length) process.exitCode=1;
 }
 
@@ -122,7 +123,8 @@ async function recoverAuditions() {
   const data=await manifest();
   const history=await allHistory();
   for (const entry of data.entries) {
-    const matches=exactCandidates(entry,history);\n    const diagnostics=matchDiagnostics(entry,history);
+    const matches=exactCandidates(entry,history);
+    const diagnostics=matchDiagnostics(entry,history);
     if (matches.length!==1) {
       report.unresolved.push({dialogue_id:entry.dialogue_id,character:entry.character,reason:matches.length?"ambiguous exact-history matches":"no exact history match",matches:matches.length,...diagnostics});
       continue;
@@ -143,7 +145,8 @@ async function recoverAuditions() {
     catch (err) { await import("node:fs/promises").then(fs=>fs.unlink(file)); report.unresolved.push({dialogue_id:entry.dialogue_id,reason:err.message}); continue; }
     const selected=entry.v1_production==="Selected";
     const record={...entry,provider_history_item_id:item.history_item_id,original_generation_id:entry.generation_id,
-      voice_id:item.voice_id,model:item.model_id,provider_generation_date_unix:item.date_unix ?? null,\n      duration_seconds:measured.duration_seconds,codec:measured.codec,
+      voice_id:item.voice_id,model:item.model_id,provider_generation_date_unix:item.date_unix ?? null,
+      duration_seconds:measured.duration_seconds,codec:measured.codec,
       file_size_bytes:bytes.length,sha256:hash(bytes),actual_path:audioRelative,
       archive_status:"downloaded_and_decoded",runtime_status:selected?"v1_eligible_unintegrated":"test_only",
       v1_eligible:selected,downloaded_at:new Date().toISOString()};
