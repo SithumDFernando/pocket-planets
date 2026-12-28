@@ -89,3 +89,6 @@ Creator confirmed Pip = Kubie, Mira = Latrice, Tink = Wilf; Rivet custom voice s
 | VEX_ORIN | Christian | qxTeqKBdMhW4eW8r26mW | Library | Provisional candidate |
 
 Use eleven_v4 for pilot estimate, one take each. Do not create more custom voices for Vexora. Check individual library pricing/license and pronunciation before bulk generation. No generated pilot audio yet.
+
+## Audition approval — 28 December 2026
+Creator listened to and approved all twelve Vexora voices and audition takes. Lock the provider IDs in the casting selection above for V1. Speech model eleven_v4; one take per character, provider default model settings (exact settings not separately verified). No retakes requested. Approval concerns the audible performances, not verification of license terms, file transfer, loudness or runtime integration. See VEXORA_AUDITION_MANIFEST.json for generation references and archive status. Preserve the approved recordings; do not regenerate them solely because transfer is pending.
