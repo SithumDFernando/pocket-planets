@@ -18,7 +18,24 @@ function isMp3(bytes) {
 async function request(path, options={}) {
   if (!apiKey) throw new Error("ELEVENLABS_API_KEY is unavailable in this step.");
   const response = await fetch(API + path,{...options,headers:{ "xi-api-key":apiKey, accept:options.headers?.accept || "application/json", ...options.headers }});
-  if (!response.ok) throw new Error("ElevenLabs API returned HTTP " + response.status + " for " + path.split("?")[0]);
+  if (!response.ok) {
+    let body = "";
+    try { body = await response.text(); } catch {}
+    let code = "", message = "";
+    try {
+      const parsed = JSON.parse(body);
+      const detail = parsed.detail;
+      if (detail && typeof detail === "object") {
+        code = String(detail.status || "");
+        message = String(detail.message || "");
+      } else if (typeof detail === "string") message = detail;
+      else message = String(parsed.message || "");
+    } catch {}
+    const safe = value => value.replaceAll(apiKey,"[redacted]").replace(/[\\r\\n\\t]+/g," ").slice(0,240);
+    const diagnostic = [code && safe(code), message && safe(message)].filter(Boolean).join(": ");
+    throw new Error("ElevenLabs API returned HTTP " + response.status + " for " + path.split("?")[0] +
+      (diagnostic ? " (" + diagnostic + ")" : " (provider supplied no safe error detail)"));
+  }
   return response;
 }
 async function getJson(path) { return (await request(path)).json(); }
