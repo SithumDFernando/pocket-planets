@@ -3,10 +3,10 @@
 ## Recurring voices
 | Voice key | Character | Creative direction | Status | Provider voice ID |
 |---|---|---|---|---|
-| ZULU | Zulu | Approved relatable adventurer: warm, youthful adult, masculine direction, conversational, curious, light dry humor, sincere and quietly courageous; not a superhero or exaggerated cartoon | Personality approved; actual voice audition pending | TBD |
+| ZULU | Zulu | Approved relatable adventurer: warm, youthful adult, masculine direction, conversational, curious, light dry humor, sincere and quietly courageous; not a superhero or exaggerated cartoon | Personality approved; actual voice audition pending | 3uujVCINtxjeeu2PvS3D |
 | SHIP | Spacecraft computer | Calm, clear, logical, understated humor; urgent but controlled in emergencies; use post-processing for damaged transmissions | Creative direction approved; actual voice audition pending | TBD |
 
-Local NPC roles are documented in each planet's CHARACTERS.md. Add stable voice keys as casting progresses. Reserve custom voice slots for important recurring characters, maximum 20 custom designs under current sprint plan; existing suitable licensed voices may cover supporting NPCs. Verify provider balance, limits and license before production. Model, settings, pronunciation, sample approval, provenance and actual audio export remain pending.
+Local NPC roles are documented in each planet's CHARACTERS.md. Add stable voice keys as casting progresses. Reserve custom voice slots for important recurring characters, current connected Starter workspace has 10 slots total (verified 28 December); preserve slots for recurring and major characters; existing suitable licensed voices may cover supporting NPCs. Verify provider balance, limits and license before production. Model, settings, pronunciation, sample approval, provenance and actual audio export remain pending.
 
 ## Voice production profile schema
 For each voice record voice key, character, source (custom or library), exact voice design prompt if applicable, voice design model, provider voice ID, preview/audition text, selected speech model ID, model-supported settings (stability, similarity, speed, style etc. only where supported), pronunciation notes, sample approval, license/provenance and date. Record actual values rather than defaults guessed from another model. Per-line tagged input belongs in planet scene tables, not this registry.
@@ -69,3 +69,23 @@ Audition/source/model/settings pending. See [scene 08](../planets/01-vexora/dial
 | VEX_ORIN | Orin | Mature, smooth, calm and approachable, observant and philosophical, gentle warmth | TBD |
 
 Audition/source/model/settings pending. See [scene 09](../planets/01-vexora/dialogue/09_FLIGHT_CALIBRATION.md).
+
+## Vexora casting selection — 28 December 2026
+Creator confirmed Pip = Kubie, Mira = Latrice, Tink = Wilf; Rivet custom voice saved. Other library candidates accepted provisionally; actual dialogue auditions, rates and rights still pending. This table supersedes TBD IDs in earlier creative briefs.
+
+| Voice key | Saved/library name | Provider ID | Source | Status |
+|---|---|---|---|---|
+| ZULU | Zulu_PP | 3uujVCINtxjeeu2PvS3D | Custom | Existing, dialogue audition pending |
+| SHIP | Computer1_PP | a5N3OvltInFkMGJYhYI8 | Custom | Existing, dialogue audition pending |
+| VEX_RIVET | Rivet_PP1 | oAqyBOGhfUDfh9icypPC | Custom | Saved, dialogue audition pending |
+| VEX_PIP | Kubie | yDJNUgk9tZXFACeZjI8W | Library | Creator confirmed candidate |
+| VEX_MIRA | Latrice | tmHt9OXLAa0z2IPF4k0Y | Library | Creator confirmed candidate |
+| VEX_TINK | Wilf | yZ3w1DL4ZAxIdOscv2t8 | Library | Creator confirmed candidate |
+| VEX_BRAM | Eldrin | LvmvHEBEmMJBJw9UuhwO | Library | Provisional candidate |
+| VEX_NOX | Evan | 6xJnYOrWZ7uTtvYFXwLo | Library | Provisional candidate |
+| VEX_BOLT | Justin | guZ5txGiatiDmC3jrjOO | Library | Provisional candidate |
+| VEX_GRIT | Earl | Zww7Vk68Pv9fU5HAxzk9 | Library | Provisional candidate |
+| VEX_RUST | Hank Harvey | KvaCHcJoMXfOzwtsULOZ | Library | Provisional candidate |
+| VEX_ORIN | Christian | qxTeqKBdMhW4eW8r26mW | Library | Provisional candidate |
+
+Use eleven_v4 for pilot estimate, one take each. Do not create more custom voices for Vexora. Check individual library pricing/license and pronunciation before bulk generation. No generated pilot audio yet.
