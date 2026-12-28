@@ -77,6 +77,12 @@ async function validateConnection() {
   report.checks.push({name:"approved_voice_access",ok:voices.length===12 && voices.every(v=>v.accessible),unique_approved_voices:voices.length,accessible:voices.filter(v=>v.accessible).length});
   report.checks.push({name:"history_read",ok:Array.isArray(items),sample_count:items.length});
   if (!report.checks.every(c=>c.ok)) fail("One or more read-only ElevenLabs checks failed.");
+  const models=await getJson("/models");
+  const model=models.find(item=>item.model_id===data.model);
+  report.checks.push({name:"production_model",model:data.model,listed:Boolean(model),
+    text_to_speech:model?.can_do_text_to_speech ?? null,
+    token_cost_factor:model?.token_cost_factor ?? model?.model_rates?.character_cost_multiplier ?? null});
+
 }
 
 async function allHistory() {
