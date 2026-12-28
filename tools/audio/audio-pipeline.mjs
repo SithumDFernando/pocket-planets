@@ -96,7 +96,8 @@ const summary = { totalRows:rows.length, selected:rows.filter((r)=>r.v1.toLowerC
   auditionTestOnly:report.filter((r)=>r.audition).length, unmappedVoices:report.filter((r)=>!r.voiceId).length,
   costEstimate:production.some((r)=>r.costEstimate===null)?null:Number(production.reduce((n,r)=>n+(r.costEstimate||0),0).toFixed(2)),
   model:manifest.model || "eleven_v4", mode:execute?"execute":"dry-run" };
-if (args.has("--summary-only")) console.log(JSON.stringify({summary},null,2));\nelse console.log(JSON.stringify({summary, lines:report.map(({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate})=>({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate}))},null,2));
+if (args.has("--summary-only")) console.log(JSON.stringify({summary},null,2));
+else console.log(JSON.stringify({summary, lines:report.map(({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate})=>({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate}))},null,2));
 if (!execute) {
   if (costRateRaw === undefined) console.error("Cost is unknown: pass --credits-per-character RATE after checking current account pricing.");
   console.error("Dry run only. No provider requests were made.");
