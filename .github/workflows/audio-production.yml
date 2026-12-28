@@ -1,0 +1,114 @@
+name: Vexora audio production
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Read-only validation or approved audition recovery
+        required: true
+        type: choice
+        options:
+          - validate_connection
+          - recover_auditions
+          - validate_assets
+          - dry_run
+        default: validate_connection
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vexora-audio-production
+  cancel-in-progress: false
+
+jobs:
+  run-operation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Checkout trusted default branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install audio decoder for asset validation
+        if: inputs.operation == 'validate_assets' || inputs.operation == 'recover_auditions'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Validate ElevenLabs connection (read only)
+        if: inputs.operation == 'validate_connection'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node tools/audio/github-audio-operations.mjs validate_connection
+      - name: Recover approved audition MP3s (read only)
+        if: inputs.operation == 'recover_auditions'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node tools/audio/github-audio-operations.mjs recover_auditions
+      - name: Validate repository audio assets
+        if: inputs.operation == 'validate_assets'
+        run: node tools/audio/github-audio-operations.mjs validate_assets
+      - name: Run dialogue dry run
+        if: inputs.operation == 'dry_run'
+        run: node tools/audio/github-audio-operations.mjs dry_run
+      - name: Upload recovery report and MP3s
+        if: always() && inputs.operation == 'recover_auditions'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexora-audio-recovery-${{ github.run_id }}
+          path: out/audio-recovery/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish-recovered-assets:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'recover_auditions' && needs.run-operation.result == 'success'
+    needs: run-operation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download verified recovery artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vexora-audio-recovery-${{ github.run_id }}
+          path: recovered
+      - name: Create dedicated asset branch and pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! find recovered/src/assets/audio/voices/vexora -type f -name '*.mp3' -print -quit 2>/dev/null | grep -q .; then
+            echo "No verified MP3s were recovered; no asset branch was created."
+            exit 0
+          fi
+          mkdir -p src/assets/audio/voices/vexora docs/audio/recovery-reports
+          cp -a recovered/src/assets/audio/voices/vexora/. src/assets/audio/voices/vexora/
+          cp recovered/src/assets/audio/manifests/vexora.json src/assets/audio/manifests/vexora.json
+          cp recovered/recovery-report.json "docs/audio/recovery-reports/recovery-$RUN_ID.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "audio/recovered-auditions-$RUN_ID"
+          git add src/assets/audio/voices/vexora src/assets/audio/manifests/vexora.json "docs/audio/recovery-reports/recovery-$RUN_ID.json"
+          git commit -m "Archive verified Vexora audition recordings"
+          git push --set-upstream origin "audio/recovered-auditions-$RUN_ID"
+          gh pr create --base main --head "audio/recovered-auditions-$RUN_ID" \
+            --title "Archive verified Vexora audition recordings" \
+            --body "Automated read-only ElevenLabs history matching recovered only unambiguous approved recordings. MP3 decoding, duration, sizes, checksums and manifest provenance are recorded in this branch. Review the included recovery report and manifest before merging."
