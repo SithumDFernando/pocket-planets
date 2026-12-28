@@ -89,11 +89,11 @@ for (const row of selected) {
   report.push({ ...row, voiceId, path, present, audition:!!audition, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
     status:present?"completed":audition?"test-only":"missing" });
 }
-const summary = { totalRows:rows.length, selected:rows.filter((r)=>r.v1.toLowerCase()==="selected").length,
-  deferred:rows.filter((r)=>r.v1.toLowerCase()==="deferred").length, requested:report.length,
+const production = report.filter((r)=>r.v1.toLowerCase()==="selected" && !r.audition && !r.id.startsWith("VEX-ALT-"));\nconst summary = { totalRows:rows.length, selected:rows.filter((r)=>r.v1.toLowerCase()==="selected").length,
+  deferred:rows.filter((r)=>r.v1.toLowerCase()==="deferred").length, requested:report.length, productionCandidates:production.length,
   completed:report.filter((r)=>r.present).length, missing:report.filter((r)=>!r.present&&!r.audition).length,
   auditionTestOnly:report.filter((r)=>r.audition).length, unmappedVoices:report.filter((r)=>!r.voiceId).length,
-  costEstimate:report.some((r)=>r.costEstimate===null)?null:Number(report.reduce((n,r)=>n+(r.costEstimate||0),0).toFixed(2)),
+  costEstimate:production.some((r)=>r.costEstimate===null)?null:Number(production.reduce((n,r)=>n+(r.costEstimate||0),0).toFixed(2)),
   model:manifest.model || "eleven_v4", mode:execute?"execute":"dry-run" };
 console.log(JSON.stringify({summary, lines:report.map(({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate})=>({id,speaker,subtitle,taggedText,v1,voiceId,path,present,audition,status,costEstimate}))},null,2));
 if (!execute) {
