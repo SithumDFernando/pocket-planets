@@ -38,11 +38,11 @@ function render(){
  const e=entries[index]; if(!e)return;
  $("line-id").textContent=label(e)+(e.v1_production==="Deferred"||e.dialogue_id.startsWith("VEX-ALT-")?" · test-only audition":"");
  $("subtitle").textContent=e.subtitle||"Subtitle unavailable";
- audio.pause(); audio.src=new URL(e.path.replace(/^src\//,""),document.baseURI).href;
+ audio.pause(); audio.src=new URL((e.actual_path || e.planned_path).replace(/^src\//,""),document.baseURI).href;
  audio.load();
 }
 async function check(e){
- try{const r=await fetch(new URL(e.path.replace(/^src\//,""),document.baseURI),{method:"HEAD",cache:"no-store"});return r.ok}
+ try{const r=await fetch(new URL((e.actual_path || e.planned_path).replace(/^src\//,""),document.baseURI),{method:"HEAD",cache:"no-store"});return r.ok}
  catch{return false}
 }
 select.addEventListener("change",()=>{index=Number(select.value);sequence=false;render();});
