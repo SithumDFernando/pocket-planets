@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  run-operation:
+  run_operation:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -70,8 +70,8 @@ jobs:
           retention-days: 30
 
   publish-recovered-assets:
-    if: github.ref == 'refs/heads/main' && inputs.operation == 'recover_auditions' && needs.run-operation.result == 'success'
-    needs: run-operation
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'recover_auditions' && needs.run_operation.result == 'success'
+    needs: run_operation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
