@@ -4,7 +4,7 @@
 
 The 11 numbered Vexora dialogue tables contain 880 unique rows: 458 marked `Selected` and 422 `Deferred`. Dialogue IDs are unique across these tables. `VEXORA_AUDITION_MANIFEST.json` records 12 approved audition takes, model `eleven_v4`, 43.52 seconds total and 364 historical credits. These are already-spent audition credits; the pipeline never regenerates those entries automatically.
 
-The audit page is [audio-audition.html](../../src/audio-audition.html). The metadata is [vexora.json](../../src/assets/audio/manifests/vexora.json). Audio bytes remain absent until transferred and verified. Auditions are marked test-only and the Nox alternate remains test-only even if its row is selected.
+The audit page is [audio-audition.html](../../src/audio-audition.html). The metadata is [vexora.json](../../src/assets/audio/manifests/vexora.json). Audio bytes remain absent until transferred and verified. All auditions remain test-only until transfer and identity checks pass. A matching audition can serve gameplay only when its current dialogue row is explicitly selected; deferred or mismatched auditions stay test assets.
 
 ## Tooling
 
@@ -41,10 +41,10 @@ Serve `src/` over HTTP and open `/audio-audition.html`. The page uses a relative
 
 ## Next agent: full V1 production
 
-1. Confirm all 12 approved MP3s have been transferred and verified. Keep approved source recordings; do not regenerate them.
+1. Confirm all 12 approved MP3s have been transferred and verified. Keep approved source recordings; do not regenerate them. Selected and matching audition lines are already satisfied by those recordings; deferred or mismatched takes stay test-only.
 2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, voice mappings, 12 audition matches and a reviewed cost estimate.
 3. Confirm current account model availability, pricing, credits and licensed voice permissions. Derive the per-character estimate from current pricing.
-4. Review the generated queue and exclude any alternate/test-only asset. Ensure current selected dialogue text and subtitles match each intended recording.
+4. Review the generated queue and honor every row marked `Selected`, including selected alternate IDs. Exclude only lines marked `Deferred`, and keep deferred or mismatched audition takes test-only. Ensure current selected dialogue text and subtitles match each intended recording.
 5. Set an explicit credit limit and API key in the execution environment, then run the CLI with `--execute`. Start with a small batch and inspect audio/manifest before continuing. Do not exceed the approved cap.
 6. After each batch, verify MP3 decoding, duration, file size, checksums, dialogue-to-speaker association, and resumability. Play recordings on the mobile audition page. Archive original masters and final approved assets to Drive when the authenticated upload path is available.
 7. Update the manifest with generation IDs, model, duration, cost, checksum and approval state based on provider receipts and actual files. Report missing, failed, deferred and completed totals. Never infer completion from a successful API request alone.
