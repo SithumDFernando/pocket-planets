@@ -104,7 +104,7 @@ async function recoverAuditions() {
       report.unresolved.push({dialogue_id:entry.dialogue_id,reason:"history audio response was not valid MP3"});
       continue;
     }
-    const audioRelative="src/assets/audio/voices/vexora/"+safeCharacter(entry.character)+"/"+entry.dialogue_id+".mp3";
+    const base="src/assets/audio/voices/vexora/";\n    const audioRelative=base+(entry.v1_production==="Selected"?"": "auditions/")+safeCharacter(entry.character)+"/"+entry.dialogue_id+".mp3";
     const file=join(outRoot,audioRelative);
     await mkdir(dirname(file),{recursive:true}); await writeFile(file,bytes,{flag:"wx"});
     let measured;
