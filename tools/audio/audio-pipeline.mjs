@@ -89,7 +89,7 @@ for (const row of selected) {
   report.push({ ...row, voiceId, path, present, audition:!!audition, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
     status:present?"completed":audition?"test-only":"missing" });
 }
-const production = report.filter((r)=>r.v1.toLowerCase()==="selected" && !r.audition && !r.id.startsWith("VEX-ALT-"));
+const production = report.filter((r)=>r.v1.toLowerCase()==="selected" && !r.audition);
 const summary = { totalRows:rows.length, selected:rows.filter((r)=>r.v1.toLowerCase()==="selected").length,
   deferred:rows.filter((r)=>r.v1.toLowerCase()==="deferred").length, requested:report.length, productionCandidates:production.length,
   completed:report.filter((r)=>r.present).length, missing:report.filter((r)=>!r.present&&!r.audition).length,
