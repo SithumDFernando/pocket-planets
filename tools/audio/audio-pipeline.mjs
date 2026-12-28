@@ -36,12 +36,12 @@ function parseVoiceMap(markdown) {
   const result = {};
   const keyToSpeaker = { ZULU:"Zulu", SHIP:"Computer", VEX_RIVET:"Rivet", VEX_PIP:"Pip", VEX_MIRA:"Mira",
     VEX_BRAM:"Elder Bram", VEX_TINK:"Tink", VEX_NOX:"Nox", VEX_BOLT:"Bolt", VEX_GRIT:"Grit", VEX_RUST:"Rust", VEX_ORIN:"Orin" };
-  for (const line of markdown.split(/\\r?\\n/)) {
-    if (!/^\\|/.test(line) || /^\\|\\s*(Voice key|---)/.test(line)) continue;
+  for (const line of markdown.split(/\r?\n/)) {
+    if (!/^\|/.test(line) || /^\|\s*(Voice key|---)/.test(line)) continue;
     const c = tableCells(line);
     if (c.length < 3) continue;
     const key = c[0], speaker = keyToSpeaker[key];
-    const id = c.slice(2).join(" | ").match(/\\b([A-Za-z0-9_-]{18,24})\\b/);
+    const id = c.slice(2).join(" | ").match(/\b([A-Za-z0-9_-]{18,24})\b/);
     if (speaker && id) result[speaker.toLowerCase()] = { key, voiceId:id[1] };
   }
   return result;
