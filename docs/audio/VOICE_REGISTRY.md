@@ -92,3 +92,7 @@ Use eleven_v4 for pilot estimate, one take each. Do not create more custom voice
 
 ## Audition approval — 28 December 2026
 Creator listened to and approved all twelve Vexora voices and audition takes. Lock the provider IDs in the casting selection above for V1. Speech model eleven_v4; one take per character, provider default model settings (exact settings not separately verified). No retakes requested. Approval concerns the audible performances, not verification of license terms, file transfer, loudness or runtime integration. See VEXORA_AUDITION_MANIFEST.json for generation references and archive status. Preserve the approved recordings; do not regenerate them solely because transfer is pending.
+
+## Current approved Vexora audition status — 28 December 2026
+
+The twelve casting selections in the latest table above are approved for voice identity and audition performance. The V1 speech model is `eleven_v4`; no retakes are requested. Historical audition spend is 364 credits. This supersedes earlier pending-audition statements in this registry. It does not establish transfer, audio decoding, licensing review or runtime approval; those remain tracked in [VEXORA_AUDITION_MANIFEST.json](VEXORA_AUDITION_MANIFEST.json) and [pipeline V1](PIPELINE_V1.md).

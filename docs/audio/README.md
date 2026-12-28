@@ -17,3 +17,7 @@ Every planet should include sparse first-region/landmark observations, neutral p
 
 ## V1 production selection
 Each dialogue row includes `V1 production`: `Selected` or `Deferred`. Only selected lines enter bulk V1 generation; audition exceptions stay test-only. Preserve all IDs and original script. Explicit compact playback sequences must not be inferred by merely filtering rows. Prioritize gameplay: short distinct character exchanges, one or two sentences on routine encounters, visual instructions and silence instead of repeated narration. Preserve conditional coverage and essential information via objective summaries on skip. See Vexora dialogue flow V1 override; measure stationary speech in playtest.
+
+## Verified Vexora production baseline — 28 December 2026
+
+The current numbered scene tables contain 880 unique dialogue rows: 458 `Selected` and 422 `Deferred`. The 12 approved character auditions used `eleven_v4` and total 43.52 seconds / 364 already-spent credits. They remain test assets until their original MP3 bytes have been transferred, decoded and checked against current dialogue. See [Vexora audition manifest](VEXORA_AUDITION_MANIFEST.json) and [pipeline V1](PIPELINE_V1.md). No further generation was performed for this baseline.
