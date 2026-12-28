@@ -122,12 +122,15 @@ for (const item of report) {
     await mkdir(dirname(item.path),{recursive:true});
     await writeFile(item.path,bytes,{flag:"wx"});
     item.sha256=createHash("sha256").update(bytes).digest("hex");
-    item.bytes=bytes.length; item.status="completed";
+    item.bytes=bytes.length; item.status="completed";\n    item.generationId=response.headers.get("history-item-id") || response.headers.get("request-id") || null;\n    item.credits=item.costEstimate;
   } catch (err) { item.status="failed"; item.error=String(err.message || err); console.error(item.id + ": " + item.status + " — " + item.error); }
 }
-manifest.entries = report.filter((r)=>r.present||r.status==="completed"||r.status==="failed").map((r)=>({
-  dialogue_id:r.id, character:r.speaker, subtitle:r.subtitle, tagged_text:r.taggedText, voice_id:r.voiceId,
+const priorEntries = new Map((manifest.entries || []).map((e)=>[e.dialogue_id,e]));
+manifest.entries = report.filter((r)=>r.present||r.audition||r.status==="completed"||r.status==="failed").map((r)=>({
+  ...(priorEntries.get(r.id) || {}), dialogue_id:r.id, character:r.speaker, subtitle:r.subtitle, tagged_text:r.taggedText, voice_id:r.voiceId,
   model:summary.model, path:relative(root,r.path).replaceAll("\\","/"), status:r.status,
+  ...(r.generationId?{generation_id:r.generationId}:{}), ...(r.credits!==undefined?{credits:r.credits}:{}),
+  duration_seconds:priorEntries.get(r.id)?.duration_seconds ?? null,
   ...(r.sha256?{sha256:r.sha256}:{}), ...(r.bytes?{bytes:r.bytes}:{}), ...(r.error?{error:r.error}:{})
 }));
 await mkdir(dirname(manifestPath),{recursive:true});
