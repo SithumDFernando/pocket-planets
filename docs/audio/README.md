@@ -20,4 +20,4 @@ Each dialogue row includes `V1 production`: `Selected` or `Deferred`. Only selec
 
 ## Verified Vexora production baseline — 28 December 2026
 
-The current numbered scene tables contain 880 unique dialogue rows: 458 `Selected` and 422 `Deferred`. The 12 approved character auditions used `eleven_v4` and total 43.52 seconds / 364 already-spent credits. They remain test assets until their original MP3 bytes have been transferred, decoded and checked against current dialogue. See [Vexora audition manifest](VEXORA_AUDITION_MANIFEST.json) and [pipeline V1](PIPELINE_V1.md). No further generation was performed for this baseline.
+The current numbered scene tables contain 880 unique dialogue rows: 458 `Selected` and 422 `Deferred`. The 12 approved character auditions used `eleven_v4` and total 43.52 seconds / 364 already-spent credits. All 12 original MP3s were transferred, decoded and matched to current dialogue. Eleven are eligible for future gameplay integration, and the Nox alternate is reserved for audition playback. See [Vexora audition manifest](VEXORA_AUDITION_MANIFEST.json) and [pipeline V1](PIPELINE_V1.md). No further generation was performed for this baseline.
