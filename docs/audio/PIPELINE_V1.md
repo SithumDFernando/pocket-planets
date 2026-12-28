@@ -4,7 +4,7 @@
 
 The 11 numbered Vexora dialogue tables contain 880 unique rows: 458 marked `Selected` and 422 `Deferred`. Dialogue IDs are unique across these tables. `VEXORA_AUDITION_MANIFEST.json` records 12 approved audition takes, model `eleven_v4`, 43.52 seconds total and 364 historical credits. These are already-spent audition credits; the pipeline never regenerates those entries automatically.
 
-The audit page is [audio-audition.html](../../src/audio-audition.html). The metadata is [vexora.json](../../src/assets/audio/manifests/vexora.json). Audio bytes remain absent until transferred and verified. All auditions remain test-only until transfer and identity checks pass. A matching audition can serve gameplay only when its current dialogue row is explicitly selected; deferred or mismatched auditions stay test assets.
+The audit page is [audio-audition.html](../../src/audio-audition.html). The metadata is [vexora.json](../../src/assets/audio/manifests/vexora.json). All 12 original MP3s are archived under their dialogue IDs, and the audition page reads their verified repository paths. Eleven recordings match selected dialogue and are eligible for gameplay integration. The Nox alternate remains audition-only under `auditions/nox/` even though its dialogue row is selected. No selection flags changed.
 
 ## Tooling
 
@@ -29,20 +29,22 @@ Check current ElevenLabs pricing and model access first, then set the matching r
 
 The CLI uses current dialogue Markdown as the source of truth. It resolves characters against provider IDs in `VOICE_REGISTRY.md`; unmatched IDs are reported and skipped. Never edit dialogue wording or selection flags to make a run pass.
 
-## Approved audition transfer blocker
+## Approved audition recovery
 
-The provider manifest supplies conversation IDs, not downloadable bytes. The ElevenCreative connector can return a 15-minute recording download URL for a conversation that has audio, and its tool instructions say to give that link to the user instead of fetching it. The selected Cloud executor could not reach GitHub over its configured proxy during this task, so direct URL transfer could not be validated from that machine either. Do not store signed URLs in Git.
+GitHub Actions [connection validation](https://github.com/SithumDFernando/pocket-planets/actions/runs/52287153118) authenticated and verified access to all 12 voices. The [recovery run](https://github.com/SithumDFernando/pocket-planets/actions/runs/52311245611) examined 115 standard speech history items and found zero matches by approved voice ID. The originals were available through ElevenCreative by the exact flow, session and generation IDs in the audition manifest. The recovery downloaded those source MP3s directly, matched provider prompt, voice and model against the approval records, and checked speaker, subtitle and selection against the current registry.
 
-To archive approved originals, use a connected environment that can reach ElevenLabs and receive the temporary URLs, or download each MP3 in the authenticated ElevenLabs workspace. Keep the exact twelve `generation_id` and `session_id` values from `VEXORA_AUDITION_MANIFEST.json` as the lookup source. For each original, confirm speaker, dialogue ID, subtitle and tagged text against the current tables. Place bytes at each `planned_path`, retain the source MP3 unchanged, then record actual size, duration, SHA-256 and transfer date. Validate decoding with `ffprobe` or an audio decoder before changing `archive_status` or runtime status. The `VEX-ALT-045` Nox audition is test-only; it must never become an active selected line by filename coincidence. Archive masters to Google Drive only after access and upload are actually available.
+All 12 files decoded with FFmpeg. Both manifests record provenance, measured duration, file size, SHA-256 and the actual path. The standard history item ID is unknown. The original bytes are archived in Git. A separate Drive copy has not been verified. Recovery used zero generation credits.
+
+For another ElevenCreative take, obtain a fresh provider download from its recorded flow, session and generation ID. Keep signed URLs out of Git and logs. Use the approved dialogue ID for the canonical MP3 and retain distinct take IDs in the archive.
 
 ## Audition page checks
 
-Serve `src/` over HTTP and open `/audio-audition.html`. The page uses a relative manifest URL, native `<audio>`, no dependencies, and user-triggered playback for mobile autoplay restrictions. It lists all 12 characters, subtitles and stable IDs, volume, replay, pause/resume, sequential playback and missing-file status. A missing MP3 is reported rather than treated as a successful audition. The current checkout has no MP3 bytes, so real decoding and playback are blocked until the transfer above succeeds.
+Serve `src/` over HTTP and open `/audio-audition.html`. The page uses a relative manifest URL, native `<audio>`, no dependencies, and user-triggered playback for mobile autoplay restrictions. It lists all 12 characters, subtitles and stable IDs, volume, replay, pause/resume, sequential playback and missing-file status. A missing MP3 is reported rather than treated as a successful audition. GitHub Pages serves the page at the repository subpath.
 
 ## Next agent: full V1 production
 
 1. Confirm all 12 approved MP3s have been transferred and verified. Keep approved source recordings; do not regenerate them. Selected and matching audition lines are already satisfied by those recordings; deferred or mismatched takes stay test-only.
-2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, voice mappings, 12 audition matches and a reviewed cost estimate.
+2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, 11 completed eligible clips, one reserved test-only audition, and 446 lines in the generation queue. Review the estimate with a verified API rate. Decide separately whether the selected Nox line needs a gameplay take.
 3. Confirm current account model availability, pricing, credits and licensed voice permissions. Derive the per-character estimate from current pricing.
 4. Review the generated queue and honor every row marked `Selected`, including selected alternate IDs. Exclude only lines marked `Deferred`, and keep deferred or mismatched audition takes test-only. Ensure current selected dialogue text and subtitles match each intended recording.
 5. Set an explicit credit limit and API key in the execution environment, then run the CLI with `--execute`. Start with a small batch and inspect audio/manifest before continuing. Do not exceed the approved cap.
@@ -62,7 +64,7 @@ The workflow runs only when dispatched against `main`, checks out `main`, has no
 
 Connection validation identifies the account through successful authentication, approved voice ID access and history access. The repository does not currently hold an independently verified expected ElevenLabs user/account ID, so the workflow will not claim an external account-owner comparison. An exact recovery match across all provider fields gives project-specific history evidence. The only known historical total is 364 audition credits from ElevenCreative; this does not establish API pricing or usage.
 
-Current live validation: Actions run `52287153118` authenticated successfully, read Starter subscription usage, verified access to all 12 approved voice IDs and read history without generating speech. Recovery run `52287415657` completed but recovered 0 of 12: no entries matched exact prompt, voice and model checks. No recordings were regenerated and no audio files were committed. Its report artifact is retained for 30 days. The first recovery implementation incorrectly constrained matches by approval date; the updated matcher removes that filter and reports safe match counts to distinguish missing history from model, voice or tagged-text differences. Rerun `recover_auditions` after this fix, then review the report and any asset PR.
+Use `validate_assets` on `main` to check the archived files. `recover_auditions` only searches standard speech history. It cannot recover a recording whose generation exists only in ElevenCreative.
 
 Official API references: [Authentication](https://elevenlabs.io/docs/api-reference/authentication), [Get user](https://elevenlabs.io/docs/api-reference/user/get), [Get subscription](https://elevenlabs.io/docs/api-reference/user/subscription), [Get voice](https://elevenlabs.io/docs/api-reference/voices/get), [List history](https://elevenlabs.io/docs/api-reference/history/get), and [Get history audio](https://elevenlabs.io/docs/api-reference/history/get-audio).
 

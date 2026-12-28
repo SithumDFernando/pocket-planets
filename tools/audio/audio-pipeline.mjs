@@ -84,16 +84,17 @@ for (const row of selected) {
   const voiceId = speakerVoice(row.speaker,voiceMap);
   const path = join(outputRoot,row.speaker.toLowerCase().replace(/[^a-z0-9]+/g,"-"),row.id+".mp3");
   const present = existingById.has(row.id);
+  const testOnly = !!audition && (!present || audition.v1_eligible === false);
   const chars = row.taggedText.length;
   const rate = Number(costRateRaw);
-  report.push({ ...row, voiceId, path, present, audition:!!audition, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
-    status:present?"completed":audition?"test-only":"missing" });
+  report.push({ ...row, voiceId, path, present, audition:!!audition, testOnly, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
+    status:testOnly?"test-only":present?"completed":"missing" });
 }
 const production = report.filter((r)=>r.v1.toLowerCase()==="selected" && !r.audition && !r.present);
 const summary = { totalRows:rows.length, selected:rows.filter((r)=>r.v1.toLowerCase()==="selected").length,
   deferred:rows.filter((r)=>r.v1.toLowerCase()==="deferred").length, requested:report.length, productionCandidates:production.length,
-  completed:report.filter((r)=>r.present).length, missing:report.filter((r)=>!r.present&&!r.audition).length,
-  auditionTestOnly:report.filter((r)=>r.audition).length, unmappedVoices:report.filter((r)=>!r.voiceId).length,
+  completed:report.filter((r)=>r.status==="completed").length, missing:report.filter((r)=>!r.present&&!r.audition).length,
+  auditionTestOnly:report.filter((r)=>r.testOnly).length, unmappedVoices:report.filter((r)=>!r.voiceId).length,
   costEstimate:production.some((r)=>r.costEstimate===null)?null:Number(production.reduce((n,r)=>n+(r.costEstimate||0),0).toFixed(2)),
   model:manifest.model || "eleven_v4", mode:execute?"execute":"dry-run" };
 if (args.has("--summary-only")) console.log(JSON.stringify({summary},null,2));
