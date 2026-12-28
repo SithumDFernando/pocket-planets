@@ -44,7 +44,7 @@ Serve `src/` over HTTP and open `/audio-audition.html`. The page uses a relative
 ## Next agent: full V1 production
 
 1. Confirm all 12 approved MP3s have been transferred and verified. Keep approved source recordings; do not regenerate them. Selected and matching audition lines are already satisfied by those recordings; deferred or mismatched takes stay test-only.
-2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, 11 completed eligible clips, one reserved test-only audition, and 446 lines in the generation queue. Review the estimate with a verified API rate. Decide separately whether the selected Nox line needs a gameplay take.
+2. Run the dry-run and confirm 880 total / 458 selected / 422 deferred, zero duplicate IDs, 11 completed eligible clips and 447 lines before the pilot. This includes a new canonical take for the selected Nox row. Review the estimate with the verified API rate.
 3. Confirm current account model availability, pricing, credits and licensed voice permissions. Derive the per-character estimate from current pricing.
 4. Review the generated queue and honor every row marked `Selected`, including selected alternate IDs. Exclude only lines marked `Deferred`, and keep deferred or mismatched audition takes test-only. Ensure current selected dialogue text and subtitles match each intended recording.
 5. Set an explicit credit limit and API key in the execution environment, then run the CLI with `--execute`. Start with a small batch and inspect audio/manifest before continuing. Do not exceed the approved cap.
@@ -68,6 +68,10 @@ Use `validate_assets` on `main` to check the archived files. `recover_auditions`
 
 Official API references: [Authentication](https://elevenlabs.io/docs/api-reference/authentication), [Get user](https://elevenlabs.io/docs/api-reference/user/get), [Get subscription](https://elevenlabs.io/docs/api-reference/user/subscription), [Get voice](https://elevenlabs.io/docs/api-reference/voices/get), [List history](https://elevenlabs.io/docs/api-reference/history/get), and [Get history audio](https://elevenlabs.io/docs/api-reference/history/get-audio).
 
-## Future paid batches
+## Authorized V1 speech batch
 
-The Actions workflow deliberately has no generation operation. Check current ElevenLabs API pricing and the project account's limits before future production; the old 0.3-credit/character example is unverified, and the roughly 0.5-credit/character audition estimate is from a different ElevenCreative path. For any future paid workflow, require a separately approved operation, explicit numeric credit cap, queue estimate from the verified API rate, skip checks against existing canonical filenames, and first-batch review. The current CLI's local `--execute` mode is not exposed through Actions.
+The separately dispatched **Vexora V1 speech batch** workflow runs on `main` and uses the approved `eleven_v4` voice for each selected dialogue row. It checks the account's model rate and remaining allowance, reserves the estimated charge before each request, and enforces a cumulative credit cap. Start with the `pilot` mode, review and merge its verified files and manifest, then run `full`. Use the same cap for both runs. For this production the authorized ceiling is 30,000 credits. The account reported a rate of 1 credit per character at preflight. Confirm pricing afresh before using the workflow for a later batch.
+
+Each run uploads a GitHub Actions artifact containing its receipts, newly decoded MP3s, and the cumulative production manifest. Copy verified new files and the manifest into an asset PR. The workflow refuses to overwrite a canonical file and checks prior assets against the registry and their hashes. If a run stops, inspect the artifact and reconcile any submitted request without a verified audio file using its provider receipt before resuming. Merge verified partial assets before retrying to avoid rebilling.
+
+The browser page offers **Approved auditions** and **V1 dialogue** libraries with a character filter. The V1 list combines eligible original auditions with new canonical takes from the production manifest. New performances are marked pending review. The selected Nox row receives a separate canonical take while its original audition stays in the audition library.

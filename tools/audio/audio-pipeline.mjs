@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = process.cwd();
@@ -75,19 +75,20 @@ for (const file of files) rows.push(...parseDialogue(await readFile(join(sourceD
 const voiceMap = parseVoiceMap(await readFile(registryPath,"utf8"));
 const manifest = await loadManifest();
 const existingFiles = await listFiles(outputRoot);
-const existingById = new Set(existingFiles.filter((p) => p.toLowerCase().endsWith(".mp3")).map((p) => p.split(/[\\/]/).at(-1).replace(/\.mp3$/i,"")));
+const existingPaths = new Set(existingFiles.map(path => resolve(path)));
 const selected = rows.filter((r) => !selectedOnly || r.v1.toLowerCase() === "selected");
 const byId = new Map(manifest.entries.map((e) => [e.dialogue_id,e]));
 const report = [];
 for (const row of selected) {
   const audition = byId.get(row.id);
+  const reservedAudition = !!audition && audition.v1_eligible !== false;
   const voiceId = speakerVoice(row.speaker,voiceMap);
   const path = join(outputRoot,row.speaker.toLowerCase().replace(/[^a-z0-9]+/g,"-"),row.id+".mp3");
-  const present = existingById.has(row.id);
-  const testOnly = !!audition && (!present || audition.v1_eligible === false);
+  const present = existingPaths.has(resolve(path));
+  const testOnly = reservedAudition && !present;
   const chars = row.taggedText.length;
   const rate = Number(costRateRaw);
-  report.push({ ...row, voiceId, path, present, audition:!!audition, testOnly, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
+  report.push({ ...row, voiceId, path, present, audition:reservedAudition, testOnly, costEstimate:Number.isFinite(rate)?Number((chars*rate).toFixed(2)):null,
     status:testOnly?"test-only":present?"completed":"missing" });
 }
 const production = report.filter((r)=>r.v1.toLowerCase()==="selected" && !r.audition && !r.present);
@@ -102,6 +103,7 @@ else console.log(JSON.stringify({summary, lines:report.map(({id,speaker,subtitle
 if (!execute) {
   if (costRateRaw === undefined) console.error("Cost is unknown: pass --credits-per-character RATE after checking current account pricing.");
   console.error("Dry run only. No provider requests were made.");
+  await new Promise(resolve => process.stdout.write("", resolve));
   process.exit(0);
 }
 if (!Number.isFinite(Number(limitRaw)) || Number(limitRaw) < 0) { fail("--execute requires --credit-limit N or ELEVENLABS_CREDIT_LIMIT."); process.exit(); }
