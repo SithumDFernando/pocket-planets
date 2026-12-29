@@ -5,7 +5,7 @@ import {
 import { cross, distance, frameAt, local, random, scale, tangent, TAU, unit } from '../math.js?v=mycora-20261229b';
 import { beam, box, cream, hull, lens, outward, tier, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
 import { appendModel } from '../geometry/ship.js?v=mycora-20261229b';
-import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229b';
+import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229c';
 import {
   farmShed, gardenBeds, greenhouseApproach, greenhouseScale, lumoraDirection as direction,
   lumoraHomes, lumoraPond, lumoraSites

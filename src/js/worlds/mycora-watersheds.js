@@ -1,5 +1,5 @@
-import { dot, frameAt, mix, smooth } from '../math.js?v=mycora-20261229b';
-import { mycoraDirection, mycoraRadius, offsetFrom } from './mycora-layout.js?v=mycora-20261229b';
+import { blend, clamp, cross, distance, dot, frameAt, mix, smooth, sub, unit } from '../math.js?v=mycora-20261229b';
+import { lake, mycoraDirection, mycoraRadius, offsetFrom, tarn } from './mycora-layout.js?v=mycora-20261229b';
 
 // The profiles are in surface units. The mesh and terrain sample the same basin and inlet.
 export const watersheds = [
@@ -71,4 +71,49 @@ export function watershedColor(n,color,trail) {
     if (bank) return color.map((value,i) => mix(value,[.45,.56,.46][i],bank*.82*(1-trail)));
   }
   return color;
+}
+
+// Each link runs into both wet beds. The inlet cascades remain local tributaries.
+const [meadowPool, northPool, eastPool, ridgePool, sporePool, southPool] = watersheds;
+export const waterLinks = [
+  [lake, meadowPool, [[58,-2]], .65],
+  [meadowPool, southPool, [[40,-42]], .62],
+  [southPool, ridgePool, [[99,-51]], .67],
+  [ridgePool, tarn, [[136,-28]], .57],
+  [tarn, eastPool, [[166,9],[154,19]], .64],
+  [eastPool, northPool, [[109,55],[65,70],[12,67]], .69],
+  [northPool, sporePool, [[-65,65],[-112,54],[-144,17]], .62]
+].map(([from,to,bends,width], link) => {
+  const anchors = [from.n,...bends.map(point => mycoraDirection(...point)),to.n];
+  const points = [anchors[0]];
+  for (let i=1; i<anchors.length; i++) {
+    const start = anchors[i-1], end = anchors[i];
+    const side = unit(cross(start,end));
+    const steps = Math.ceil(distance(start,end,mycoraRadius)/2.5);
+    for (let j=1; j<=steps; j++) {
+      const t = j/steps;
+      const turn = Math.sin(Math.PI*t)*(.63*Math.sin(t*7+link)+.47);
+      points.push(unit(blend(blend(start,end,t),side,turn*.04)));
+    }
+  }
+  return points.map((n,i) => [n,width*(1+.15*Math.sin(i*1.32+link))]);
+});
+
+const channels = waterLinks.flatMap(points => points.slice(1).map(([end,endWidth],i) => {
+  const [start,width] = points[i];
+  const delta = sub(end,start);
+  return { start, delta, invLength: 1/dot(delta,delta), width, endWidth };
+}));
+
+export function streamBank(n) {
+  let bed = 0;
+  for (const {start,delta,invLength,width,endWidth} of channels) {
+    if (dot(n,start) < .984) continue;
+    const dx = n[0]-start[0], dy = n[1]-start[1], dz = n[2]-start[2];
+    const t = clamp((dx*delta[0]+dy*delta[1]+dz*delta[2])*invLength,0,1);
+    const gap = Math.hypot(dx-t*delta[0],dy-t*delta[1],dz-t*delta[2])*mycoraRadius;
+    const reach = mix(width,endWidth,t);
+    bed = Math.max(bed,1-smooth(reach*.5,reach+1.04,gap));
+  }
+  return bed;
 }

@@ -2,7 +2,7 @@ import { lumoraDetails } from '../worlds/lumora-layout.js?v=mycora-20261229b';
 import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js?v=mycora-20261229b';
 import { appendModel } from './ship.js?v=mycora-20261229b';
-import { groundRadius, shadow, surface } from '../worlds/terrain.js?v=mycora-20261229b';
+import { groundRadius, shadow, surface } from '../worlds/terrain.js?v=mycora-20261229c';
 import { riftDirection, riftIsOpen } from '../worlds/rift.js?v=mycora-20261229b';
 import { COUPLER, CROWN_SPORE, worlds } from '../worlds/definitions.js?v=mycora-20261229b';
 

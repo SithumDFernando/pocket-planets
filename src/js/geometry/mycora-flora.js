@@ -1,6 +1,6 @@
 import { add, blend, frameAt, local, scale, TAU, unit } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from './mesh.js?v=mycora-20261229b';
-import { bark, limb, lobe } from './mycora.js?v=mycora-20261229b';
+import { bark, leaves, limb, lobe } from './mycora.js?v=mycora-20261229c';
 
 export const grovePalettes = {
   bloom: { leaf: [.49,.73,.19], tips: [.92,.86,.27], light: [1,.53,.42] },
@@ -80,29 +80,76 @@ export function groveTree(mesh,o,axes,size,variant,form,palette) {
     });
     limb(mesh,braid,braid.map((_,i)=>size*(.122-.009*i)),blend(wood,palette.tips,.18),7);
   }
-  for (let i=0; i<5; i++) {
-    const angle = twist+TAU*i/5;
-    const [x,y] = [Math.cos(angle),Math.sin(angle)];
-    const z = (form === 'bell' ? 1.32 : 1.47)+.19*Math.sin(i*2.2+twist);
-    const end = p(x*.76+(form === 'fan' ? .48 : 0),y*.60,z);
-    limb(mesh,[stem,p(x*.35,y*.28,z*.79),end],[.10,.077,.031].map(r=>r*size),wood,6);
-    if (form === 'bell') {
-      lobe(mesh,end,axes,size*.59,size*.48,size*.23,palette.tips,i*.27,.14,10);
-      lobe(mesh,local(end,axes,0,0,-size*.14),axes,size*.42,size*.36,size*.071,palette.light,i*.3,.73,8);
-      for (let j=0; j<3; j++) {
-        const a = j*TAU/3+i*.17;
-        const lip = local(end,axes,Math.cos(a)*size*.38,Math.sin(a)*size*.31,-size*.12);
-        const tip = local(lip,axes,.07*size,0,-(.22+.11*j)*size);
-        limb(mesh,[lip,tip],[.023*size,.012*size],palette.tips,4);
-        pointed(mesh,tip,axes,.036*size,-.091*size,.045*size,palette.light,.83,5);
+  // Two forks above each exposed scaffold limb keep the underside open.
+  function fork(base, angle, length, rise, radius, depth, index) {
+    const tip = local(base,axes,Math.cos(angle)*length,Math.sin(angle)*length,rise);
+    limb(mesh,[base,tip],[radius,radius*.49],wood,depth ? 6 : 5);
+    if (depth) {
+      for (const turn of [-.62,.53]) {
+        fork(tip,angle+turn,length*.70,rise*.72,radius*.52,depth-1,index+turn);
       }
+      return;
+    }
+    const tint = blend(palette.leaf,palette.tips,.49+.28*Math.sin(index+twist));
+    if (form === 'bell') {
+      lobe(mesh,tip,axes,size*.27,size*.23,size*.16,tint,index,.18,7);
+      const bell = local(tip,axes,0,0,-size*.21);
+      limb(mesh,[tip,bell],[size*.021,.012],wood,4);
+      pointed(mesh,bell,axes,.088*size,-.19*size,.027*size,palette.light,.71,6);
+    } else if (form === 'fan') {
+      leaves(mesh,tip,axes,size*.43,Math.abs(Math.round(index)));
+      sculptedLeaf(mesh,tip,axes,angle,size*.65,.26,.16,.30,tint,palette.tips,.06);
     } else {
-      lobe(mesh,end,axes,size*.50,size*.43,size*.27,blend(palette.leaf,palette.tips,.24+i*.10),i+.3,0,7);
-      for (let j=0; j<3; j++) {
-        sculptedLeaf(mesh,end,axes,angle+(j-1)*.7,size*(.60+.15*(j%2)),.23,.12,.26,
-          palette.leaf,palette.tips,.04);
+      const crownTip = local(tip,axes,0,0,size*.09);
+      lobe(mesh,crownTip,axes,size*.43,size*.34,size*.21,tint,index,0,7);
+      if (Math.sin(index*4+twist) > .3) {
+        const upper = local(crownTip,axes,-size*.10,size*.07,size*.22);
+        lobe(mesh,upper,axes,size*.26,size*.22,size*.15,blend(tint,palette.tips,.34),index+.4,0,6);
       }
     }
   }
-  lobe(mesh,crown,axes,.55*size,.49*size,.36*size,palette.tips,twist,.08,9);
+  const count = form === 'fan' ? 4 : 5;
+  for (let i=0; i<count; i++) {
+    const angle = twist+TAU*i/count;
+    const spread = form === 'fan' ? .55+.17*Math.cos(angle-twist) : .54;
+    const base = i%2 ? stem : crown;
+    fork(base,angle,size*spread,size*(.23+.11*Math.sin(i*2.8+twist)),size*.093,1,i);
+  }
+}
+
+export function trapPlant(mesh,o,axes,size,variant,pitcher) {
+  const leaf = pitcher ? [.22,.53,.25] : [.38,.63,.21];
+  const rim = pitcher ? [1,.57,.29] : [.96,.37,.48];
+  const throat = [.40,.13,.24];
+  for (let i=0; i<3; i++) {
+    const angle = variant*.73+i*TAU/3;
+    const p = (r,w,z) => local(o,axes,size*(r*Math.cos(angle)-w*Math.sin(angle)),
+      size*(r*Math.sin(angle)+w*Math.cos(angle)),size*z);
+    sculptedLeaf(mesh,o,axes,angle+.34,size*.61,.23,.22,-.10,leaf,[.71,.76,.30]);
+    if (pitcher) {
+      const cup = p(.36,0,.62+i*.14);
+      const neck = local(cup,axes,0,0,size*.18);
+      limb(mesh,[o,p(.21,0,.32),cup],[.047,.034,.023].map(r=>r*size),leaf,5);
+      lobe(mesh,cup,axes,size*.17,size*.15,size*.28,leaf,i,.10,7);
+      for (let j=0; j<8; j++) {
+        const lip = a => local(neck,axes,Math.cos(a)*size*.16,Math.sin(a)*size*.14,0);
+        const a = lip(j*TAU/8), b = lip((j+1)*TAU/8);
+        outward(mesh,a,b,neck,[0,0,0],throat,1,.24);
+        limb(mesh,[a,b],[.022*size,.022*size],rim,4,.32);
+      }
+      sculptedLeaf(mesh,neck,axes,angle+.8,size*.33,.35,.50,-.54,rim,[1,.79,.39],.25);
+    } else {
+      const hinge = p(.34,0,.32);
+      limb(mesh,[o,p(.18,0,.19),hinge],[.052,.040,.024].map(r=>r*size),leaf,5);
+      for (const side of [-1,1]) {
+        const edge = [p(.30,side*.13,.38),p(.55,side*.24,.49),p(.80,side*.10,.42)];
+        outward(mesh,hinge,edge[0],edge[1],[0,0,0],throat,1,.24);
+        outward(mesh,hinge,edge[1],edge[2],[0,0,0],rim,1,.34);
+        limb(mesh,edge,[.029,.038,.02].map(r=>r*size),leaf,5);
+        for (const [j,tooth] of edge.entries()) {
+          pointed(mesh,tooth,axes,size*.043,-.012,size*(.10+.018*j),[1,.85,.55],.32,4);
+        }
+      }
+    }
+  }
 }

@@ -1,12 +1,12 @@
 import { staticMeshBuilder } from './geometry/mesh.js?v=mycora-20261229b';
 import { bearing, cross, distance, dot, frameAt, smooth, TAU } from './math.js?v=mycora-20261229b';
-import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=mycora-20261229b';
-import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229b';
+import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=mycora-20261229c';
+import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229c';
 import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
 import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=mycora-20261229b';
 import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=mycora-20261229b';
-import { decorate } from './worlds/scenery.js?v=mycora-20261229b';
-import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229b';
+import { decorate } from './worlds/scenery.js?v=mycora-20261229c';
+import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229c';
 
 export const DEPART_END = 1.82;
 export const CRUISE_END = 3.44;

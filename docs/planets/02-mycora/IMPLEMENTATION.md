@@ -1,4 +1,22 @@
-# Mycora landscape and canopy pass
+# Mycora open canopy and watershed pass
+
+The planet keeps its 25-unit reference radius. Broader meadow shoulders, a deeper Elderwood hollow and Sporewood fold, and stronger rock ledges give the sphere a more varied profile. The existing heightfield softens ledges at trail cuts and supplies the same footing to the player, shadows and surface props.
+
+Seven terrain-following stream links join Azure Basin, the six outlying pools and the highland tarn. The Azure spring reaches the network through its existing cascade. The new links join the pool interiors and the existing carved inlets read as tributaries. Water ribbons and channel banks share the same centerlines. The cuts taper out on trails, creating shallow fords. The surface water is stylized and static. The authored links follow local relief and do not simulate downhill flow.
+
+Large trees use one level of paired forks above each scaffold branch and carry foliage at the tips. Elderwood has broad layered leaf clusters, fan trees carry folded blades, and bell trees carry small hanging lights. The Heartgrove tree uses the open crown with a pink palette and golden root veins. Tree placement leaves wider sight lines along the marked paths and preserves open approaches to pickups. In Elderwood, a second rib and diagonal bindings thicken the living arch. There are pitcher plants on wet banks and open snap traps along Sporewood’s edges.
+
+The thick, exposed root segments reuse the existing oriented footprint collision. Segments close to a trail, landing approach or pickup omit the footprint so those approaches stay clear. Tapered tips and small fork roots sit close to the ground. The root gate remains open between its feet, and the terrain under the highland causeway still supplies the walking surface.
+
+The solid mesh contains 419,037 triangles compared with 442,369 at `e392697`. Its outermost vertex is 34.414 units from the center, inside the existing 35-unit camera depth. In three alternating Node runs, median first scene activation was about 4.8 seconds for both versions on the Cloud machine. This measures CPU generation and excludes the WebGL upload. The 120 Hz movement controller traversed all eleven routes in both directions with the ship parked and scenery colliders enabled. The highest sampled rise/run was 1.32. The continuous story run collected eight spores, refueled and completed the flight to Aethron in 93.21 simulated seconds. A version 1 save seeded in Azure Basin recovered to a walkable position with all three pickup bits intact. Mesh, shadow, pickup and collision data for the other five planets matched the baseline.
+
+## Captures
+
+Portrait Chromium with software WebGL at 390 × 844 passed world selection, touch joystick, pinch zoom, Fit, free orbit and version 1 resume. The orbit views cover four orientations. Gameplay shots show the normal walking camera at controlled player bearings. Performance on physical phones remains unmeasured.
+
+[Four orbit views](screenshots/watersheds/orbit-views.webp) · [Elderwood root gate](screenshots/watersheds/elderwood-root-gate.webp) · [Azure shore](screenshots/watersheds/azure-shore.webp) · [Highland crossing](screenshots/watersheds/highland-crossing.webp) · [Heartgrove](screenshots/watersheds/heartgrove.webp) · [Sporewood](screenshots/watersheds/sporewood.webp)
+
+## Previous landscape and canopy pass
 
 The 25-unit sphere has six new freshwater basins beyond Azure Basin. Their inlets follow carved channels and short cascades. Moss shelves, stony escarpments and wet banks give the planet stronger contours at Fit zoom.
 

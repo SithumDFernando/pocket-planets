@@ -136,9 +136,8 @@ export function mushroom(mesh, o, axes, size, variant, customTint) {
   }
 }
 
-export function treeCrown(mesh, o, axes, size, variant, ancient, compact) {
-  const palette = ancient ? [[.87,.34,.58],[1,.59,.70],[.79,.46,.86]]
-    : [[.27,.51,.22],[.51,.68,.22],[.68,.76,.30],[.29,.58,.34]];
+export function treeCrown(mesh, o, axes, size, variant, compact) {
+  const palette = [[.27,.51,.22],[.51,.68,.22],[.68,.76,.30],[.29,.58,.34]];
   const tint = i => palette[(i+variant)%palette.length];
   for (let i=0; i<5; i++) {
     const angle = TAU*i/5+variant*.77;
@@ -146,12 +145,12 @@ export function treeCrown(mesh, o, axes, size, variant, ancient, compact) {
     const shoulder = local(o,axes,size*x*.30,size*y*.24,size*(.98 + .11*Math.sin(i*2.1)));
     const end = local(o,axes,size*x*.70,size*y*.57,size*(1.37 + .15*Math.cos(i*2.1)));
     limb(mesh,[local(o,axes,0,0,size*.61),shoulder,end],[size*.16,size*.105,size*.044],bark,5);
-    lobe(mesh,end,axes,size*(.56+.08*Math.cos(i)),size*.47,size*.30,tint(i),i+.3,ancient ? .10 : 0);
+    lobe(mesh,end,axes,size*(.56+.08*Math.cos(i)),size*.47,size*.30,tint(i),i+.3);
     if (!compact) {
       lobe(mesh,local(end,axes,x*.24*size,y*.18*size,.07*size),axes,size*.35,size*.30,size*.19,
         tint(i+1),i+.64);
     }
   }
   lobe(mesh,local(o,axes,-.12*size,.15*size,1.62*size),axes,.57*size,.51*size,.40*size,
-    tint(1),variant+.2,ancient ? .10 : 0);
+    tint(1),variant+.2);
 }

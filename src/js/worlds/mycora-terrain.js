@@ -1,5 +1,5 @@
 import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
-import { watershedColor, watershedHeight } from './mycora-watersheds.js?v=mycora-20261229b';
+import { streamBank, watershedColor, watershedHeight } from './mycora-watersheds.js?v=mycora-20261229c';
 import { blend, clamp, distance, dot, frameAt, mix, scale, smooth } from '../math.js?v=mycora-20261229b';
 import { crown, lake, mycoraDirection, mycoraRadius, regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229b';
 
@@ -12,15 +12,15 @@ const meters = (a,b) => distance(a,b,mycoraRadius);
 
 // Long landforms give the stretches between the six landmarks their own profiles.
 const landforms = [
-  { at: [28,-8], size: [6.3,3.8], rise: 1.55, stone: [.64,.56,.37] },
-  { at: [-45,41], size: [4.5,6.4], rise: -1.14, stone: [.35,.44,.30] },
+  { at: [28,-8], size: [8,4.8], rise: 2.18, stone: [.64,.56,.37] },
+  { at: [-45,41], size: [5.8,7.8], rise: -1.76, stone: [.35,.44,.30] },
   { at: [108,40], size: [6.6,3.4], rise: 1.43, stone: [.43,.56,.50] },
-  { at: [155,-36], size: [7.2,3.7], rise: 2.44, stone: [.52,.53,.44] },
-  { at: [-119,-62], size: [5.8,3.6], rise: -1.19, stone: [.34,.40,.48] },
+  { at: [155,-36], size: [8.8,4.5], rise: 3.18, stone: [.52,.53,.44] },
+  { at: [-119,-62], size: [7.4,4.2], rise: -1.88, stone: [.34,.40,.48] },
   { at: [-130,49], size: [5.5,3.3], rise: 2.7, stone: [.53,.46,.43] },
-  { at: [99,-34], size: [8.6,4.6], rise: 3.35, stone: [.43,.49,.53] },
+  { at: [99,-34], size: [9.1,5.1], rise: 3.63, stone: [.43,.49,.53] },
   { at: [158,15], size: [4.4,7.5], rise: 3.08, stone: [.44,.46,.46] },
-  { at: [-57,-17], size: [5.6,8.1], rise: 2.48, stone: [.38,.44,.48] },
+  { at: [-57,-17], size: [6.7,9.3], rise: 2.97, stone: [.38,.44,.48] },
   { at: [12,-48], size: [7.5,4.1], rise: 2.72, stone: [.58,.48,.40] },
   { at: [68,61], size: [8.5,5.9], rise: 2.61, stone: [.46,.55,.48] }
 ].map(({at, ...feature}) => ({...feature, frame: frameAt(mycoraDirection(...at))}));
@@ -105,7 +105,7 @@ export function mycoraHeight(n, road) {
     const edge = landformEdge(n,feature);
     const crest = 1-smooth(.16,1.12,edge);
     const ledge = 1-smooth(.53,.86,edge);
-    height += feature.rise * mix(crest,crest*.73+ledge*.27,smooth(.55,1.90,road));
+    height += feature.rise * mix(crest,crest*.59+ledge*.41,smooth(.55,1.90,road));
   }
   if (dot(n,azure) > .79) {
     const [east,north] = coordinates(n,azureFrame);
@@ -125,6 +125,7 @@ export function mycoraHeight(n, road) {
     height = softenPool(n,height,tarn);
   }
   height = watershedHeight(n,height);
+  height -= .32*streamBank(n)*smooth(.30,1.45,road);
   height += .45*(1-smooth(.28,2.05,meters(n,crown)));
   const clearing = meters(n,sites['M06-clearing']);
   height = mix(height,.14,1-smooth(.30,1.75,clearing));
@@ -162,6 +163,7 @@ export function mycoraColor(n, road, variation) {
       1-smooth(.035,.16,Math.abs(summit-.81)));
     result = blend(result,bankStone,faces*.90*(1-path));
   }
+  result = blend(result,[.27,.44,.37],streamBank(n)*.58*(1-path));
   const landing = 1-smooth(1.47,2.37,meters(n,sites['M01-landing']));
   return scale(blend(result,[.60,.63,.35],landing*.84),variation);
 }

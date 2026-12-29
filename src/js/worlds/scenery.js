@@ -1,10 +1,10 @@
-import { decorateMycora } from './mycora.js?v=mycora-20261229b';
+import { decorateMycora } from './mycora.js?v=mycora-20261229c';
 import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js?v=mycora-20261229b';
-import { shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229b';
+import { shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229c';
 import { riftDirection, riftTrack } from './rift.js?v=mycora-20261229b';
-import { decorateLumora } from './lumora.js?v=mycora-20261229b';
-import { decorateVexora } from './vexora.js?v=mycora-20261229b';
+import { decorateLumora } from './lumora.js?v=mycora-20261229c';
+import { decorateVexora } from './vexora.js?v=mycora-20261229c';
 
 function landingMarkers(scene) {
   const n = scene.landing;
