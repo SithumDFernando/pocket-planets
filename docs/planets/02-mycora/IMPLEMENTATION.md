@@ -1,4 +1,14 @@
-# Mycora geographical prototype V1
+# Mycora radius 25 landscape pass
+
+Mycora now has a **25-unit radius**, with the existing explorer scale and 4.9-unit-per-second walking speed. Normal play opens at **2.35×** zoom for readable terrain and character framing. Fit returns to a whole-planet view. The six biome anchors and the eight spore indices carry forward. The landing site, Sedge and Wisp sit near the starting bearing, and the launch approach reaches the ship interaction at walking distance.
+
+The extra space holds a rolling meadow ridge, an Elderwood hollow, the Azure banks, a second highland ridge, a broad fold in Sporewood, and a shoulder above Heartgrove. Rock bands follow these landforms. A canopy loop and a southern ridge path branch from the main walking circuit. Azure Basin and the highland watershed use a wider local footprint, including the shore path and crossing. Authored groves and more ground cover frame the routes, with simpler canopies on scattered trees.
+
+The final world uses 286,537 solid triangles and 3,204 static shadow triangles. The 120 Hz controller cleared all eleven routes with the parked ship and colliders enabled. The steepest sampled rise/run was 1.32. A continuous run collected all eight spores, refueled, and arrived on Aethron in 84.43 simulated seconds. A version 1 save with three collected spores resumed on clear ground with the pickup mask intact. Generated scene data for the other five worlds matched the previous baseline. Physical phone performance remains unmeasured.
+
+The original 10-unit prototype and its captures are documented below.
+
+## Original Mycora geographical prototype V1
 
 Mycora has five major regions on one continuous exterior. Heartgrove is a smaller destination on the outer edge of Elderwood. The prototype keeps the original **10-unit radius**, **4.9 units per second** walking speed and radial surface movement. The default player view opens at **1.22×** zoom. Fit shows the whole world and the eye button unlocks free orbit.
 

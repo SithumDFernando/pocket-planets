@@ -1,10 +1,10 @@
 import { addMycoraMotes } from './mycora-motion.js?v=mycora-20261229a';
-import { add, blend, cross, distance, frameAt, local, mix, random, RADIUS, scale, smooth, sub,
+import { add, blend, cross, distance, frameAt, local, mix, random, scale, smooth, sub,
   tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229a';
 import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229a';
 import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229a';
-import { azurePoint, bridge, elderArchApproach, highlandPoint, lake, offsetFrom, pinkCaps,
-  regions, regionWeights, sites, spring, tarn } from './mycora-layout.js?v=mycora-20261229a';
+import { azurePoint, bridge, elderArchApproach, highlandPoint, lake, meadowPoint, mycoraDirection, mycoraRadius, offsetFrom, pinkCaps,
+  regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229a';
 import { inletProfile, inletX } from './mycora-terrain.js?v=mycora-20261229a';
 import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229a';
 
@@ -13,17 +13,19 @@ const glow = [1,.70,.36];
 const water = [.14,.71,.72];
 const foam = [.63,.94,.88];
 
+const meters = (a,b) => distance(a,b,mycoraRadius);
+
 const above = (scene,n,lift) => scale(n,groundRadius(n,scene)+lift);
 
-function tree(scene,n,size,variant,ancient = false) {
+function tree(scene,n,size,variant,ancient = false, compact = false) {
   const o = surface(n,scene), axes = frameAt(n), {mesh} = scene;
   const p = (x,y,z) => local(o,axes,x*size,y*size,z*size);
   limb(mesh,[p(0,0,-.17),p(-.09,.03,.27),p(-.025,.02,.67),p(.13,-.03,1.35)],
     [size*.29,size*.21,size*.16,size*.061],bark,7);
-  treeCrown(mesh,o,axes,size,variant,ancient);
+  treeCrown(mesh,o,axes,size,variant,ancient,compact);
   scene.obstacles.push({ n, size: size*.26 });
   shadow(scene.shadows,n,size*1.03,size*.77,ancient ? .49 : .39,[.20,-.26],scene);
-  const count = ancient ? 8 : 5;
+  const count = ancient ? 8 : compact ? 3 : 5;
   for (let i=0; i<count; i++) {
     const angle = TAU*(i+.28)/count+variant*.86;
     const ray = (reach, twist) => offsetFrom(n,size*reach*Math.cos(angle+twist),size*reach*Math.sin(angle+twist));
@@ -47,7 +49,7 @@ function arch(scene,n,heading,flower) {
   for (let i=0; i<=8; i++) {
     const a = i*Math.PI/8;
     const w = Math.cos(a)*(flower ? 1.32 : 1.41);
-    const ray = unit(local(scale(n,RADIUS),[across,along,n],w,.13*Math.sin(2*a),0));
+    const ray = unit(local(scale(n,mycoraRadius),[across,along,n],w,.13*Math.sin(2*a),0));
     nodes.push(above(scene,ray,2.12*Math.sin(a)-.06));
     if (i === 0 || i === 8) scene.obstacles.push({n: ray,size: .20});
   }
@@ -80,7 +82,7 @@ function radialWater(scene,pool,point,sides,rings) {
   const pos = (r,i,lift = 0) => {
     const angle = i*TAU/sides;
     const stretch = r/rings*(1+.05*Math.sin(3*angle)+.02*Math.cos(5*angle));
-    return scale(point(width*stretch*Math.cos(angle),length*stretch*Math.sin(angle)),RADIUS+level+lift);
+    return scale(point(width*stretch*Math.cos(angle),length*stretch*Math.sin(angle)),mycoraRadius+level+lift);
   };
   for (let r=1; r<=rings; r++) {
     for (let i=0; i<sides; i++) {
@@ -100,7 +102,7 @@ function ribbon(scene, stations) {
   const samples = stations.flatMap(([n,width,level],i) => {
     if (i === stations.length-1) return [[n,width,level]];
     const [end,nextWidth,nextLevel] = stations[i+1];
-    const steps = Math.ceil(distance(n,end)/.115);
+    const steps = Math.ceil(meters(n,end)/.115);
     return Array.from({ length: steps }, (_,j) => {
       const t = j/steps;
       return [unit(blend(n,end,t)),mix(width,nextWidth,t),
@@ -111,9 +113,9 @@ function ribbon(scene, stations) {
     const along = tangent(sub(samples[Math.min(samples.length-1,i+1)][0],samples[Math.max(0,i-1)][0]),n);
     const across = unit(cross(along,n));
     return [-1,-.37,.34,1].map(band => {
-      const ray = unit(add(scale(n,RADIUS),scale(across,width*band)));
-      const height = level ?? groundRadius(ray,scene)-RADIUS+.034;
-      return scale(ray,RADIUS+height);
+      const ray = unit(add(scale(n,mycoraRadius),scale(across,width*band)));
+      const height = level ?? groundRadius(ray,scene)-mycoraRadius+.034;
+      return scale(ray,mycoraRadius+height);
     });
   });
   for (let i=1; i<rows.length; i++) {
@@ -130,7 +132,7 @@ function ribbon(scene, stations) {
 }
 
 function lily(scene,n,size,variant) {
-  const o = scale(n,RADIUS+lake.level+.038), axes = frameAt(n);
+  const o = scale(n,mycoraRadius+lake.level+.038), axes = frameAt(n);
   const tint = leafTints[variant%2];
   const angle = i => variant*.81 + (i/11*TAU)*.92;
   const point = i => local(o,axes,Math.cos(angle(i))*size,Math.sin(angle(i))*size*.85,0);
@@ -142,9 +144,9 @@ function lily(scene,n,size,variant) {
 
 function shore(scene) {
   radialWater(scene,lake,azurePoint,36,10);
-  radialWater(scene,spring,(x,y) => offsetFrom(spring.n,x,y),16,4);
-  radialWater(scene,tarn,(x,y) => offsetFrom(tarn.n,x,y),18,4);
-  ribbon(scene,inletProfile.map(([y,z,width]) => [azurePoint(inletX(y),y),width,z]));
+  radialWater(scene,spring,(x,y) => offsetFrom(spring.n,x*watershedScale,y*watershedScale),16,4);
+  radialWater(scene,tarn,(x,y) => offsetFrom(tarn.n,x*watershedScale,y*watershedScale),18,4);
+  ribbon(scene,inletProfile.map(([y,z,width]) => [azurePoint(inletX(y),y),width*1.15,z]));
   const outflow = [[.18,-1.62,.12],[.12,-1.21,.16],[.06,-.84,.20],[.01,-.36,.18],[.01,.24,.20],
     [.01,.66,.19],[-.25,.83,.21],[-.55,1.03,.23,.84],[-.85,1.25,.30,.37],[-1.23,1.39,.30,.311]];
   ribbon(scene,outflow.map(([x,y,width,z]) => [highlandPoint(x,y),width,z]));
@@ -153,7 +155,7 @@ function shore(scene) {
     [.47,.13,.64],[.96,.28,.30],[1.36,.14,.42],[1.68,-.54,.24],[-.44,-1.12,.25],[.23,-1.29,.33]];
   for (const [i,[x,y,size]] of pads.entries()) lily(scene,azurePoint(x,y),size,i);
   // The deeper center is reserved for aquatic gameplay. Its shallow fringe is walkable.
-  scene.obstacles.push({n: lake.n,size: 1.61});
+  scene.obstacles.push({n: lake.n,size: 1.61*watershedScale});
   for (const [i,[x,y,s]] of [[-2.9,-.93,.46],[-2.47,-1.65,.47],[-1.76,-2.12,.70],
     [-1.24,-2.49,.50],[-.20,-2.9,.58],[.47,-2.51,.57],[1.52,-2.60,.86],
     [1.72,-2.01,.66],[2.28,-1.73,.73],[2.71,-1.03,.55],[3.06,.57,.50],[1.85,1.87,.46],
@@ -179,7 +181,7 @@ function rootCrossing(scene) {
     const side = unit(cross(tangent(sub(end,start),n),n));
     const swell = .72+.36*Math.sin(Math.PI*t);
     return [-.48,-.26,.04,.28,.46].map(width => {
-      const ray = unit(add(scale(n,RADIUS),scale(side,width*swell + .07*Math.sin(TAU*t))));
+      const ray = unit(add(scale(n,mycoraRadius),scale(side,width*swell + .07*Math.sin(TAU*t))));
       return above(scene,ray,.032 + .055*Math.sin(Math.PI*t)*(1-Math.abs(width)));
     });
   });
@@ -204,14 +206,14 @@ function scatter(scene) {
   const rng = random(scene.spec.seed+815);
   const reservations = [UP,scene.guide.n,scene.resident.n,...Object.values(sites),...scene.loot.map(({n}) => n)];
   const clear = (n,size,rim = .90) => trailDistance(n,scene) > rim+size*.23 &&
-    distance(n,scene.landing) > 2.43 + size*.29 &&
-    reservations.every(p => distance(n,p) > (p === sites['M06-ancient-tree'] ? 1.55 : .65) + size*.30) &&
-    scene.obstacles.every(prop => distance(n,prop.n) > prop.size + size*.58) &&
-    [lake,spring,tarn].every(pool => distance(n,pool.n) > pool.width+.22);
-  const decorate = (n,kind,size,i) => {
+    meters(n,scene.landing) > 2.43 + size*.29 &&
+    reservations.every(p => meters(n,p) > (p === sites['M06-ancient-tree'] ? 1.55 : .65) + size*.30) &&
+    scene.obstacles.every(prop => meters(n,prop.n) > prop.size + size*.58) &&
+    [lake,spring,tarn].every(pool => meters(n,pool.n) > pool.width*watershedScale+.22);
+  const decorate = (n,kind,size,i,compact = false) => {
     const o = surface(n,scene), axes = frameAt(n), {mesh} = scene;
     switch (kind) {
-      case 'tree': tree(scene,n,size,i); break;
+      case 'tree': tree(scene,n,size,i,false,compact); break;
       case 'mushroom':
         mushroom(mesh,o,axes,size,i);
         if (size > .79) {
@@ -240,10 +242,18 @@ function scatter(scene) {
     [2.58,-2.5,1.18],[2.88,-1.87,.89],[2.55,-1.39,.93],[-.4,-3.62,.98],[-.91,-3.95,.86]]);
   grove(heart,'flower',[[-2.6,1.5,.55],[-2.26,1.1,.37],[-2,.9,.45],[1.63,-1.8,.43],
     [1.97,-1.6,.31],[2.2,-1.3,.53],[-1.8,-.71,.42],[-2.13,-.80,.33],[2.32,1.3,.51],[2.56,1.16,.40]]);
-  grove(regions[0].n,'flower',[[-3.18,1.2,1.06],[-3.79,1.48,.81],[1.78,3.2,.96],
+  grove(meadowPoint(0,0),'flower',[[-3.18,1.2,1.06],[-3.79,1.48,.81],[1.78,3.2,.96],
     [3.07,1.76,1.06],[4.02,2.06,.72],[-3.1,-.4,.65],[-.38,-3.27,1.05],[.10,-3.47,.69],[3.85,-3.67,.84]]);
-  for (let i=0; i<530; i++) {
-    const y = 1-2*(i+.5)/530;
+  grove(mycoraDirection(-53,38),'tree',[[-3,.2,1.6],[-1.7,1.1,1.33],[1.02,2.0,1.45],
+    [2.5,.2,1.36],[1.6,-2.0,1.25],[-.8,-2.8,1.42]]);
+  grove(mycoraDirection(-91,-58),'mushroom',[[-3,.5,1.52],[-2,1.9,.78],[-1.2,-1.45,1.05],
+    [2.4,-.65,1.4],[1.58,.98,.89],[3.1,1.65,1.28]]);
+  grove(mycoraDirection(139,-9),'rock',[[-2.1,1.85,1.5],[-1.4,2.2,1],[1.4,1.98,1.2],
+    [2.35,-.15,1.35],[2.61,.81,.97]]);
+  grove(mycoraDirection(24,14),'flower',[[-2,-1.6,1.2],[-1.2,-1.1,.75],[1.7,1.05,1.13],[2.32,1.47,.86]]);
+  const sampleCount = 1390;
+  for (let i=0; i<sampleCount; i++) {
+    const y = 1-2*(i+.5)/sampleCount;
     const angle = i*2.399963 + rng()*.41;
     const ring = Math.sqrt(1-y*y);
     const n = [ring*Math.cos(angle),y,ring*Math.sin(angle)];
@@ -262,12 +272,12 @@ function scatter(scene) {
     let kind = family[Math.floor(rng()*family.length)];
     // Clear sight lines on the path and keep tall growth in coherent clusters.
     const glade = Math.sin(n[0]*13+n[2]*5)*Math.cos(n[1]*10-n[2]*7);
-    if (kind === 'tree' && glade < .11) kind = 'fern';
+    if (kind === 'tree' && glade < .22) kind = 'leaves';
     const size = kind === 'tree' ? .98+rng()*.53 : kind === 'mushroom' && glade>.13 ? .83+rng()*.58 : .31+rng()*.44;
     if (!clear(n,size,kind === 'tree' ? 1.16 : .65)) continue;
-    decorate(n,kind,size,i%12);
+    decorate(n,kind,size,i%12,true);
     if (kind !== 'flower' && kind !== 'mushroom') continue;
-    for (let j=0; j<3; j++) {
+    for (let j=0; j<2; j++) {
       const a = j*2.4+angle;
       const neighbor = offsetFrom(n,Math.cos(a)*(.32+j*.15),Math.sin(a)*(.32+j*.15));
       const small = .18+rng()*.23;
@@ -284,7 +294,7 @@ export function decorateMycora(scene) {
     mushroom(scene.mesh,surface(n,scene),frameAt(n),.78+i*.14,i,[.98,.43,.65]);
     scene.obstacles.push({n,size:.18});
   }
-  tree(scene,sites['M06-ancient-tree'],2.04,1,true);
+  tree(scene,sites['M06-ancient-tree'],2.66,1,true);
   shore(scene);
   rootCrossing(scene);
   scatter(scene);
