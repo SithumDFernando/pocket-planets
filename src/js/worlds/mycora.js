@@ -1,7 +1,7 @@
 import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
 import { grovePalettes, groveTree, lanternPlant, rosette, sculptedLeaf, trapPlant } from '../geometry/mycora-flora.js?v=mycora-20261229e';
 import { shoreScale, streamBank, waterLinks, watershedInlet, watershedPoint, watersheds } from './mycora-watersheds.js?v=mycora-20261229c';
-import { addMycoraMotes, addWaterGlints, addWindPlant } from './mycora-motion.js?v=mycora-20261229f';
+import { addMycoraMotes, addWaterGlints, addWindPlant } from './mycora-motion.js?v=mycora-20261229g';
 import { add, blend, cross, distance, dot, frameAt, local, mix, random, scale, smooth, sub,
   tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229b';

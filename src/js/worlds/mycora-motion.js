@@ -72,18 +72,19 @@ function drawWindPlant(mesh,glows,plant,view,time,reduced) {
 function drawHeartgrove(glows,heart,view,time,reduced) {
   const {n,crown,veins,companions=[]} = heart;
   const facing = dot(n,view.depth);
-  if (facing < -.27) return;
-  const visibility = smooth(-.27,.21,facing);
+  const visibility = facing < -.27 ? 0 : smooth(-.27,.21,facing);
   const breath = reduced ? .90 : .86+.14*Math.sin(time*1.55);
-  pickupGlow(glows,add(crown,scale(view.depth,.75)),4.95,[1,.27,.53],visibility*.56*breath,view);
-  pickupGlow(glows,add(crown,scale(view.depth,1.10)),2.65,[1,.48,.28],visibility*.35*breath,view);
-  for (const [i,vein] of veins.entries()) {
-    const last = vein.length-1;
-    const t = reduced ? last*.63 : ((time*.46+i*.207)%1)*last;
-    const j = Math.floor(t);
-    const point = blend(vein[j],vein[j+1],t-j);
-    const clear = add(point,add(scale(n,.12),scale(view.depth,.16)));
-    pickupGlow(glows,clear,.82,[1,.57,.20],visibility*.49,view);
+  if (visibility > 0) {
+    pickupGlow(glows,add(crown,scale(view.depth,.75)),4.95,[1,.27,.53],visibility*.56*breath,view);
+    pickupGlow(glows,add(crown,scale(view.depth,1.10)),2.65,[1,.48,.28],visibility*.35*breath,view);
+    for (const [i,vein] of veins.entries()) {
+      const last = vein.length-1;
+      const t = reduced ? last*.63 : ((time*.46+i*.207)%1)*last;
+      const j = Math.floor(t);
+      const point = blend(vein[j],vein[j+1],t-j);
+      const clear = add(point,add(scale(n,.12),scale(view.depth,.16)));
+      pickupGlow(glows,clear,.82,[1,.57,.20],visibility*.49,view);
+    }
   }
   // The two neighboring pink crowns echo the landmark's aura at a lower
   // intensity, so the grove reads as a living cluster without hiding its path.
@@ -92,8 +93,8 @@ function drawHeartgrove(glows,heart,view,time,reduced) {
     if (facing < -.27) continue;
     const visible = smooth(-.27,.21,facing);
     const pulse = reduced ? .90 : .86+.14*Math.sin(time*1.55+i*1.7+.8);
-    pickupGlow(glows,add(tree.crown,scale(view.depth,.42)),2.45,tree.tint,visible*.30*pulse,view);
-    pickupGlow(glows,add(tree.crown,scale(view.depth,.72)),1.28,[1,.40,.42],visible*.20*pulse,view);
+    pickupGlow(glows,add(tree.crown,scale(view.depth,.42)),3.55,tree.tint,visible*.53*pulse,view);
+    pickupGlow(glows,add(tree.crown,scale(view.depth,.72)),1.85,[1,.40,.42],visible*.35*pulse,view);
     for (const [j,root] of tree.roots.entries()) {
       const point = root[root.length-1];
       const shimmer = reduced ? .30 : .22+.12*(.5+.5*Math.sin(time*1.2+i*1.8+j*1.3));
