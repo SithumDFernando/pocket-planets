@@ -1,7 +1,7 @@
 import { add, cross, frameAt, local, scale, sub, tangent, unit } from '../math.js?v=mycora-20261229b';
 import { beam, box, hull, pointed, tier } from './mesh.js?v=mycora-20261229b';
 import { boulderFaces, boulderPoints } from './vexora-boulder.js?v=mycora-20261229b';
-import { shadow, surface } from '../worlds/terrain.js?v=mycora-20261229c';
+import { shadow, surface } from '../worlds/terrain.js?v=mycora-20261229e';
 
 const iron = [.29,.35,.36];
 const zinc = [.42,.49,.48];

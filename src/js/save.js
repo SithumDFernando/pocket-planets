@@ -1,5 +1,5 @@
 import { clamp, frameAt, local, scale, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
-import { clearSurface, newPlayer } from './player.js?v=mycora-20261229c';
+import { clearSurface, newPlayer } from './player.js?v=mycora-20261229e';
 import { shipLocation, worlds } from './worlds/definitions.js?v=mycora-20261229b';
 import { weatherPhase, WEATHER_CYCLE } from './worlds/rift.js?v=mycora-20261229b';
 

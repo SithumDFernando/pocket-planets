@@ -1,8 +1,9 @@
-import { add, blend, dot, frameAt, local, random, scale, smooth, TAU, unit } from '../math.js?v=mycora-20261229b';
-import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
-import { leafTints, limb } from '../geometry/mycora.js?v=mycora-20261229d';
+import { add, blend, dot, frameAt, local, random, scale, smooth, sub, TAU, unit } from '../math.js?v=mycora-20261229b';
+import { COMPONENTS, outward, pointed, staticMeshBuilder, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
+import { pickupGlow } from '../geometry/actors.js?v=mycora-20261229e';
+import { leafTints, limb } from '../geometry/mycora.js?v=mycora-20261229e';
 import { offsetFrom, sites } from './mycora-layout.js?v=mycora-20261229b';
-import { surface } from './terrain.js?v=mycora-20261229c';
+import { surface } from './terrain.js?v=mycora-20261229e';
 
 const waterLight = [.57,.94,.88];
 
@@ -11,7 +12,7 @@ export function addMycoraMotes(scene) {
   scene.motes = [];
   for (const [site, count, tint, span] of [
     ['M05-clearing',16,[.49,.91,1],4.1],
-    ['M06-clearing',10,[1,.65,.77],2.9],
+    ['M06-clearing',19,[1,.63,.36],3.7],
     ['M01-flower-arch',14,[1,.80,.38],3.1],
     ['M02-root-arch',9,[.74,.94,.52],2.25]
   ]) {
@@ -20,8 +21,69 @@ export function addMycoraMotes(scene) {
       const reach = Math.sqrt(rng())*span;
       const n = offsetFrom(sites[site],Math.cos(angle)*reach,Math.sin(angle)*reach);
       scene.motes.push({ n, ground: surface(n,scene), axes: frameAt(n), tint,
-        height: .38+rng()*1.25, phase: rng()*TAU, size: .028+rng()*.041 });
+        height: .38+rng()*1.25, phase: rng()*TAU, size: .033+rng()*.075 });
     }
+  }
+}
+
+// Bake the decorative stem and crown once, then bend vertices by their distance
+// from the fixed base. Colliders and surrounding foliage stay in the static batch.
+export function addWindPlant(scene,n,origin,height,amplitude,build) {
+  const builder = staticMeshBuilder();
+  const light = build(builder);
+  const vertices = builder.finish();
+  const response = new Float32Array(vertices.length/COMPONENTS);
+  const axes = frameAt(n);
+  let radius = 0;
+  for (let i=0; i<vertices.length; i+=COMPONENTS) {
+    const relative = sub(vertices.subarray(i,i+3),origin);
+    radius = Math.max(radius,Math.hypot(...relative));
+    response[i/COMPONENTS] = height
+      ? smooth(0,height,dot(relative,n))
+      : Math.min(1.15,Math.hypot(dot(relative,axes[0]),dot(relative,axes[1])));
+  }
+  scene.mycoraMotion.wind.push({n,axes,origin,height,amplitude,light,vertices,response,
+    extent:radius*(1+amplitude)+1.2});
+}
+
+function drawWindPlant(mesh,glows,plant,view,time,reduced) {
+  const {n,axes,origin,height,amplitude,light,vertices,response} = plant;
+  const phase = n[0]*5 + n[1]*2.3;
+  const t = time*1.74 + phase;
+  const gust = reduced ? 0 : amplitude*(Math.sin(t)+.28*Math.sin(t*.51-phase));
+  const drift = reduced ? 0 : amplitude*.39*Math.cos(t*.86+phase);
+  const [x,y] = axes;
+  const shift = add(scale(x,gust),scale(y,drift));
+  // A mounted flower pivots its petals about the branch without moving its center.
+  const lift = height ? [0,0,0] : scale(n,gust*.91);
+  for (let i=0; i<vertices.length; i+=COMPONENTS) {
+    const px = vertices[i], py = vertices[i+1], pz = vertices[i+2];
+    const weight = response[i/COMPONENTS];
+    const edge = height ? 0 : (px-origin[0])*x[0]+(py-origin[1])*x[1]+(pz-origin[2])*x[2];
+    mesh.push(px+shift[0]*weight+lift[0]*edge,py+shift[1]*weight+lift[1]*edge,pz+shift[2]*weight+lift[2]*edge,
+      vertices[i+3],vertices[i+4],vertices[i+5],vertices[i+6],vertices[i+7],vertices[i+8],vertices[i+9],vertices[i+10]);
+  }
+  if (light) {
+    const tip = add(light.at,scale(shift,smooth(0,height,dot(sub(light.at,origin),n))));
+    pickupGlow(glows,add(tip,scale(view.depth,.11)),light.radius,light.tint,.34,view);
+  }
+}
+
+function drawHeartgrove(glows,heart,view,time,reduced) {
+  const {n,crown,veins} = heart;
+  const facing = dot(n,view.depth);
+  if (facing < -.27) return;
+  const visibility = smooth(-.27,.21,facing);
+  const breath = reduced ? .90 : .86+.14*Math.sin(time*1.55);
+  pickupGlow(glows,add(crown,scale(view.depth,.75)),4.95,[1,.27,.53],visibility*.56*breath,view);
+  pickupGlow(glows,add(crown,scale(view.depth,1.10)),2.65,[1,.48,.28],visibility*.35*breath,view);
+  for (const [i,vein] of veins.entries()) {
+    const last = vein.length-1;
+    const t = reduced ? last*.63 : ((time*.46+i*.207)%1)*last;
+    const j = Math.floor(t);
+    const point = blend(vein[j],vein[j+1],t-j);
+    const clear = add(point,add(scale(n,.12),scale(view.depth,.16)));
+    pickupGlow(glows,clear,.82,[1,.57,.20],visibility*.49,view);
   }
 }
 
@@ -77,14 +139,14 @@ function drawFoam(mesh, {origin,axes,width}, time, reduced) {
 
 function drawFlower(mesh, {o,axes,phase,size,tint}, time, reduced) {
   const breeze = reduced ? 0 : Math.sin(time*1.38+phase)+.31*Math.sin(time*2.2+phase);
-  const tip = local(o,axes,size*(.18+.14*breeze),size*.14,size*.93);
-  const elbow = local(o,axes,size*(.08+.05*breeze),size*.05,size*.47);
+  const tip = local(o,axes,size*(.15+.37*breeze),size*(.14+.09*breeze),size*1.17);
+  const elbow = local(o,axes,size*(.08+.14*breeze),size*.05,size*.54);
   limb(mesh,[o,elbow,tip],[size*.033,size*.025,size*.017],leafTints[2],4);
   for (let i=0; i<5; i++) {
     const a = i*TAU/5+phase;
     const p = (r,w,h) => local(tip,axes,size*(r*Math.cos(a)-w*Math.sin(a)),
       size*(r*Math.sin(a)+w*Math.cos(a)),size*h);
-    const left = p(.29,-.09,.06), right = p(.29,.09,.06), edge = p(.45,0,.14);
+    const left = p(.32,-.14,.07), right = p(.32,.14,.07), edge = p(.56,0,.18);
     outward(mesh,tip,left,edge,[0,0,0],tint,1,.24);
     outward(mesh,tip,edge,right,[0,0,0],scale(tint,.80),1,.24);
   }
@@ -95,7 +157,7 @@ function drawReeds(mesh, {o,axes,phase}, time, reduced) {
   const breeze = reduced ? 0 : Math.sin(time*1.58+phase);
   for (let i=0; i<5; i++) {
     const a = local(o,axes,(i-2)*.079,.07*Math.sin(i*4),0);
-    const tip = local(a,axes,.075*Math.cos(i*4)+breeze*(.080+i*.013),.035,.39+.15*Math.sin(i*8)**2);
+    const tip = local(a,axes,.075*Math.cos(i*4)+breeze*(.17+i*.023),.085*breeze,.57+.17*Math.sin(i*8)**2);
     limb(mesh,[a,tip],[.023,.013],leafTints[i%3],4);
     if (i%2) pointed(mesh,tip,axes,.046,-.09,.087,[.88,.58,.26],.18,5);
   }
@@ -116,8 +178,21 @@ function drawMotes(mesh, motes, view, time) {
   }
 }
 
+function windPlantVisible(plant,view) {
+  if (dot(plant.n,view.depth) < -.10) return false;
+  if (!view.bounds) return true;
+  const [left,right,bottom,top] = view.bounds;
+  const x = dot(plant.origin,view.right), y = dot(plant.origin,view.up);
+  const r = plant.extent;
+  return x+r >= left && x-r <= right && y+r >= bottom && y-r <= top;
+}
+
 export function drawMycoraMotion(solid,glow,scene,view,time,reduced) {
-  const {water,foam,reeds,flowers,gills} = scene.mycoraMotion;
+  const {water,foam,reeds,flowers,gills,wind,heart} = scene.mycoraMotion;
+  drawHeartgrove(glow,heart,view,time,reduced);
+  for (const plant of wind) {
+    if (windPlantVisible(plant,view)) drawWindPlant(solid,glow,plant,view,time,reduced);
+  }
   if (!reduced) {
     for (const course of water) {
       if (dot(course.n,view.depth) > .16) drawWaterGlints(glow,course,time);

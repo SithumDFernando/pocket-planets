@@ -1,4 +1,4 @@
-import { mycoraColor, mycoraHeight } from './mycora-terrain.js?v=mycora-20261229c';
+import { mycoraColor, mycoraHeight } from './mycora-terrain.js?v=mycora-20261229e';
 import { regionalColor, regionalHeight } from './lumora-regions.js?v=mycora-20261229b';
 import { drainageWeight } from './vexora-drainage.js?v=mycora-20261229b';
 import { impactBowl, ridgeHeight } from './vexora-relief.js?v=mycora-20261229b';

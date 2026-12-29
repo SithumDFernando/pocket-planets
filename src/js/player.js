@@ -2,7 +2,7 @@ import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, su
 import { HULL_RADIUS } from './geometry/ship.js?v=mycora-20261229b';
 import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js?v=mycora-20261229b';
 import { riftCrossing, riftIsOpen } from './worlds/rift.js?v=mycora-20261229b';
-import { groundRadius, surface } from './worlds/terrain.js?v=mycora-20261229c';
+import { groundRadius, surface } from './worlds/terrain.js?v=mycora-20261229e';
 
 export const FOOTPRINT_LIFE = 2.6;
 const WALK_SPEED = 4.9;

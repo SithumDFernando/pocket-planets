@@ -16,6 +16,7 @@ const ring = (sides, rotate = 0) => Array.from({length: sides}, (_, i) => {
 // A continuous faceted taper shared by branches, stems, roots and arch ribs.
 export function limb(mesh, points, radii, tint, sides = 5, unlit = 0) {
   const outline = ring(sides,.2);
+  const facetTones = [.85,.96,1.13,1.03,.91,1.05,1.09];
   const frames = points.map((point,i) => {
     const axis = unit(sub(points[Math.min(points.length-1,i+1)], points[Math.max(0,i-1)]));
     return frameAt(axis);
@@ -26,7 +27,7 @@ export function limb(mesh, points, radii, tint, sides = 5, unlit = 0) {
     const center = blend(points[i-1],points[i],.5);
     for (let j=0; j<sides; j++) {
       const k = (j+1)%sides;
-      const color = scale(tint,[.85,.96,1.13,1.03,.91,1.05,1.09][j%sides]);
+      const color = scale(tint,facetTones[j%facetTones.length]);
       outward(mesh,rows[i-1][j],rows[i-1][k],rows[i][k],center,color,1,unlit);
       outward(mesh,rows[i-1][j],rows[i][k],rows[i][j],center,color,1,unlit);
     }

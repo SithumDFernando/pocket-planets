@@ -1,6 +1,6 @@
 import { add, blend, frameAt, local, scale, TAU, unit } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from './mesh.js?v=mycora-20261229b';
-import { bark, leaves, limb, lobe } from './mycora.js?v=mycora-20261229d';
+import { bark, leaves, limb, lobe } from './mycora.js?v=mycora-20261229e';
 
 export const grovePalettes = {
   bloom: { leaf: [.49,.73,.19], tips: [.92,.86,.27], light: [1,.53,.42] },
@@ -8,6 +8,7 @@ export const grovePalettes = {
   fern: { leaf: [.17,.52,.30], tips: [.54,.78,.28], light: [.57,1,.46] },
   water: { leaf: [.14,.50,.43], tips: [.29,.82,.60], light: [.39,1,.90] },
   spore: { leaf: [.32,.26,.56], tips: [.64,.46,.84], light: [.63,.55,1] },
+  heart: { leaf: [.75,.28,.52], tips: [1,.66,.79], light: [1,.42,.62] },
   petal: { leaf: [.48,.27,.40], tips: [.95,.57,.72], light: [1,.63,.81] }
 };
 
@@ -68,12 +69,13 @@ export function lanternPlant(mesh,o,axes,size,variant,palette) {
 export function groveTree(mesh,o,axes,size,variant,form,palette) {
   const p = (x,y,z) => local(o,axes,x*size,y*size,z*size);
   const twist = variant*.71;
-  const wood = blend(bark,palette.leaf,.18);
+  const heart = form === 'heart';
+  const wood = blend(bark,palette.leaf,heart ? .10 : .18);
   const stem = p(.25,-.08,.93);
   const crown = p(form === 'fan' ? .65 : -.12,.05,1.51);
   const trunk = [p(0,0,-.13),p(-.14,.09,.37),p(.07,-.09,.69),stem,crown];
   limb(mesh,trunk,[.23,.20,.14,.11,.056].map(r=>r*size),wood,8);
-  if (form === 'twist') {
+  if (form === 'twist' || heart) {
     const braid = Array.from({length: 10}, (_,i) => {
       const t = i/9, a = twist+t*TAU*1.06;
       return p(Math.cos(a)*(.27-t*.14)+.12*Math.sin(t*4),Math.sin(a)*(.27-t*.14),t*1.4-.03);
@@ -101,14 +103,14 @@ export function groveTree(mesh,o,axes,size,variant,form,palette) {
       sculptedLeaf(mesh,tip,axes,angle,size*.65,.26,.16,.30,tint,palette.tips,.06);
     } else {
       const crownTip = local(tip,axes,0,0,size*.09);
-      lobe(mesh,crownTip,axes,size*.43,size*.34,size*.21,tint,index,0,7);
-      if (Math.sin(index*4+twist) > .3) {
+      lobe(mesh,crownTip,axes,size*(heart ? .51 : .43),size*(heart ? .44 : .34),size*(heart ? .28 : .21),tint,index,heart ? .33 : 0,7);
+      if (heart || Math.sin(index*4+twist) > .3) {
         const upper = local(crownTip,axes,-size*.10,size*.07,size*.22);
-        lobe(mesh,upper,axes,size*.26,size*.22,size*.15,blend(tint,palette.tips,.34),index+.4,0,6);
+        lobe(mesh,upper,axes,size*.26,size*.22,size*.15,blend(tint,palette.tips,.34),index+.4,heart ? .42 : 0,6);
       }
     }
   }
-  const count = form === 'fan' ? 4 : 5;
+  const count = form === 'fan' ? 4 : heart ? 6 : 5;
   for (let i=0; i<count; i++) {
     const angle = twist+TAU*i/count;
     const spread = form === 'fan' ? .55+.17*Math.cos(angle-twist) : .54;

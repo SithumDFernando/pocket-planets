@@ -164,6 +164,9 @@ export function mycoraColor(n, road, variation) {
     result = blend(result,bankStone,faces*.90*(1-path));
   }
   result = blend(result,[.27,.44,.37],streamBank(n)*.58*(1-path));
+  const heartwood = meters(n,sites['M06-ancient-tree']);
+  const petalMoss = blend([.31,.28,.37],[.53,.37,.43],clamp(dapple,0,1));
+  result = blend(result,petalMoss,(1-smooth(2.0,6.4,heartwood))*.73*(1-path*.82));
   const landing = 1-smooth(1.47,2.37,meters(n,sites['M01-landing']));
   return scale(blend(result,[.60,.63,.35],landing*.84),variation);
 }

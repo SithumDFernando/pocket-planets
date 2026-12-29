@@ -3,10 +3,10 @@ import {
   antennaTower, atSite, bench, brokenSpacecraft, dryPlant, dryTree, factory, fence, frontHouse,
   garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, retainingWall, roadsideSign, rock,
   salvageCrane, salvageEngine, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tankBattery, timberGate, tireStack, waterTower, workbench, wreck, yardTrough
-} from '../geometry/vexora.js?v=mycora-20261229c';
-import { clearSurface } from '../player.js?v=mycora-20261229c';
+} from '../geometry/vexora.js?v=mycora-20261229e';
+import { clearSurface } from '../player.js?v=mycora-20261229e';
 import { outward } from '../geometry/mesh.js?v=mycora-20261229b';
-import { groundRadius, trailDistance } from './terrain.js?v=mycora-20261229c';
+import { groundRadius, trailDistance } from './terrain.js?v=mycora-20261229e';
 import { drainage } from './vexora-drainage.js?v=mycora-20261229b';
 import { districtPoint, districts, landmarks, npcSites, outcrops, vexoraDirection, villageHouses } from './vexora-layout.js?v=mycora-20261229b';
 

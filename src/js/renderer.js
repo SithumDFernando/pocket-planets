@@ -1,12 +1,12 @@
-import { drawMycoraMotion } from './worlds/mycora-motion.js?v=mycora-20261229d';
+import { drawMycoraMotion } from './worlds/mycora-motion.js?v=mycora-20261229e';
 import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
-import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229c';
+import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229e';
 import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=mycora-20261229b';
 import { appendModel, appendShip } from './geometry/ship.js?v=mycora-20261229b';
-import { FOOTPRINT_LIFE } from './player.js?v=mycora-20261229c';
-import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229d';
+import { FOOTPRINT_LIFE } from './player.js?v=mycora-20261229e';
+import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229e';
 import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
-import { shadow, surface } from './worlds/terrain.js?v=mycora-20261229c';
+import { shadow, surface } from './worlds/terrain.js?v=mycora-20261229e';
 
 const neutralTint = [1,1,1];
 const transitSky = { sky: ['#25374b','#121e34','#090e1e'] };
@@ -233,6 +233,8 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     view.depth = depth;
     view.right = right;
     view.up = up;
+    view.bounds = [-centerX/pixelsPerUnit,(view.width-centerX)/pixelsPerUnit,
+      (centerY-view.height)/pixelsPerUnit,centerY/pixelsPerUnit];
     const uniforms = gpu.uniforms;
     gl.uniform3fv(uniforms.Right, right);
     gl.uniform3fv(uniforms.Up, up);
@@ -414,6 +416,9 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     drawGuide(scene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawResident(scene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawRift(scene, animatedMesh, animatedGlows, view, clock.time);
+    if (scene.mycoraMotion) {
+      drawMycoraMotion(animatedMesh,animatedGlows,scene,view,clock.time,reducedMotion.matches);
+    }
     const shade = .54 / (1 + altitude * .6);
     shadow(animatedShadows, site, 1.52 + altitude * .10, 1.45 + altitude * .09, shade, [.12,-.15], scene);
     drawBatches(scene);
