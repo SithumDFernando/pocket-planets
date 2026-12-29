@@ -1,7 +1,7 @@
 import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
 import { grovePalettes, groveTree, lanternPlant, rosette, sculptedLeaf, trapPlant } from '../geometry/mycora-flora.js?v=mycora-20261229e';
 import { shoreScale, streamBank, waterLinks, watershedInlet, watershedPoint, watersheds } from './mycora-watersheds.js?v=mycora-20261229c';
-import { addMycoraMotes, addWaterGlints, addWindPlant } from './mycora-motion.js?v=mycora-20261229e';
+import { addMycoraMotes, addWaterGlints, addWindPlant } from './mycora-motion.js?v=mycora-20261229f';
 import { add, blend, cross, distance, dot, frameAt, local, mix, random, scale, smooth, sub,
   tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
@@ -45,7 +45,8 @@ function tree(scene,n,size,variant,ancient = false, compact = false) {
       addWindPlant(scene,n,o,size*1.84,.57,plant => {
         groveTree(plant,o,axes,size,variant,'heart',palette);
       });
-      scene.mycoraMotion.heart = {n,crown:p(0,0,1.74),veins:[]};
+      if (!scene.mycoraMotion.heart) scene.mycoraMotion.heart = {n,crown:p(0,0,1.74),veins:[],companions:[]};
+      else scene.mycoraMotion.heart.companions.push({n,crown:p(0,0,1.74),tint:[1,.48,.68],roots:[]});
     } else groveTree(mesh,o,axes,size,variant,'twist',palette);
   } else {
     limb(mesh,[p(0,0,-.17),p(-.09,.03,.27),p(-.025,.02,.67),p(.13,-.03,1.35)],
@@ -76,7 +77,8 @@ function tree(scene,n,size,variant,ancient = false, compact = false) {
           limb(mesh,[vein[j+1],fork],[.032,.010],glow,4,.93);
         }
       } else limb(mesh,vein,[.068,.052,.025],glow,5,.94);
-      scene.mycoraMotion.heart.veins.push(vein);
+      if (ancient) scene.mycoraMotion.heart.veins.push(vein);
+      else scene.mycoraMotion.heart.companions.at(-1)?.roots.push(root);
       const rise = p(.15*Math.cos(angle),.15*Math.sin(angle),.70);
       limb(mesh,[vein[0],rise,p(.17*Math.cos(angle)+.03,.12*Math.sin(angle),1.03)],
         [.060,.042,.016],glow,5,.94);
@@ -607,6 +609,9 @@ export function decorateMycora(scene) {
     scene.obstacles.push({n,size:.18});
   }
   tree(scene,sites['M06-ancient-tree'],2.66,1,true);
+  for (const [i,offset] of [[-2.55,1.65],[2.45,1.45]]) {
+    tree(scene,offsetFrom(sites['M06-ancient-tree'],offset,1.2),1.34+i*.08,12+i,true);
+  }
   shore(scene);
   rootCrossing(scene);
   decorateWatersheds(scene);

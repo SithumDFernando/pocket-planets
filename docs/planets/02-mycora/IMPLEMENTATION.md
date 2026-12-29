@@ -2,7 +2,7 @@
 
 Wind now moves the big Bloomfields arch flower, selected lantern plants, and a handful of canopy trees, including the Heartgrove tree. The meadow flowers and basin reeds bend farther. Baked low-poly plant meshes deform more toward their tips, with their roots and the walkable surface fixed. Plants outside the visible camera area are skipped.
 
-Heartgrove has a richer pink crown, mauve moss underfoot, and thicker golden veins along all eight roots. A soft rose and amber halo breathes around the crown while smaller lights travel along the roots. Reduced motion holds the plants at rest and keeps the aura and root light steady.
+Heartgrove has a richer pink crown, mauve moss underfoot, and thicker golden veins along all eight roots. A soft rose and amber halo breathes around the crown while smaller lights travel along the roots. Two neighboring pink trees now carry softer rose auras and subtle root lights, framing the landmark while keeping the central tree visually dominant. Reduced motion holds the plants at rest and keeps the aura and root light steady.
 
 The static solid batch contains 410,681 triangles. The full environmental motion pass peaked at 9,475 triangles across sampled bearings and times before viewport culling. In the sampled Bloomfields poses, animated vertices moved up to 1.72 surface units. Reduced-motion poses were time-independent. The 120 Hz checks cleared all eleven routes in both directions, recovered an existing version 1 save, and finished the eight-spore run through Aethron. The other five planets matched the prior scene hashes. Physical-phone performance remains unmeasured.
 

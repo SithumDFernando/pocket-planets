@@ -1,4 +1,4 @@
-import { drawMycoraMotion } from './worlds/mycora-motion.js?v=mycora-20261229e';
+import { drawMycoraMotion } from './worlds/mycora-motion.js?v=mycora-20261229f';
 import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
 import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229e';
 import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=mycora-20261229b';
