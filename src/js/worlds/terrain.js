@@ -1,11 +1,11 @@
-import { mycoraColor, mycoraHeight } from './mycora-terrain.js?v=lumora-20261227b';
-import { regionalColor, regionalHeight } from './lumora-regions.js?v=lumora-20261227b';
-import { drainageWeight } from './vexora-drainage.js?v=lumora-20261227b';
-import { impactBowl, ridgeHeight } from './vexora-relief.js?v=lumora-20261227b';
-import { districts, regionMaterials, regionScore, vexoraDirection } from './vexora-layout.js?v=lumora-20261227b';
-import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js?v=lumora-20261227b';
-import { outward, triangle } from '../geometry/mesh.js?v=lumora-20261227b';
-import { riftTrack } from './rift.js?v=lumora-20261227b';
+import { mycoraColor, mycoraHeight } from './mycora-terrain.js?v=mycora-20261229a';
+import { regionalColor, regionalHeight } from './lumora-regions.js?v=mycora-20261229a';
+import { drainageWeight } from './vexora-drainage.js?v=mycora-20261229a';
+import { impactBowl, ridgeHeight } from './vexora-relief.js?v=mycora-20261229a';
+import { districts, regionMaterials, regionScore, vexoraDirection } from './vexora-layout.js?v=mycora-20261229a';
+import { add, bearing, blend, clamp, cross, distance, dot, frameAt, local, mix, random, RADIUS, scale, smooth, sub, TAU, unit } from '../math.js?v=mycora-20261229a';
+import { outward, triangle } from '../geometry/mesh.js?v=mycora-20261229a';
+import { riftTrack } from './rift.js?v=mycora-20261229a';
 
 const GRID = 36;
 

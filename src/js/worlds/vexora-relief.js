@@ -1,5 +1,5 @@
-import { clamp, dot, mix, smooth, sub } from '../math.js?v=lumora-20261227b';
-import { districtFrame, districtOffsets, districts, vexoraDirection } from './vexora-layout.js?v=lumora-20261227b';
+import { clamp, dot, mix, smooth, sub } from '../math.js?v=mycora-20261229a';
+import { districtFrame, districtOffsets, districts, vexoraDirection } from './vexora-layout.js?v=mycora-20261229a';
 
 // Each spine joins shoulders, summits and low saddles in surface coordinates.
 const spines = [

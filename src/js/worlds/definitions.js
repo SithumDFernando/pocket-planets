@@ -1,6 +1,6 @@
-import { mycora, mycoraDetails } from './mycora-layout.js?v=lumora-20261227b';
-import { lumora, lumoraDetails } from './lumora-layout.js?v=lumora-20261227b';
-import { vexora, vexoraDetails } from './vexora-layout.js?v=lumora-20261227b';
+import { mycora, mycoraDetails } from './mycora-layout.js?v=mycora-20261229a';
+import { lumora, lumoraDetails } from './lumora-layout.js?v=mycora-20261229a';
+import { vexora, vexoraDetails } from './vexora-layout.js?v=mycora-20261229a';
 
 // Each destination owns its routes, terrain profile, props and collectibles.
 export const worlds = [

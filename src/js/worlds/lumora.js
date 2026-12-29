@@ -1,15 +1,15 @@
 import {
   backRidge, farMeadow, farmMill, globePoint, lighthouseSite, orchard, outerPasture, regionRay,
   regions, southMeadow, woodlandGlade
-} from './lumora-regions.js?v=lumora-20261227b';
-import { cross, distance, frameAt, local, random, scale, tangent, TAU, unit } from '../math.js?v=lumora-20261227b';
-import { beam, box, cream, hull, lens, outward, tier, triangle } from '../geometry/mesh.js?v=lumora-20261227b';
-import { appendModel } from '../geometry/ship.js?v=lumora-20261227b';
-import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=lumora-20261227b';
+} from './lumora-regions.js?v=mycora-20261229a';
+import { cross, distance, frameAt, local, random, scale, tangent, TAU, unit } from '../math.js?v=mycora-20261229a';
+import { beam, box, cream, hull, lens, outward, tier, triangle } from '../geometry/mesh.js?v=mycora-20261229a';
+import { appendModel } from '../geometry/ship.js?v=mycora-20261229a';
+import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229a';
 import {
   farmShed, gardenBeds, greenhouseApproach, greenhouseScale, lumoraDirection as direction,
   lumoraHomes, lumoraPond, lumoraSites
-} from './lumora-layout.js?v=lumora-20261227b';
+} from './lumora-layout.js?v=mycora-20261229a';
 
 const stone = [.91,.74,.51];
 const wood = [.53,.32,.23];

@@ -1,5 +1,5 @@
-import { blend, clamp, distance, dot, frameAt, mix, RADIUS, scale, smooth } from '../math.js?v=lumora-20261227b';
-import { crown, lake, regions, regionWeights, sites, spring, tarn } from './mycora-layout.js?v=lumora-20261227b';
+import { blend, clamp, distance, dot, frameAt, mix, RADIUS, scale, smooth } from '../math.js?v=mycora-20261229a';
+import { crown, lake, regions, regionWeights, sites, spring, tarn } from './mycora-layout.js?v=mycora-20261229a';
 
 const bankStone = [.49,.51,.49];
 const [azure, highlands] = regions.slice(2,4).map(region => region.n);

@@ -1,4 +1,4 @@
-import { clamp, damp, mix } from './math.js?v=lumora-20261227b';
+import { clamp, damp, mix } from './math.js?v=mycora-20261229a';
 
 export function createInput({ game, pad, knob, fit, inArchive, surfaceZoomLimit, stopPlayer, pointerBlocked, keyboardBlocked, onAction, onViewRotate }) {
   const directionKeys = new Map([

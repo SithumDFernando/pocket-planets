@@ -1,7 +1,7 @@
-import { dot, frameAt, local, random, scale, TAU } from '../math.js?v=lumora-20261227b';
-import { triangle } from '../geometry/mesh.js?v=lumora-20261227b';
-import { offsetFrom, sites } from './mycora-layout.js?v=lumora-20261227b';
-import { surface } from './terrain.js?v=lumora-20261227b';
+import { dot, frameAt, local, random, scale, TAU } from '../math.js?v=mycora-20261229a';
+import { triangle } from '../geometry/mesh.js?v=mycora-20261229a';
+import { offsetFrom, sites } from './mycora-layout.js?v=mycora-20261229a';
+import { surface } from './terrain.js?v=mycora-20261229a';
 
 export function addMycoraMotes(scene) {
   const rng = random(scene.spec.seed+408);

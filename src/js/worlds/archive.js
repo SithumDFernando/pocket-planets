@@ -1,5 +1,5 @@
-import { add, blend, cross, local, random, RIGHT, scale, smooth, TAU, unit } from '../math.js?v=lumora-20261227b';
-import { beam, bevel, box, MODEL_AXES, outward, pointed, tier } from '../geometry/mesh.js?v=lumora-20261227b';
+import { add, blend, cross, local, random, RIGHT, scale, smooth, TAU, unit } from '../math.js?v=mycora-20261229a';
+import { beam, bevel, box, MODEL_AXES, outward, pointed, tier } from '../geometry/mesh.js?v=mycora-20261229a';
 
 const ARCHIVE_CELL = .68;
 const archiveRows = [

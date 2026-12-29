@@ -1,4 +1,4 @@
-import { bearing, dot, frameAt, local, RADIUS, scale, smooth, unit } from '../math.js?v=lumora-20261227b';
+import { bearing, dot, frameAt, local, RADIUS, scale, smooth, unit } from '../math.js?v=mycora-20261229a';
 
 const radians = Math.PI / 180;
 export function mycoraDirection(longitude, latitude) {

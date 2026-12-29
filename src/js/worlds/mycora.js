@@ -1,12 +1,12 @@
-import { addMycoraMotes } from './mycora-motion.js?v=lumora-20261227b';
+import { addMycoraMotes } from './mycora-motion.js?v=mycora-20261229a';
 import { add, blend, cross, distance, frameAt, local, mix, random, RADIUS, scale, smooth, sub,
-  tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
-import { outward, pointed, triangle } from '../geometry/mesh.js?v=lumora-20261227b';
-import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=lumora-20261227b';
+  tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229a';
+import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229a';
+import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229a';
 import { azurePoint, bridge, elderArchApproach, highlandPoint, lake, offsetFrom, pinkCaps,
-  regions, regionWeights, sites, spring, tarn } from './mycora-layout.js?v=lumora-20261227b';
-import { inletProfile, inletX } from './mycora-terrain.js?v=lumora-20261227b';
-import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=lumora-20261227b';
+  regions, regionWeights, sites, spring, tarn } from './mycora-layout.js?v=mycora-20261229a';
+import { inletProfile, inletX } from './mycora-terrain.js?v=mycora-20261229a';
+import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229a';
 
 const [, forest, , highlands, fungi, heart] = regions.map(region => region.n);
 const glow = [1,.70,.36];

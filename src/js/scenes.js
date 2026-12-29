@@ -1,11 +1,11 @@
-import { bearing, cross, distance, dot, frameAt, smooth, TAU } from './math.js?v=lumora-20261227b';
-import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=lumora-20261227b';
-import { restoreWorldState, worldSaveState } from './save.js?v=lumora-20261227b';
-import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=lumora-20261227b';
-import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=lumora-20261227b';
-import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=lumora-20261227b';
-import { decorate } from './worlds/scenery.js?v=lumora-20261227b';
-import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=lumora-20261227b';
+import { bearing, cross, distance, dot, frameAt, smooth, TAU } from './math.js?v=mycora-20261229a';
+import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=mycora-20261229a';
+import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229a';
+import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229a';
+import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=mycora-20261229a';
+import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=mycora-20261229a';
+import { decorate } from './worlds/scenery.js?v=mycora-20261229a';
+import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229a';
 
 export const DEPART_END = 1.82;
 export const CRUISE_END = 3.44;

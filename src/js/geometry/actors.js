@@ -1,10 +1,10 @@
-import { lumoraDetails } from '../worlds/lumora-layout.js?v=lumora-20261227b';
-import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
-import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js?v=lumora-20261227b';
-import { appendModel } from './ship.js?v=lumora-20261227b';
-import { groundRadius, shadow, surface } from '../worlds/terrain.js?v=lumora-20261227b';
-import { riftDirection, riftIsOpen } from '../worlds/rift.js?v=lumora-20261227b';
-import { COUPLER, CROWN_SPORE, worlds } from '../worlds/definitions.js?v=lumora-20261227b';
+import { lumoraDetails } from '../worlds/lumora-layout.js?v=mycora-20261229a';
+import { add, blend, cross, distance, dot, frameAt, local, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229a';
+import { amber, beam, bevel, box, cream, hull, lens, mint, MODEL_AXES, navy, pointed, tier, triangle } from './mesh.js?v=mycora-20261229a';
+import { appendModel } from './ship.js?v=mycora-20261229a';
+import { groundRadius, shadow, surface } from '../worlds/terrain.js?v=mycora-20261229a';
+import { riftDirection, riftIsOpen } from '../worlds/rift.js?v=mycora-20261229a';
+import { COUPLER, CROWN_SPORE, worlds } from '../worlds/definitions.js?v=mycora-20261229a';
 
 export function drawRift(scene, mesh, glows, view, time) {
   const { rift } = scene;
