@@ -20,7 +20,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     const details = worldDetails[spec.id];
     const direction = spec.direction || (position => bearing(...position));
     const scene = {
-      feature: makeTerrainFeature(details.terrain, direction),
+      feature: details.terrain ? makeTerrainFeature(details.terrain, direction) : null,
       landmark: direction(details.landmark),
       scanner: false, scanEnds: 0, gateAligned: false, home: false,
       archive: details.archiveEntrance ? { n: direction(details.archiveEntrance), clue: false, restored: false } : null,

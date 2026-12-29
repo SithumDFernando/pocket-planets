@@ -1,3 +1,4 @@
+import { decorateMycora } from './mycora.js?v=lumora-20261227b';
 import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js?v=lumora-20261227b';
 import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js?v=lumora-20261227b';
 import { shadow, surface, trailDistance } from './terrain.js?v=lumora-20261227b';
@@ -29,21 +30,6 @@ function place(scene, n, radius, shade, opacity = .42) {
   if (radius) scene.obstacles.push({ n, size: radius });
   if (shade) shadow(scene.shadows, n, shade, shade * .8, opacity, [.07,-.1], scene);
   return [surface(n, scene), frameAt(n)];
-}
-
-function fungus(scene, n, size, tone = 0, capTint) {
-  const [origin, axes] = place(scene, n, size > .7 ? size * .22 : 0, size * .81);
-  const caps = [[.87,.52,.38],[.65,.39,.66],[.80,.72,.40]];
-  const cap = capTint || caps[tone % caps.length];
-  const mesh = scene.mesh;
-  tier(mesh, origin, axes, -.16, size * .99, size * .19, size * .105, 6, [.62,.66,.48], .09 * size);
-  tier(mesh, origin, axes, size * .78, size * 1.01, size * .32, size * .71, 8, [.72,.63,.48]);
-  tier(mesh, origin, axes, size * 1.014, size * 1.28, size * .72, size * .52, 8, cap);
-  tier(mesh, origin, axes, size * 1.282, size * 1.40, size * .516, size * .15, 8, blend(cap, cream, .23));
-  for (const [x,y] of [[-.36,.10],[.18,.30],[.31,-.22]]) {
-    box(mesh, origin, axes, x*size, y*size, 1.32*size, .09*size, .09*size, .06*size,
-      blend(cap, cream, .6), .16);
-  }
 }
 
 const templeStone = [.73,.63,.46];
@@ -124,27 +110,6 @@ function anomaly(scene, n, size, variant) {
   }
 }
 
-function canopyHouse(scene) {
-  const mesh = scene.mesh;
-  const [origin, axes] = place(scene, scene.landmark, 1.04, 1.37);
-  const bark = [.37,.28,.25];
-  const straw = [.69,.55,.37];
-  const roof = [.31,.66,.61];
-  const p = (x,y,z) => local(origin,axes,x,y,z);
-  for (const x of [-.59,.59]) {
-    for (const y of [-.46,.46]) {
-      beam(mesh,p(x*1.13,y*1.13,-.14),p(x,y,.80),.15,bark);
-    }
-  }
-  box(mesh, origin, axes, 0,0,.48,1.60,1.32,.17,straw);
-  box(mesh, origin, axes, 0,.06,.89,1.27,.98,.75,straw);
-  box(mesh, origin, axes, 0,-.45,.82,.39,.08,.56,bark);
-  tier(mesh, origin, axes, 1.15,1.47,.57,.96,8,[.61,.50,.39]);
-  tier(mesh, origin, axes, 1.47,1.82,.96,.45,8,roof);
-  tier(mesh, origin, axes, 1.82,1.92,.45,.10,8,[.48,.81,.69]);
-  for (let i=0; i<3; i++) box(mesh, origin, axes, 0,-.73-.16*i,.35-.12*i,.53,.20,.08,bark);
-}
-
 function archiveTemple(scene) {
   const mesh = scene.mesh;
   const [origin, axes] = place(scene, scene.landmark, 1.34, 1.45);
@@ -217,13 +182,11 @@ function fractureGate(scene) {
 }
 
 const buildLandmark = {
-  mycora: canopyHouse, aethron: archiveTemple,
+  aethron: archiveTemple,
   cryon: weatherStation, nexaris: fractureGate
 };
 
 const habitats = {
-  mycora: { model: fungus, anchors: [[[5.05,-4.45],1.45],[[5.98,-5.25],.90],
-    [[-5.25,-6.45],1.25],[[-2.8,-8,5],1.02],[[5.5,-8,-4],1.43]] },
   aethron: { model: ruin, scatter: 53, anchors: [[[-2.45,-5.05],1.04],[[2.6,-4.9],1.05],[[-2.6,-6.6],.89],
     [[2.4,-7.1],.95],[[-4.5,-3.7],1.30],[[4.7,-7.8,4],1.20]] },
   cryon: { model: crystalGarden, anchors: [[[-4.4,-4.45],1.46],[[2.25,-4.65],1.38],
@@ -239,6 +202,10 @@ export function decorate(scene) {
     return;
   }
   const { id, seed } = scene.spec;
+  if (id === 'mycora') {
+    decorateMycora(scene);
+    return;
+  }
   if (id === 'lumora') {
     decorateLumora(scene);
     return;
@@ -247,12 +214,6 @@ export function decorate(scene) {
   if (scene.archive) buildArchiveEntrance(scene);
   if (scene.landing) landingMarkers(scene);
   if (scene.rift) addRiftCrossing(scene);
-  if (scene.guide) {
-    const pink = [.91,.47,.63];
-    fungus(scene, bearing(-4.66,-3.24), 1.57, 0, pink);
-    fungus(scene, bearing(-2.10,-3.74), 1.30, 0, pink);
-    scene.obstacles.push({ n: scene.guide.n, size: .37 });
-  }
   const { model, anchors, scatter = 90 } = habitats[id];
   for (const [i, [position, size]] of anchors.entries()) {
     const n = bearing(...position);

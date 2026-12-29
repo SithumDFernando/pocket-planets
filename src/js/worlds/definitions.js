@@ -1,23 +1,11 @@
+import { mycora, mycoraDetails } from './mycora-layout.js?v=lumora-20261227b';
 import { lumora, lumoraDetails } from './lumora-layout.js?v=lumora-20261227b';
 import { vexora, vexoraDetails } from './vexora-layout.js?v=lumora-20261227b';
 
 // Each destination owns its routes, terrain profile, props and collectibles.
 export const worlds = [
   vexora,
-  {
-    id: 'mycora', name: 'Mycora', label: 'Living forest', resource: 'Spores', pickup: 'Spore collected',
-    seed: 1573, phase: -.9, relief: 1.22, swatch: '#3c916a',
-    sky: ['#21483e','#112b2c','#0b1720'], glow: '#5ab78c',
-    palette: [[.23,.45,.34],[.41,.67,.43],[.12,.36,.38],[.40,.62,.44],[.66,.77,.46]],
-    basin: [-2,-11,0], landing: [2.95,-2.15], disembark: [1.35,-.90], guide: [-1.02,-1.32],
-    hills: [[[-5,-4],1.25,4],[[6,-2],1.28,4],[[4,-7,-6],1.32,5],
-      [[-6,6,0],1.55,5],[[0,4,-9],1.1,4.9]],
-    shelves: [[[2.2,-5.6],.95,.93,3.8],[[-6,-6,-5],.76,.78,3.7],[[-3.22,-6.1],1.52,.92,4.05]],
-    routes: [[[0,0],[.7,-2.2],[2.2,-5.6],[5.7,-7,4],[4,-10,-1],[1,-8,-7],[-6,-6,-5],[-8,-2,1]],
-      [[.7,-2.2],[-1.55,-2.55],[-3.38,-3.35],[-3.85,-4.8],[-3.22,-6.1],[-3,-7.55,6],[-5,-9,3]]],
-    finds: [[.65,-2.1],[-3.18,-6.28],[2.2,-5.6],[-3.53,-4.35],[5.75,-7.12,4],
-      [4.12,-9.8,-1],[1,-8,-7],[-6,-6,-5]]
-  },
+  mycora,
   {
     id: 'aethron', name: 'Aethron', label: 'Ancient ruins', resource: 'Relics', pickup: 'Relic collected',
     seed: 3071, phase: 1.8, relief: .78, swatch: '#d4a66d',
@@ -63,13 +51,7 @@ export const worlds = [
 
 export const worldDetails = {
   vexora: vexoraDetails,
-  mycora: {
-    terrain: ['hollow', [2.8,-10.3,3.35], 4.5, 3.95, .45],
-    landmark: [5.15,-5.8,9.8],
-    resident: { name: 'Wisp', at: [4.8,.65], observe: true, lines: [
-      'A lantern beetle drifts out of the leaf shade. Its wings brighten in short, quiet pulses.'
-    ] }
-  },
+  mycora: mycoraDetails,
   aethron: {
     terrain: ['mesa', [3.55,-7.5,6.95], 4.2, 3.75, -.24],
     landmark: [4.8,-5.2,9.5], archiveEntrance: [3.37,-7.75,9.35],

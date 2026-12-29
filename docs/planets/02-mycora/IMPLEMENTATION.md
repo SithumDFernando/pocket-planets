@@ -1,0 +1,64 @@
+# Mycora geographical prototype V1
+
+Mycora has five major regions on one continuous exterior. Heartgrove is a smaller destination on the outer edge of Elderwood. The prototype keeps the original **10-unit radius**, **4.9 units per second** walking speed and radial surface movement. The default player view opens at **1.22×** zoom. Fit shows the whole world and the eye button unlocks free orbit.
+
+## Geography
+
+Longitude starts at the original spawn bearing and increases toward +X. Latitude increases toward +Y. Shares are the strongest material weight over 30,000 equal-area samples and are rounded independently. Transition zones blend from the neighboring palettes.
+
+| Region | Longitude, latitude | Surface share | Built landmarks and routes |
+| --- | --- | ---: | --- |
+| M01 Bloomfields | 0°, −9° | 18.1% | A rolling open meadow with a graded ship apron, a branching pale footpath, a large flower arch and the two pink caps below the crown spore. |
+| M02 Elderwood | −70°, 30° | 17.0% | Exposed root systems and layered green canopies frame a walk through the root arch to an encounter clearing. The south branch goes to Sporewood. |
+| M03 Azure Basin | 76°, 23° | 19.1% | A shallow-edged turquoise lake and rock-studded shore path wrap around lily pads and reeds. A raised spring feeds a stepped inlet into the lake. |
+| M04 Verdant Highlands | 154°, −12° | 22.1% | Moss shelves rise toward an overlook. The main route crosses a low, terrain-backed root causeway, takes a switchback onto the overlook or skirts the ridge toward the lake. A short runnel ends in a tarn. |
+| M05 Sporewood | −100°, −46° | 18.0% | Violet and cyan brackets and toadstools line a winding southern trail and a smaller clearing. A forest connector closes a second walking loop. |
+| M06 Heartgrove | −119°, 32° | 5.8% | A pink-canopied tree with golden veins and exposed roots overlooks a flower-edged clearing on the way from Elderwood toward the Highlands. |
+
+[Layout data](../../../src/js/worlds/mycora-layout.js) owns the anchors, routes, pickup bearings, and stable landmark and clearing IDs. The terrain profiles use authored basins, a raised crown-spore approach, and softened grades where paths cut across the highland terraces. Rendered terrain and character footing use the same cube-sphere triangles. The bridge is a broad root laid across a terrain saddle, with its ends and walking surface following the ground. Water is radially aligned and the deep center of the main lake uses the existing obstacle system.
+
+## Playable scope
+
+Sedge, Wisp and the eight-spore goal are retained. The pickup bearings spread across the surface, and the existing save-mask order and crown-spore index remain compatible with version 1 saves. The landing site is retained and the disembark point is slightly farther from the hull for a clear arrival. The same ship interactions refuel Mycora’s ship and continue to Aethron. Explore worlds supports a direct sightseeing visit. Begin a journey through Vexora to bring the ship to Mycora.
+
+The encounter, lake shore, overlook, fungal clearing, Heartgrove clearing and landing all have stable positions for future content. Final creatures, NPC behavior, puzzles, Lumin Sap, story sequences, dialogue and audio are deferred. The pools and streams have static surfaces and stylized foam, with no swimming simulation. The root crossing is terrain-backed and does not offer a second walking level below it.
+
+## Runtime and playtest
+
+Mycora uses the native WebGL solid and contact-shadow batches. Static plant and water geometry uses material and unlit vertex colors. The terrain contains **49,152 triangles**. Sparse motes share the existing glow pass and are disabled in reduced-motion mode. See the [asset manifest](ASSET_MANIFEST.md).
+
+The generated solid batch contains **139,609 triangles**, including terrain, plus **1,080 static contact-shadow triangles**. The dynamic motes add at most 128 triangles to the existing glow batch. The five other planets' generated terrain, meshes, shadows, pickup data and collision data match the latest-main baseline at `8c50400`. Physical-device performance remains unmeasured.
+
+The routes below were sampled at roughly 0.085-unit intervals and driven end to end using the 120 Hz movement controller with the parked ship and colliders present. Timings are at full input, including acceleration and waypoint turns. Every route centerline was clear, and the highest sampled rise/run was **1.21**, below the controller's **1.42** limit.
+
+| Route | Time |
+| --- | ---: |
+| Meadow and flower arch to Elderwood | 3.72 s |
+| Elderwood to Heartgrove | 1.96 s |
+| Heartgrove to Highlands across the root crossing | 6.24 s |
+| Highland switchback to the overlook | 2.19 s |
+| Highland saddle to Azure Basin along the shore | 6.61 s |
+| Shore to Bloomfields | 3.57 s |
+| Bloomfields via Sporewood to the Highlands | 7.91 s |
+| Sporewood to Elderwood | 3.38 s |
+| Meadow fork to the ship interaction zone | 0.44 s |
+
+The continuous fixed-step run spoke to Sedge, collected eight spores, refueled at the ship and completed the flight to Aethron in **43.42 simulated seconds**. A version 1 save with three pickup bits and a position inside the new lake collider resumed at a clear bearing with its mask intact.
+
+A fresh portrait Chromium session passed Explore worlds, keyboard movement, touch joystick, two-finger pinch, Fit, and a full touch orbit with no player movement in free view. The picker opened each of the other five worlds. Continue recovered the legacy lake bearing. A saved 8/8 session passed the touch refuel action, full animated flight and arrival save on Aethron. The session reported no browser console or page errors.
+
+## Portrait captures
+
+Captured at 390 × 844 in Chromium with software WebGL. The regional shots use controlled player bearings and the in-game camera. The overviews show opposing sides of the same sphere with Fit and free view.
+
+| Region | Capture |
+| --- | --- |
+| Bloomfields | [Flower arch and ship clearing](screenshots/v1/01-bloomfields.png) |
+| Elderwood | [Forest path and root arch](screenshots/v1/02-elderwood.png) |
+| Azure Basin | [Lily pads, shoreline and inlet](screenshots/v1/03-azure-basin.png) |
+| Verdant Highlands | [Root crossing and tarn](screenshots/v1/04-verdant-highlands.png) · [Overlook](screenshots/v1/09-highland-overlook.png) |
+| Sporewood | [Fungal trail](screenshots/v1/05-sporewood.png) |
+| Heartgrove | [Ancient tree and flower clearing](screenshots/v1/06-heartgrove.png) |
+| Overviews | [Bloomfields and basin side](screenshots/v1/07-overview-nearside.png) · [Heartgrove and southern trail side](screenshots/v1/08-overview-farside.png) |
+
+At this scale the reference silhouettes read most clearly as the flower gate, stepped lake inlet, layered woodland crowns, violet and cyan caps, and the pink Heartgrove crown. The terrain-backed crossing, short cascades and modest terraces fit the current walking controller. The six supplied concept images were visible in the task conversation, and their original files were unavailable in the workspace.

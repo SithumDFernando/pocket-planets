@@ -1,3 +1,4 @@
+import { drawMycoraMotes } from './worlds/mycora-motion.js?v=lumora-20261227b';
 import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=lumora-20261227b';
 import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=lumora-20261227b';
 import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=lumora-20261227b';
@@ -318,6 +319,9 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     drawGuide(activeScene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawResident(activeScene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawRift(activeScene, animatedMesh, animatedGlows, view, clock.time);
+    if (activeScene.motes && !reducedMotion.matches) {
+      drawMycoraMotes(animatedGlows,activeScene.motes,view,clock.time);
+    }
     const ship = journey.parkedShip();
     if (ship && dot(ship, view.depth) > -.19) {
       appendShip(animatedMesh, surface(ship, activeScene), frameAt(ship), journey.shipStatus !== 'damaged', 0, journey.fueled);

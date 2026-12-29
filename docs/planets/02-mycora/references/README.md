@@ -3,7 +3,7 @@
 Store approved original concept images and maps here by category. Record reference ID, status and source/prompt as images are added. Do not treat references as production assets or copy protected film designs.
 
 ## Mycora concept set V0.1 — 29 December 2026
-Six original AI-generated regional concept images were produced in The Chaos Lab chat using Vexora's screenshot as presentation inspiration. The creator will attach them to Codex. Image files have not been committed by this documentation update.
+Six original AI-generated regional concept images were produced in The Chaos Lab chat using Vexora's screenshot as presentation inspiration. The creator supplied all six images in the Mycora V1 task conversation. The workspace did not expose downloadable image files for archival.
 
 | Reference | Environment |
 |---|---|

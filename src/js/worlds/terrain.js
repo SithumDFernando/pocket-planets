@@ -1,3 +1,4 @@
+import { mycoraColor, mycoraHeight } from './mycora-terrain.js?v=lumora-20261227b';
 import { regionalColor, regionalHeight } from './lumora-regions.js?v=lumora-20261227b';
 import { drainageWeight } from './vexora-drainage.js?v=lumora-20261227b';
 import { impactBowl, ridgeHeight } from './vexora-relief.js?v=lumora-20261227b';
@@ -115,6 +116,7 @@ function plateau(n, center, flatRadius, outerRadius, radius) {
 }
 
 export function landscape(n, scene) {
+  if (scene.spec.id === 'mycora') return mycoraHeight(n, trailDistance(n,scene));
   const { phase, relief, radius = RADIUS } = scene.spec;
   const [x, y, z] = n;
   const wear = (Math.sin(17 * x + 7 * z + phase) * Math.cos(14 * y - 2 * x)
@@ -177,6 +179,7 @@ function vexoraMaterial(n, weather, gully, wear) {
 }
 
 function terrainColor(n, scene, variation) {
+  if (scene.spec.id === 'mycora') return mycoraColor(n, trailDistance(n,scene), variation);
   const [x, y, z] = n;
   const { phase, radius = RADIUS, palette: [soil, sedimentTint, shale, shelf, track] } = scene.spec;
   const road = trailDistance(n, scene);
@@ -231,6 +234,7 @@ export function buildTerrain(scene) {
   const rng = random(scene.spec.seed);
   const { radius = RADIUS, terrainGrid = GRID } = scene.spec;
   const gridWidth = terrainGrid + 1;
+  const blendVertices = scene.impact || scene.spec.id === 'mycora';
   for (const [axis, u, v, sign] of faceAxes) {
     const vertices = [];
     const colors = [];
@@ -242,7 +246,7 @@ export function buildTerrain(scene) {
         p[v] = j / terrainGrid * 2 - 1;
         const n = unit(p);
         vertices.push(scale(n, radius + landscape(n, scene)));
-        if (scene.impact) colors.push(terrainColor(n, scene, 1));
+        if (blendVertices) colors.push(terrainColor(n, scene, 1));
       }
     }
     scene.vertices.push(vertices);
@@ -252,7 +256,7 @@ export function buildTerrain(scene) {
         for (const indices of [[k, k + 1, k + gridWidth + 1], [k, k + gridWidth + 1, k + gridWidth]]) {
           const [p, q, r] = indices.map(index => vertices[index]);
           const variation = scene.impact ? .976 + .048 * rng() : .94 + .12 * rng();
-          const color = scene.impact ? indices.map(index => scale(colors[index], variation))
+          const color = blendVertices ? indices.map(index => scale(colors[index], variation))
             : terrainColor(unit(add(p, add(q, r))), scene, variation);
           outward(scene.mesh, p, q, r, [0, 0, 0], color);
         }
