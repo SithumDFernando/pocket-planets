@@ -134,6 +134,7 @@ export function mushroom(mesh, o, axes, size, variant, customTint) {
       outward(mesh,...spot,neck,blend(gill,tint,.22),1,.71);
     }
   }
+  return {neck,rim:a,tint:gill};
 }
 
 export function treeCrown(mesh, o, axes, size, variant, compact) {

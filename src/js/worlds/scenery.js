@@ -1,4 +1,4 @@
-import { decorateMycora } from './mycora.js?v=mycora-20261229c';
+import { decorateMycora } from './mycora.js?v=mycora-20261229d';
 import { add, bearing, blend, cross, distance, frameAt, local, random, scale, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { beam, bevel, box, cream, hull, outward, tier } from '../geometry/mesh.js?v=mycora-20261229b';
 import { shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229c';

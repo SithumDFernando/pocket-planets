@@ -1,6 +1,6 @@
 import { add, blend, frameAt, local, scale, TAU, unit } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from './mesh.js?v=mycora-20261229b';
-import { bark, leaves, limb, lobe } from './mycora.js?v=mycora-20261229c';
+import { bark, leaves, limb, lobe } from './mycora.js?v=mycora-20261229d';
 
 export const grovePalettes = {
   bloom: { leaf: [.49,.73,.19], tips: [.92,.86,.27], light: [1,.53,.42] },

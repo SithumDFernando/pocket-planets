@@ -1,10 +1,10 @@
-import { drawMycoraMotes } from './worlds/mycora-motion.js?v=mycora-20261229c';
+import { drawMycoraMotion } from './worlds/mycora-motion.js?v=mycora-20261229d';
 import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
 import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229c';
 import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=mycora-20261229b';
 import { appendModel, appendShip } from './geometry/ship.js?v=mycora-20261229b';
 import { FOOTPRINT_LIFE } from './player.js?v=mycora-20261229c';
-import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229c';
+import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229d';
 import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
 import { shadow, surface } from './worlds/terrain.js?v=mycora-20261229c';
 
@@ -319,8 +319,8 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     drawGuide(activeScene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawResident(activeScene, animatedMesh, animatedShadows, view, clock.time, reducedMotion.matches);
     drawRift(activeScene, animatedMesh, animatedGlows, view, clock.time);
-    if (activeScene.motes && !reducedMotion.matches) {
-      drawMycoraMotes(animatedGlows,activeScene.motes,view,clock.time);
+    if (activeScene.mycoraMotion) {
+      drawMycoraMotion(animatedMesh,animatedGlows,activeScene,view,clock.time,reducedMotion.matches);
     }
     for (const light of activeScene.mycoraLights ?? []) {
       if (dot(light.n,view.depth) < .12) continue;

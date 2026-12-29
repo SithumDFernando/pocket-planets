@@ -5,7 +5,7 @@ import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229c'
 import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
 import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=mycora-20261229b';
 import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=mycora-20261229b';
-import { decorate } from './worlds/scenery.js?v=mycora-20261229c';
+import { decorate } from './worlds/scenery.js?v=mycora-20261229d';
 import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229c';
 
 export const DEPART_END = 1.82;

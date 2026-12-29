@@ -1,4 +1,18 @@
-# Mycora open canopy and watershed pass
+# Mycora living forest pass
+
+The Azure spring now sends directional highlights down its cascade into a lighter pool inlet with expanding foam arcs. Moving highlights also trace the other authored streams and tributaries. Small stone beds mark selected shallow fords where trails cross the water. Flow cues are visual and follow the existing water geometry. The surface remains a set of authored ribbons and pools.
+
+Reeds sway at Azure Basin. Bloomfields has small wind-bent flowers and drifting gold pollen, and eleven large Sporewood caps carry a slow pulse on their gills. Elderwood's woven gate now has two grounded ribs connected by curved root spars. Four roots grip rocks at the sides of the existing Highland causeway. A brighter, branching sap vein on the Heartgrove tree faces the clearing. The trail center stays open through the gate and over the causeway.
+
+The effects use the existing solid and additive batches. Reduced-motion mode holds the reeds, flowers and Azure foam in a resting pose and skips the moving water glints, pollen and gill pulses. The ambient pass retains the current eight-spore progression and save format.
+
+The static solid batch contains **420,523 triangles**. The separate motion batch peaked at 1,167 triangles across sampled bearings and times. All eleven routes passed in both directions at 120 Hz. The continuous run gathered eight spores, refueled and reached Aethron in 93.21 simulated seconds. The Azure version 1 save recovered to walkable ground with all three pickup bits intact. Scene mesh, shadow, pickup and collision hashes for the other five planets matched the prior pass.
+
+Portrait Chromium at 390 × 844 was used for the touch and save checks and these screenshots. Physical-phone performance remains unmeasured.
+
+[Azure cascade](screenshots/living-forest/azure-cascade.webp) · [Elderwood passage](screenshots/living-forest/elderwood-passage.webp) · [Highland crossing](screenshots/living-forest/highland-crossing.webp) · [Bloomfields, Heartgrove and Sporewood](screenshots/living-forest/regional-details.webp) · [Whole planet](screenshots/living-forest/whole-planet.webp)
+
+## Previous open canopy and watershed pass
 
 The planet keeps its 25-unit reference radius. Broader meadow shoulders, a deeper Elderwood hollow and Sporewood fold, and stronger rock ledges give the sphere a more varied profile. The existing heightfield softens ledges at trail cuts and supplies the same footing to the player, shadows and surface props.
 

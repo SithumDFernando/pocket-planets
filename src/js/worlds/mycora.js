@@ -1,11 +1,11 @@
 import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
-import { grovePalettes, groveTree, lanternPlant, rosette, sculptedLeaf, trapPlant } from '../geometry/mycora-flora.js?v=mycora-20261229c';
+import { grovePalettes, groveTree, lanternPlant, rosette, sculptedLeaf, trapPlant } from '../geometry/mycora-flora.js?v=mycora-20261229d';
 import { shoreScale, streamBank, waterLinks, watershedInlet, watershedPoint, watersheds } from './mycora-watersheds.js?v=mycora-20261229c';
-import { addMycoraMotes } from './mycora-motion.js?v=mycora-20261229c';
-import { add, blend, cross, distance, frameAt, local, mix, random, scale, smooth, sub,
+import { addMycoraMotes, addWaterGlints } from './mycora-motion.js?v=mycora-20261229d';
+import { add, blend, cross, distance, dot, frameAt, local, mix, random, scale, smooth, sub,
   tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
-import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229c';
+import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229d';
 import { azurePoint, bridge, elderArchApproach, highlandPoint, lake, meadowPoint, mycoraDirection, mycoraRadius, offsetFrom, pinkCaps,
   regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229b';
 import { inletProfile, inletX } from './mycora-terrain.js?v=mycora-20261229c';
@@ -15,6 +15,7 @@ const [, forest, , highlands, fungi, heart] = regions.map(region => region.n);
 const glow = [1,.70,.36];
 const water = [.14,.71,.72];
 const foam = [.63,.94,.88];
+const azureMouth = azurePoint(inletX(-1.48),-1.48);
 
 const meters = (a,b) => distance(a,b,mycoraRadius);
 
@@ -57,9 +58,19 @@ function tree(scene,n,size,variant,ancient = false, compact = false) {
     limb(mesh,root,[size*.16,size*.105,size*.061,size*.008],scale(bark,.93+(i%3)*.11));
     if (size >= 1.16) solidRoot(scene,root[0],root[1],size*.11);
     if (size >= 1.55) solidRoot(scene,root[1],root[2],size*.075);
-    if (ancient && i%2 === 0) {
+    const clearing = sites['M06-clearing'];
+    const facing = ancient && dot(unit(tangent(clearing,n)),unit(tangent(unit(root[3]),n))) > .91;
+    if (ancient && (facing || i%2 === 0)) {
       const vein = root.slice(0,-1).map((point,j) => add(point,scale(unit(point),size*[.14,.10,.062][j])));
-      limb(mesh,vein,[.031,.023,.009],glow,4,.83);
+      if (facing) {
+        vein.push(above(scene,ray(.92,.01),.066));
+        limb(mesh,vein,[.035,.029,.021,.014],glow,4,.88);
+        for (const [j,offset] of [[0,-.32],[1,.26],[2,-.20]]) {
+          const tip = ray(.95+j*.12,offset);
+          const fork = above(scene,tip,.035);
+          limb(mesh,[vein[j+1],fork],[.018,.005],glow,4,.83);
+        }
+      } else limb(mesh,vein,[.031,.023,.009],glow,4,.83);
       const rise = p(.15*Math.cos(angle),.15*Math.sin(angle),.70);
       limb(mesh,[vein[0],rise,p(.17*Math.cos(angle)+.03,.12*Math.sin(angle),1.03)],
         [.029,.022,.006],glow,4,.84);
@@ -70,21 +81,31 @@ function tree(scene,n,size,variant,ancient = false, compact = false) {
 function arch(scene,n,heading,flower) {
   const across = unit(cross(unit(tangent(heading,n)),n));
   const along = cross(n,across);
-  const nodes = [];
-  for (let i=0; i<=8; i++) {
+  const rib = (depth,width,height) => Array.from({length:9},(_,i) => {
     const a = i*Math.PI/8;
-    const w = Math.cos(a)*(flower ? 1.32 : 1.41);
-    const ray = unit(local(scale(n,mycoraRadius),[across,along,n],w,.13*Math.sin(2*a),0));
-    nodes.push(above(scene,ray,2.12*Math.sin(a)-.06));
-    if (i === 0 || i === 8) scene.obstacles.push({n: ray,size: .20});
-  }
+    const w = Math.cos(a)*width;
+    const ray = unit(local(scale(n,mycoraRadius),[across,along,n],w,depth+.13*Math.sin(2*a),0));
+    return above(scene,ray,height*Math.sin(a)-.06);
+  });
+  const nodes = rib(0,flower ? 1.32 : 1.41,2.12);
+  for (const foot of [nodes[0],nodes[8]]) scene.obstacles.push({n:unit(foot),size:.20});
   limb(scene.mesh,nodes,[.24,.205,.177,.143,.132,.152,.189,.23,.26],flower ? [.35,.45,.16] : bark,7);
   const vein = nodes.map(node => add(node,scale(along,.12)));
   if (!flower) {
-    const back = nodes.map((node,i) => add(node,scale(along,.28+.22*Math.sin(i*Math.PI/8))));
-    limb(scene.mesh,back,[.13,.12,.085,.086,.081,.10,.139,.13,.11],bark,6);
-    for (const [i,j] of [[1,2],[3,4],[5,6],[7,8]]) {
-      limb(scene.mesh,[nodes[i],back[j]],[.078,.034],leafTints[0],5);
+    const back = rib(1.80,1.63,2.27);
+    limb(scene.mesh,back,[.22,.165,.113,.089,.086,.094,.13,.17,.23],bark,6);
+    for (const [i,side] of [[0,1],[8,-1]]) {
+      const foot = back[i];
+      const ray = unit(add(foot,scale(across,side*.65)));
+      const root = [foot,above(scene,ray,.18),above(scene,unit(add(foot,scale(across,side*1.02))),-.045)];
+      limb(scene.mesh,root,[.18,.105,.012],bark,6);
+      solidRoot(scene,root[0],root[1],.14);
+    }
+    for (const [i,j] of [[1,2],[2,1],[3,4],[5,4],[6,7],[7,6]]) {
+      const joint = blend(nodes[i],back[j],.53);
+      const curved = add(joint,scale(n,(i === 3 || i === 5) ? .21 : .06));
+      limb(scene.mesh,[nodes[i],curved,back[j]],[.081,.057,.039],bark,5);
+      if (i%2 === 0) leaves(scene.mesh,curved,frameAt(unit(curved)),.49,i);
     }
   }
   limb(scene.mesh,vein,[.05,.074,.056,.052,.043,.047,.046,.058,.047],leafTints[1]);
@@ -120,13 +141,36 @@ function radialWater(scene,pool,point,sides,rings) {
   for (let r=1; r<=rings; r++) {
     for (let i=0; i<sides; i++) {
       const a=pos(r-1,i), b=pos(r,i), c=pos(r,i+1);
-      const tint = blend(scale(poolTint,.59),poolTint,smooth(.16,.99,r/rings)*.94 + .09*Math.sin(r*2+i*3));
+      const base = blend(scale(poolTint,.59),poolTint,smooth(.16,.99,r/rings)*.94 + .09*Math.sin(r*2+i*3));
+      const shallows = pool === lake ? .38*(1-smooth(.15,1.55,meters(unit(b),azureMouth))) : 0;
+      const tint = blend(base,foam,shallows);
       outward(scene.mesh,a,b,c,[0,0,0],tint,1,.58);
       if (r>1) outward(scene.mesh,a,c,pos(r-1,i+1),[0,0,0],scale(tint,1.065),1,.58);
       if (r>1 && (i*7+r*5)%13 === 0) {
         const [a,b,c] = [pos(r-.48,i+.11,.013),pos(r-.48,i+.90,.013),pos(r-.38,i+.47,.013)];
         outward(scene.mesh,a,b,c,[0,0,0],blend(tint,foam,.53),1,.80);
       }
+    }
+  }
+}
+
+function markFords(scene,samples,rows) {
+  const crossings = [];
+  const roads = samples.map(([n]) => trailDistance(n,scene));
+  for (let i=1; i<rows.length-1; i++) {
+    const [n] = samples[i];
+    const [left,,,right] = rows[i];
+    if (roads[i] > .24 || roads[i] > Math.min(roads[i-1],roads[i+1]) ||
+        crossings.some(point => meters(point,n) < 3) ||
+        scene.loot.some(item => meters(item.n,n) < 1.10) ||
+        meters(scene.landing,n) < 3.1 ||
+        [left,right].some(point => trailDistance(unit(point),scene) > .82)) continue;
+    crossings.push(n);
+    for (let j=0; j<5; j++) {
+      const ray = unit(blend(left,right,(j+.28)/4.6));
+      const at = above(scene,ray,.036);
+      const tint = blend([.44,.59,.58],[.72,.72,.55],j%2 ? .70 : .39);
+      lobe(scene.mesh,at,frameAt(ray),.19,.15,.063,tint,i*.31+j,0,6);
     }
   }
 }
@@ -151,6 +195,8 @@ function ribbon(scene, stations, stream = false) {
       return scale(ray,mycoraRadius+height);
     });
   });
+  addWaterGlints(scene,rows,stream);
+  if (stream) markFords(scene,samples,rows);
   for (let i=1; i<rows.length; i++) {
     for (let j=0; j<3; j++) {
       const [a,b] = rows[i-1].slice(j,j+2), [d,c] = rows[i].slice(j,j+2);
@@ -181,6 +227,10 @@ function shore(scene) {
   radialWater(scene,spring,(x,y) => offsetFrom(spring.n,x*watershedScale,y*watershedScale),16,4);
   radialWater(scene,tarn,(x,y) => offsetFrom(tarn.n,x*watershedScale,y*watershedScale),18,4);
   ribbon(scene,inletProfile.map(([y,z,width]) => [azurePoint(inletX(y),y),width*1.15,z]));
+  const mouth = azureMouth;
+  const intoLake = unit(tangent(sub(lake.n,mouth),mouth));
+  scene.mycoraMotion.foam.push({n:mouth,origin:scale(mouth,mycoraRadius+lake.level+.036),
+    axes:[cross(intoLake,mouth),intoLake,mouth],width:.72});
   const outflow = [[.18,-1.62,.12],[.12,-1.21,.16],[.06,-.84,.20],[.01,-.36,.18],[.01,.24,.20],
     [.01,.66,.19],[-.25,.83,.21],[-.55,1.03,.23,.84],[-.85,1.25,.30,.37],[-1.23,1.39,.30,.311]];
   ribbon(scene,outflow.map(([x,y,width,z]) => [highlandPoint(x,y),width,z]));
@@ -197,13 +247,8 @@ function shore(scene) {
     rock(scene,azurePoint(x,y),s,i,false);
   }
   for (const [x,y] of [[-2.38,-.72],[-1.67,-1.37],[2.20,-.48],[1.66,1.48],[-.91,1.79],[-2.03,.95],[.5,1.90]]) {
-    const n = azurePoint(x,y), o = above(scene,n,-.04), axes = frameAt(n);
-    for (let i=0; i<5; i++) {
-      const a = local(o,axes,(i-2)*.079,.07*Math.sin(i*4),0);
-      const tip = local(a,axes,.075*Math.cos(i*4),.035,.39+.15*Math.sin(i*8)**2);
-      limb(scene.mesh,[a,tip],[.023,.013],leafTints[i%3]);
-      if (i%2) pointed(scene.mesh,tip,axes,.046,-.09,.087,[.88,.58,.26],.18,5);
-    }
+    const n = azurePoint(x,y);
+    scene.mycoraMotion.reeds.push({n,o:above(scene,n,-.04),axes:frameAt(n),phase:x*.81+y});
   }
 }
 
@@ -233,6 +278,15 @@ function rootCrossing(scene) {
     const tail = highlandPoint(1.22,side === 0 ? -.37 : .74);
     limb(scene.mesh,[above(scene,lead,-.06),...rail,above(scene,tail,-.06)],
       [.014,...rail.map((_,i) => .046+.067*Math.sin(Math.PI*i/14)),.011],bark,5);
+    for (const [i,x] of [[3,-.55],[11,.56]]) {
+      const sideY = side === 0 ? -.46 : .95;
+      const n = highlandPoint(x,sideY);
+      const toe = highlandPoint(x+Math.sign(x)*.41,sideY+(side === 0 ? -.46 : .48));
+      const grip = [rail[i],above(scene,n,.13),above(scene,toe,-.04)];
+      limb(scene.mesh,grip,[.16,.108,.017],bark,6);
+      rock(scene,n,.38,i,false);
+      leaves(scene.mesh,above(scene,n,.13),frameAt(n),.32,i%4);
+    }
   }
 }
 
@@ -423,13 +477,23 @@ function scatter(scene) {
     const o = surface(n,scene), axes = frameAt(n), {mesh} = scene;
     switch (kind) {
       case 'tree': tree(scene,n,size,i,false,compact); break;
-      case 'mushroom':
-        mushroom(mesh,o,axes,size,i);
+      case 'mushroom': {
+        const gill = mushroom(mesh,o,axes,size,i);
+        if (size > .93 && meters(n,sites['M05-clearing']) < 10) {
+          const rim = gill.rim.map(point => add(point,scale(n,-.022)));
+          const neck = add(gill.neck,scale(n,-.022));
+          const vertices = rim.map((p,j) => {
+            const q = blend(p,rim[(j+1)%rim.length],.23);
+            return [blend(neck,p,.30),blend(neck,q,.88),blend(neck,p,.92)];
+          });
+          scene.mycoraMotion.gills.push({n,vertices,tint:gill.tint,phase:i*1.79+n[0]});
+        }
         if (size > .79) {
           scene.obstacles.push({n,size:size*.19});
           shadow(scene.shadows,n,size*.75,size*.63,.37,[.10,-.10],scene);
         }
         break;
+      }
       case 'trap': trapPlant(mesh,o,axes,size,i,false); break;
       case 'flower': blossom(mesh,o,axes,size,i); break;
       case 'fern': fern(mesh,o,axes,size,i); break;
@@ -498,7 +562,23 @@ function scatter(scene) {
   }
 }
 
+function addMeadowFlowers(scene) {
+  const rng = random(scene.spec.seed+771);
+  for (const center of [sites['M01-flower-arch'],meadowPoint(3.3,-2.5),meadowPoint(-3.3,.7)]) {
+    for (let i=0; i<7; i++) {
+      const a = rng()*TAU;
+      const reach = 1.42+rng()*1.47;
+      const n = offsetFrom(center,Math.cos(a)*reach,Math.sin(a)*reach);
+      if (trailDistance(n,scene) < .75 || meters(n,scene.landing) < 3.2 || closeToWater(n)) continue;
+      const size = .40+.32*rng();
+      const tint = i%2 ? [1,.66,.29] : [1,.48,.63];
+      scene.mycoraMotion.flowers.push({n,o:surface(n,scene),axes:frameAt(n),phase:a,size,tint});
+    }
+  }
+}
+
 export function decorateMycora(scene) {
+  scene.mycoraMotion = { water: [], foam: [], reeds: [], flowers: [], gills: [] };
   scene.obstacles.push({ n: scene.guide.n,size: .37 });
   arch(scene,sites['M01-flower-arch'],scene.loot[1].n,true);
   arch(scene,sites['M02-root-arch'],sub(sites['M02-encounter'],elderArchApproach),false);
@@ -514,5 +594,6 @@ export function decorateMycora(scene) {
   decorateGroves(scene,clear);
   addLandmarks(scene,clear);
   scatter(scene);
+  addMeadowFlowers(scene);
   addMycoraMotes(scene);
 }
