@@ -1,9 +1,9 @@
-import { createInput } from './input.js?v=mycora-20261229a';
-import { clamp } from './math.js?v=mycora-20261229a';
-import { createRenderer } from './renderer.js?v=mycora-20261229a';
-import { createSaveStore } from './save.js?v=mycora-20261229a';
-import { createJourney } from './scenes.js?v=mycora-20261229a';
-import { createUI } from './ui.js?v=mycora-20261229a';
+import { createInput } from './input.js?v=mycora-20261229b';
+import { clamp } from './math.js?v=mycora-20261229b';
+import { createRenderer } from './renderer.js?v=mycora-20261229b';
+import { createSaveStore } from './save.js?v=mycora-20261229b';
+import { createJourney } from './scenes.js?v=mycora-20261229b';
+import { createUI } from './ui.js?v=mycora-20261229b';
 
 const STEP = 1 / 120;
 

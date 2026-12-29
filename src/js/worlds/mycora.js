@@ -1,12 +1,15 @@
-import { addMycoraMotes } from './mycora-motion.js?v=mycora-20261229a';
+import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
+import { grovePalettes, groveTree, lanternPlant, rosette, sculptedLeaf } from '../geometry/mycora-flora.js?v=mycora-20261229b';
+import { shoreScale, watershedInlet, watershedPoint, watersheds } from './mycora-watersheds.js?v=mycora-20261229b';
+import { addMycoraMotes } from './mycora-motion.js?v=mycora-20261229b';
 import { add, blend, cross, distance, frameAt, local, mix, random, scale, smooth, sub,
-  tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229a';
-import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229a';
-import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229a';
+  tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
+import { outward, pointed, triangle } from '../geometry/mesh.js?v=mycora-20261229b';
+import { bark, blossom, fern, leaves, leafTints, limb, lobe, mushroom, stone, treeCrown } from '../geometry/mycora.js?v=mycora-20261229b';
 import { azurePoint, bridge, elderArchApproach, highlandPoint, lake, meadowPoint, mycoraDirection, mycoraRadius, offsetFrom, pinkCaps,
-  regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229a';
-import { inletProfile, inletX } from './mycora-terrain.js?v=mycora-20261229a';
-import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229a';
+  regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229b';
+import { inletProfile, inletX } from './mycora-terrain.js?v=mycora-20261229b';
+import { groundRadius, shadow, surface, trailDistance } from './terrain.js?v=mycora-20261229b';
 
 const [, forest, , highlands, fungi, heart] = regions.map(region => region.n);
 const glow = [1,.70,.36];
@@ -78,16 +81,17 @@ function rock(scene,n,size,variant,solid = true) {
 }
 
 function radialWater(scene,pool,point,sides,rings) {
-  const {width,length,level} = pool;
+  const {width,length,level,tint: poolTint = water,seed} = pool;
   const pos = (r,i,lift = 0) => {
     const angle = i*TAU/sides;
-    const stretch = r/rings*(1+.05*Math.sin(3*angle)+.02*Math.cos(5*angle));
+    const edge = seed === undefined ? 1+.05*Math.sin(3*angle)+.02*Math.cos(5*angle) : shoreScale(pool,angle);
+    const stretch = r/rings*edge;
     return scale(point(width*stretch*Math.cos(angle),length*stretch*Math.sin(angle)),mycoraRadius+level+lift);
   };
   for (let r=1; r<=rings; r++) {
     for (let i=0; i<sides; i++) {
       const a=pos(r-1,i), b=pos(r,i), c=pos(r,i+1);
-      const tint = blend([.09,.52,.60],water,smooth(.25,1.06,r/rings)*.83 + .10*Math.sin(r*2+i*3));
+      const tint = blend(scale(poolTint,.59),poolTint,smooth(.16,.99,r/rings)*.94 + .09*Math.sin(r*2+i*3));
       outward(scene.mesh,a,b,c,[0,0,0],tint,1,.58);
       if (r>1) outward(scene.mesh,a,c,pos(r-1,i+1),[0,0,0],scale(tint,1.065),1,.58);
       if (r>1 && (i*7+r*5)%13 === 0) {
@@ -131,8 +135,8 @@ function ribbon(scene, stations) {
   }
 }
 
-function lily(scene,n,size,variant) {
-  const o = scale(n,mycoraRadius+lake.level+.038), axes = frameAt(n);
+function lily(scene,n,size,variant,level = lake.level) {
+  const o = scale(n,mycoraRadius+level+.038), axes = frameAt(n);
   const tint = leafTints[variant%2];
   const angle = i => variant*.81 + (i/11*TAU)*.92;
   const point = i => local(o,axes,Math.cos(angle(i))*size,Math.sin(angle(i))*size*.85,0);
@@ -202,14 +206,184 @@ function rootCrossing(scene) {
   }
 }
 
+function decorateWatersheds(scene) {
+  for (const basin of watersheds) {
+    const point = (x,y) => watershedPoint(basin,x,y);
+    radialWater(scene,basin,point,40,10);
+    scene.obstacles.push({ n: basin.n, size: Math.min(basin.width,basin.length)*.66 });
+    const inlet = Array.from({length: 12}, (_,i) => {
+      const {x,y,width,level} = watershedInlet(basin,1-i/11);
+      return [point(x,y),width,level+.018];
+    });
+    ribbon(scene,inlet);
+    for (let i=0; i<14; i++) {
+      const angle = i*2.39996+basin.seed;
+      const [x,y] = [Math.cos(angle),Math.sin(angle)];
+      const outline = shoreScale(basin,angle);
+      const bank = point(x*basin.width*outline*.99,y*basin.length*outline*.99);
+      const {mesh} = scene;
+      const near = point(x*basin.width*outline*.74,y*basin.length*outline*.74);
+      if (groundRadius(near,scene) < mycoraRadius+basin.level+.01) {
+        lily(scene,near,.32+.30*Math.sin(angle*2)**2,i,basin.level);
+      }
+      if (trailDistance(bank,scene) < 1.35) continue;
+      if (i%3 === 1) {
+        const plant = point(x*basin.width*outline*1.11,y*basin.length*outline*1.11);
+        rosette(mesh,surface(plant,scene),frameAt(plant),1.1,i,grovePalettes.water);
+      } else {
+        rock(scene,bank,.56+.53*Math.sin(angle*3)**2,i,false);
+      }
+    }
+  }
+}
+
+
+const inletClearances = watersheds.flatMap(pool => [.47,1].map(t => {
+  const {x,y} = watershedInlet(pool,t);
+  return watershedPoint(pool,x,y);
+}));
+
+function closeToWater(n) {
+  return [lake,spring,tarn].some(pool => meters(n,pool.n) < pool.width*watershedScale+.24) ||
+    watersheds.some(pool => meters(n,pool.n) < Math.max(pool.width,pool.length)*1.19) ||
+    inletClearances.some(point => meters(n,point) < 2.06);
+}
+
+function sceneClearance(scene) {
+  const reservations = [UP,scene.guide.n,scene.resident.n,...Object.values(sites),...scene.loot.map(({n}) => n)];
+  return (n,size,rim = .9) => trailDistance(n,scene) > rim+size*.23 &&
+    meters(n,scene.landing) > 2.75 + size*.78 &&
+    reservations.every(p => meters(n,p) > (p === sites['M06-ancient-tree'] ? 2.8 : .76) + size*.53) &&
+    scene.obstacles.every(prop => meters(n,prop.n) > prop.size + size*.68) && !closeToWater(n);
+}
+
+function buttressRoots(scene,n,size,variant,palette) {
+  const o = surface(n,scene), axes = frameAt(n);
+  const attach = local(o,axes,0,0,size*.48);
+  const rootPoint = (angle,r,h) => {
+    const ray = offsetFrom(n,Math.cos(angle)*r*size,Math.sin(angle)*r*size);
+    const space = Math.min(trailDistance(ray,scene),meters(ray,scene.landing)-2.65);
+    return above(scene,ray,h*size*smooth(.82,1.65,space)-.055);
+  };
+  for (let i=0; i<6; i++) {
+    const a = variant*.81+i*TAU/6;
+    const knee = rootPoint(a+.13,.44,.23);
+    const fork = rootPoint(a-.08,.85,.094);
+    const end = rootPoint(a+.11,1.52,0);
+    const timber = blend(bark,palette.leaf,i%2 ? .16 : .06);
+    limb(scene.mesh,[attach,knee,fork,end],[.193,.128,.079,.009].map(v=>v*size),timber,6);
+    for (const side of [-1,1]) {
+      const branch = rootPoint(a+side*.32,1.13,.031);
+      const tip = rootPoint(a+side*.46,1.53,0);
+      limb(scene.mesh,[fork,branch,tip],[.062,.046,.004].map(v=>v*size),timber,5);
+    }
+    if (i%2 === 0) {
+      const vein = [knee,fork,end].map((point,j)=>add(point,scale(unit(point),size*[.12,.08,.022][j])));
+      limb(scene.mesh,vein,[.025,.019,.007],palette.light,4,.81);
+    }
+  }
+}
+
+function decorateGroves(scene,clear) {
+  scene.mycoraLights = [];
+  const rng = random(scene.spec.seed+5017);
+  for (const [i,{n:anchor,form,palette:paletteName,size:height}] of groveSites.entries()) {
+    const palette = grovePalettes[paletteName];
+    for (let treeIndex=0; treeIndex<3; treeIndex++) {
+      const size = height * (treeIndex ? .59+rng()*.17 : 1);
+      for (let attempt=0; attempt<8; attempt++) {
+        const a = rng()*TAU, r = (treeIndex ? 2.9 : .2)+rng()*4.4;
+        const n = offsetFrom(anchor,Math.cos(a)*r,Math.sin(a)*r);
+        if (!clear(n,size,1.45)) continue;
+        const o = surface(n,scene);
+        const axes = frameAt(n);
+        const variant = i+treeIndex;
+        if (treeIndex === 0 || treeIndex === 1 && i%3 === 0) {
+          groveTree(scene.mesh,o,axes,size,variant,form,palette);
+          buttressRoots(scene,n,size,variant,palette);
+          scene.obstacles.push({ n,size:size*.25 });
+          shadow(scene.shadows,n,size*1.2,size*.89,.44,[.24,-.22],scene);
+        } else {
+          tree(scene,n,size,variant,false,true);
+        }
+        break;
+      }
+    }
+    for (let j=0; j<14; j++) {
+      const a = rng()*TAU, r = 1.9+rng()*5.3;
+      const n = offsetFrom(anchor,Math.cos(a)*r,Math.sin(a)*r);
+      if (!clear(n,.68,.56)) continue;
+      const axes = frameAt(n), o = surface(n,scene);
+      const size = .59+rng()*.94;
+      if (j%7 === 0) {
+        const buds = lanternPlant(scene.mesh,o,axes,size,i+j,palette);
+        scene.mycoraLights.push({ n, at: buds[0], tint: palette.light,size });
+      } else if (j%3 === 0) {
+        rosette(scene.mesh,o,axes,size,i+j,palette);
+      } else {
+        leaves(scene.mesh,o,axes,size,i+j);
+      }
+    }
+  }
+  // Ribbed plants mark a few trail bends and make the bioluminescence easy to find on foot.
+  for (const [i,[lon,lat,name]] of [
+    [-25,18,'bloom'],[-45,17,'fern'],[-76,34,'fern'],[-103,25,'petal'],[-132,28,'petal'],
+    [44,31,'water'],[107,14,'water'],[146,-20,'copper'],[-131,-48,'spore'],[-97,-48,'spore'],
+    [-84,-24,'spore'],[-61,-30,'fern'],[4,-12,'bloom']
+  ].entries()) {
+    const n = mycoraDirection(lon,lat);
+    if (!clear(n,.82,.62)) continue;
+    const palette = grovePalettes[name];
+    const [at] = lanternPlant(scene.mesh,surface(n,scene),frameAt(n),1.05,i,palette);
+    scene.mycoraLights.push({ n, at, tint: palette.light,size: 1.05 });
+  }
+}
+
+function addLandmarks(scene,clear) {
+  for (const [i,[lon,lat]] of [[18,-16],[-17,-12],[12,22],[37,-35],[-33,-28],[39,51]].entries()) {
+    const n = mycoraDirection(lon,lat);
+    if (!clear(n,2.5,1.4)) continue;
+    const o = surface(n,scene), axes = frameAt(n);
+    const palette = grovePalettes[i%2 ? 'copper' : 'bloom'];
+    const stem = [local(o,axes,0,0,-.11),local(o,axes,-.25,.06,.90),
+      local(o,axes,-.03,-.16,1.76),local(o,axes,.53,.04,2.64)];
+    limb(scene.mesh,stem,[.19,.145,.103,.047],palette.leaf,8);
+    const flower = stem[3];
+    const headAxes = frameAt(unit(add(n,scale(axes[0],.43))));
+    const petals = i%2 ? [1,.47,.30] : [.98,.36,.56];
+    for (let j=0; j<9; j++) {
+      const length = 1.56+.23*Math.sin(j*1.77+i);
+      sculptedLeaf(scene.mesh,flower,headAxes,j*TAU/9+i*.3,length,.25,.27,-.14,petals,palette.light,.31);
+    }
+    lobe(scene.mesh,flower,headAxes,.38,.36,.22,[1,.83,.34],.3,.65,9);
+    rosette(scene.mesh,o,axes,1.83,i,palette);
+    scene.obstacles.push({ n,size: .28 });
+    shadow(scene.shadows,n,1.48,1.09,.40,[.24,-.20],scene);
+    scene.mycoraLights.push({ n,at:flower,tint:palette.light,size:1.24 });
+  }
+
+  for (const [i,[lon,lat]] of [[109,-33],[167,16],[150,-38],[79,65],[-56,-16],[-154,51],[9,-53]].entries()) {
+    const center = mycoraDirection(lon,lat);
+    for (let j=0; j<4; j++) {
+      const a = j*2.39+i*.81, spread = j*.76;
+      const n = offsetFrom(center,Math.cos(a)*spread,Math.sin(a)*spread);
+      const size = 1.35 + .48*Math.sin(a*2.2) + (j === 0 ? .59 : 0);
+      if (!clear(n,size,1.30)) continue;
+      const axes = frameAt(n), o = above(scene,n,size*.18);
+      const shale = blend(stone,[.36,.49,.48],(i%3)*.29);
+      lobe(scene.mesh,o,axes,size*.76,size*.45,size*.81,shale,j*.37,0,6);
+      lobe(scene.mesh,local(o,axes,-size*.11,0,size*.54),axes,size*.58,size*.37,size*.21,
+        leafTints[(i+j)%leafTints.length],a*.34,0,6);
+      scene.obstacles.push({ n,size:size*.49 });
+      const apron = offsetFrom(n,Math.cos(a)*size*.56,Math.sin(a)*size*.49);
+      rock(scene,apron,size*.57,i+j,false);
+    }
+  }
+}
+
 function scatter(scene) {
   const rng = random(scene.spec.seed+815);
-  const reservations = [UP,scene.guide.n,scene.resident.n,...Object.values(sites),...scene.loot.map(({n}) => n)];
-  const clear = (n,size,rim = .90) => trailDistance(n,scene) > rim+size*.23 &&
-    meters(n,scene.landing) > 2.43 + size*.29 &&
-    reservations.every(p => meters(n,p) > (p === sites['M06-ancient-tree'] ? 1.55 : .65) + size*.30) &&
-    scene.obstacles.every(prop => meters(n,prop.n) > prop.size + size*.58) &&
-    [lake,spring,tarn].every(pool => meters(n,pool.n) > pool.width*watershedScale+.22);
+  const clear = sceneClearance(scene);
   const decorate = (n,kind,size,i,compact = false) => {
     const o = surface(n,scene), axes = frameAt(n), {mesh} = scene;
     switch (kind) {
@@ -251,7 +425,7 @@ function scatter(scene) {
   grove(mycoraDirection(139,-9),'rock',[[-2.1,1.85,1.5],[-1.4,2.2,1],[1.4,1.98,1.2],
     [2.35,-.15,1.35],[2.61,.81,.97]]);
   grove(mycoraDirection(24,14),'flower',[[-2,-1.6,1.2],[-1.2,-1.1,.75],[1.7,1.05,1.13],[2.32,1.47,.86]]);
-  const sampleCount = 1390;
+  const sampleCount = 1230;
   for (let i=0; i<sampleCount; i++) {
     const y = 1-2*(i+.5)/sampleCount;
     const angle = i*2.399963 + rng()*.41;
@@ -297,6 +471,10 @@ export function decorateMycora(scene) {
   tree(scene,sites['M06-ancient-tree'],2.66,1,true);
   shore(scene);
   rootCrossing(scene);
+  decorateWatersheds(scene);
+  const clear = sceneClearance(scene);
+  decorateGroves(scene,clear);
+  addLandmarks(scene,clear);
   scatter(scene);
   addMycoraMotes(scene);
 }

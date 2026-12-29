@@ -1,11 +1,12 @@
-import { bearing, cross, distance, dot, frameAt, smooth, TAU } from './math.js?v=mycora-20261229a';
-import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=mycora-20261229a';
-import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229a';
-import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229a';
-import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=mycora-20261229a';
-import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=mycora-20261229a';
-import { decorate } from './worlds/scenery.js?v=mycora-20261229a';
-import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229a';
+import { staticMeshBuilder } from './geometry/mesh.js?v=mycora-20261229b';
+import { bearing, cross, distance, dot, frameAt, smooth, TAU } from './math.js?v=mycora-20261229b';
+import { advanceArchivePlayer, advancePlayer, newPlayer } from './player.js?v=mycora-20261229b';
+import { restoreWorldState, worldSaveState } from './save.js?v=mycora-20261229b';
+import { archiveConsole, archiveExit, caveCanStand, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
+import { COUPLER, CROWN_SPORE, shipLocation, worldDetails, worlds } from './worlds/definitions.js?v=mycora-20261229b';
+import { makeRift, STORM_SECONDS, weatherPhase } from './worlds/rift.js?v=mycora-20261229b';
+import { decorate } from './worlds/scenery.js?v=mycora-20261229b';
+import { buildTerrain, landscape, makeTerrainFeature, routeSegments, surface } from './worlds/terrain.js?v=mycora-20261229b';
 
 export const DEPART_END = 1.82;
 export const CRUISE_END = 3.44;
@@ -19,6 +20,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
     if (scenes.has(spec.id)) return scenes.get(spec.id);
     const details = worldDetails[spec.id];
     const direction = spec.direction || (position => bearing(...position));
+    const mesh = spec.id === 'mycora' ? staticMeshBuilder() : [];
     const scene = {
       feature: details.terrain ? makeTerrainFeature(details.terrain, direction) : null,
       landmark: direction(details.landmark),
@@ -35,7 +37,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       pads: (spec.pads || []).map(([position, ...profile]) => [direction(position), ...profile]),
       hills: spec.hills.map(([position, ...profile]) => [direction(position), ...profile]),
       shelves: spec.shelves.map(([position, ...profile]) => [direction(position), ...profile]),
-      vertices: [], mesh: [], shadows: [], obstacles: [], loot: [],
+      vertices: [], mesh, shadows: [], obstacles: [], loot: [],
       recovered: 0, player: newPlayer()
     };
     if (spec.id === 'cryon') scene.rift = makeRift(scene.feature);
@@ -47,7 +49,7 @@ export function createJourney({ ui, input, clock, reducedMotion, saveGame, reset
       return { n, ground: surface(n, scene), axes: frameAt(n), taken: false };
     });
     decorate(scene);
-    scene.mesh = new Float32Array(scene.mesh);
+    scene.mesh = Array.isArray(mesh) ? new Float32Array(mesh) : mesh.finish();
     scene.shadows = new Float32Array(scene.shadows);
     restoreWorldState(scene, savedWorldStates[spec.id], clock.time, parkedShip(scene));
     scenes.set(spec.id, scene);

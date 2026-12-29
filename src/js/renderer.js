@@ -1,12 +1,12 @@
-import { drawMycoraMotes } from './worlds/mycora-motion.js?v=mycora-20261229a';
-import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229a';
-import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229a';
-import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=mycora-20261229a';
-import { appendModel, appendShip } from './geometry/ship.js?v=mycora-20261229a';
-import { FOOTPRINT_LIFE } from './player.js?v=mycora-20261229a';
-import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229a';
-import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229a';
-import { shadow, surface } from './worlds/terrain.js?v=mycora-20261229a';
+import { drawMycoraMotes } from './worlds/mycora-motion.js?v=mycora-20261229b';
+import { add, blend, cross, dot, frameAt, mix, random, RADIUS, RIGHT, scale, smooth, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
+import { drawGuide, drawLoot, drawResident, drawRift, drawZulu, drawZuluSuit, glowRing, pickupGlow } from './geometry/actors.js?v=mycora-20261229b';
+import { COMPONENTS, MODEL_AXES, triangle } from './geometry/mesh.js?v=mycora-20261229b';
+import { appendModel, appendShip } from './geometry/ship.js?v=mycora-20261229b';
+import { FOOTPRINT_LIFE } from './player.js?v=mycora-20261229b';
+import { CRUISE_END, DEPART_END, FLIGHT_END } from './scenes.js?v=mycora-20261229b';
+import { archiveConsole, archiveDepth, archiveSky, archiveUp, caveFloor, cavePoint, getArchiveRoom } from './worlds/archive.js?v=mycora-20261229b';
+import { shadow, surface } from './worlds/terrain.js?v=mycora-20261229b';
 
 const neutralTint = [1,1,1];
 const transitSky = { sky: ['#25374b','#121e34','#090e1e'] };
@@ -257,7 +257,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
       ? view.height * .064 * smooth(1, scene.spec.defaultZoom, magnification)
       : 0;
     setCamera(right, up, depth, pixels * magnification, view.y + groundY * (magnification - 1) + frameOffset,
-      view.width * .5, radius + 7);
+      view.width * .5, radius + (scene.spec.cameraPadding ?? 7));
   }
 
   function rotateAround(vector, axis, angle) {
@@ -278,7 +278,7 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     depth = unit(rotateAround(depth,right,orbitPitch));
     up = unit(rotateAround(up,right,orbitPitch));
     const radius = scene.spec.radius ?? RADIUS;
-    setCamera(right,up,depth,view.radius/radius*magnification,view.y,view.width*.5,radius+7);
+    setCamera(right,up,depth,view.radius/radius*magnification,view.y,view.width*.5,radius + (scene.spec.cameraPadding ?? 7));
   }
 
   function drawBatches(scene) {
@@ -321,6 +321,11 @@ export function createRenderer({ gl, world, sky, journey, input, clock, reducedM
     drawRift(activeScene, animatedMesh, animatedGlows, view, clock.time);
     if (activeScene.motes && !reducedMotion.matches) {
       drawMycoraMotes(animatedGlows,activeScene.motes,view,clock.time);
+    }
+    for (const light of activeScene.mycoraLights ?? []) {
+      if (dot(light.n,view.depth) < .12) continue;
+      const pulse = reducedMotion.matches ? .85 : .85+.15*Math.sin(clock.time*1.3+light.at[0]*.85);
+      pickupGlow(animatedGlows,add(light.at,scale(view.depth,.07)),light.size*.67,light.tint,.49*pulse,view);
     }
     const ship = journey.parkedShip();
     if (ship && dot(ship, view.depth) > -.19) {

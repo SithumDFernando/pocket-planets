@@ -1,5 +1,7 @@
-import { blend, clamp, distance, dot, frameAt, mix, scale, smooth } from '../math.js?v=mycora-20261229a';
-import { crown, lake, mycoraDirection, mycoraRadius, regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229a';
+import { groveSites } from './mycora-groves.js?v=mycora-20261229b';
+import { watershedColor, watershedHeight } from './mycora-watersheds.js?v=mycora-20261229b';
+import { blend, clamp, distance, dot, frameAt, mix, scale, smooth } from '../math.js?v=mycora-20261229b';
+import { crown, lake, mycoraDirection, mycoraRadius, regions, regionWeights, sites, spring, tarn, watershedScale } from './mycora-layout.js?v=mycora-20261229b';
 
 const bankStone = [.49,.51,.49];
 const [azure, highlands] = regions.slice(2,4).map(region => region.n);
@@ -15,8 +17,33 @@ const landforms = [
   { at: [108,40], size: [6.6,3.4], rise: 1.43, stone: [.43,.56,.50] },
   { at: [155,-36], size: [7.2,3.7], rise: 2.44, stone: [.52,.53,.44] },
   { at: [-119,-62], size: [5.8,3.6], rise: -1.19, stone: [.34,.40,.48] },
-  { at: [-130,49], size: [5.5,3.3], rise: 1.26, stone: [.53,.46,.43] }
+  { at: [-130,49], size: [5.5,3.3], rise: 2.7, stone: [.53,.46,.43] },
+  { at: [99,-34], size: [8.6,4.6], rise: 3.35, stone: [.43,.49,.53] },
+  { at: [158,15], size: [4.4,7.5], rise: 3.08, stone: [.44,.46,.46] },
+  { at: [-57,-17], size: [5.6,8.1], rise: 2.48, stone: [.38,.44,.48] },
+  { at: [12,-48], size: [7.5,4.1], rise: 2.72, stone: [.58,.48,.40] },
+  { at: [68,61], size: [8.5,5.9], rise: 2.61, stone: [.46,.55,.48] }
 ].map(({at, ...feature}) => ({...feature, frame: frameAt(mycoraDirection(...at))}));
+
+const groveGround = {
+  bloom: [.66,.70,.32], copper: [.58,.52,.25], fern: [.24,.46,.20],
+  water: [.26,.51,.37], spore: [.29,.30,.43], petal: [.49,.41,.33]
+};
+
+function groveFloor(n,color,path) {
+  let strength = 0;
+  let tint = color;
+  const [x,y,z] = n;
+  const irregularity = .008*Math.sin(42*x-30*y)*Math.sin(39*z+32*x);
+  for (const grove of groveSites) {
+    const weight = smooth(.963,.993,dot(n,grove.n)+irregularity);
+    if (weight > strength) {
+      strength = weight;
+      tint = groveGround[grove.palette];
+    }
+  }
+  return blend(color,tint,strength*.62*(1-path));
+}
 
 function landformEdge(n, feature) {
   const [right,forward,up] = feature.frame;
@@ -97,6 +124,7 @@ export function mycoraHeight(n, road) {
     height += highlandRelief(east,north,road);
     height = softenPool(n,height,tarn);
   }
+  height = watershedHeight(n,height);
   height += .45*(1-smooth(.28,2.05,meters(n,crown)));
   const clearing = meters(n,sites['M06-clearing']);
   height = mix(height,.14,1-smooth(.30,1.75,clearing));
@@ -106,7 +134,7 @@ export function mycoraHeight(n, road) {
 export function mycoraColor(n, road, variation) {
   const [x,y,z] = n;
   const weights = regionWeights(n);
-  const dapple = .48 + .10*Math.sin(39*x - 30*y)*Math.cos(41*z + 16*x) + .27*Math.sin(15*x+8*z)*Math.cos(13*y-7*z) + .22*Math.cos(27*z+11*y);
+  const dapple = .48 + .16*Math.sin(39*x - 30*y)*Math.cos(41*z + 16*x) + .27*Math.sin(15*x+8*z)*Math.cos(13*y-7*z) + .22*Math.cos(27*z+11*y);
   const path = 1 - smooth(.36,.97 + .11*Math.sin(18*x + 19*y),road);
   const color = [0,0,0];
   for (const [i, region] of regions.entries()) {
@@ -114,7 +142,7 @@ export function mycoraColor(n, road, variation) {
     const tint = blend(blend(region.soil,region.light,clamp(dapple,0,1)),region.path,path*.86);
     for (let j=0; j<3; j++) color[j] += tint[j]*weights[i];
   }
-  let result = color;
+  let result = watershedColor(n,groveFloor(n,color,path),path);
   for (const feature of landforms) {
     const edge = landformEdge(n,feature);
     const exposure = (1-smooth(.06,.20,Math.abs(edge-.74))) * (1-path);

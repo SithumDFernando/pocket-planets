@@ -1,5 +1,5 @@
-import { clamp, dot, mix, smooth } from '../math.js?v=mycora-20261229a';
-import { districtFrame, districtOffsets, districts } from './vexora-layout.js?v=mycora-20261229a';
+import { clamp, dot, mix, smooth } from '../math.js?v=mycora-20261229b';
+import { districtFrame, districtOffsets, districts } from './vexora-layout.js?v=mycora-20261229b';
 
 // Station offsets in each local tangent plane. A zero water width breaks the
 // surface at gravel crossings while keeping the eroded channel continuous.

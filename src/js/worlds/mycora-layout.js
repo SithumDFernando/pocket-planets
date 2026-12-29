@@ -1,4 +1,4 @@
-import { dot, frameAt, local, scale, smooth, unit } from '../math.js?v=mycora-20261229a';
+import { dot, frameAt, local, scale, smooth, unit } from '../math.js?v=mycora-20261229b';
 
 export const mycoraRadius = 25;
 export const watershedScale = 1.6;
@@ -88,7 +88,7 @@ export const routes = {
 
 export const mycora = {
   id: 'mycora', name: 'Mycora', label: 'Living forest', resource: 'Spores', pickup: 'Spore collected',
-  seed: 1573, radius: mycoraRadius, terrainGrid: 74, defaultZoom: 2.35, maxZoom: 5.6, swatch: '#77ac58',
+  seed: 1573, radius: mycoraRadius, terrainGrid: 74, defaultZoom: 2.35, maxZoom: 5.6, cameraPadding: 10, swatch: '#77ac58',
   sky: ['#234f49','#132b3a','#0b1525'], glow: '#76ca91',
   direction: n => n,
   basin: lake.n, landing: sites['M01-landing'], disembark: landingApproach, guide: arrival(-1.02,-1.32),

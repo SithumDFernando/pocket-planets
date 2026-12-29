@@ -1,5 +1,5 @@
-import { worlds } from './worlds/definitions.js?v=mycora-20261229a';
-import { STORM_SECONDS, WEATHER_CYCLE, weatherPhase } from './worlds/rift.js?v=mycora-20261229a';
+import { worlds } from './worlds/definitions.js?v=mycora-20261229b';
+import { STORM_SECONDS, WEATHER_CYCLE, weatherPhase } from './worlds/rift.js?v=mycora-20261229b';
 
 export function createUI({ getJourney, getInput, saveStore, saveGame, resetFrameTime }) {
   const element = id => document.getElementById(id);

@@ -1,8 +1,8 @@
-import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229a';
-import { HULL_RADIUS } from './geometry/ship.js?v=mycora-20261229a';
-import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js?v=mycora-20261229a';
-import { riftCrossing, riftIsOpen } from './worlds/rift.js?v=mycora-20261229a';
-import { groundRadius, surface } from './worlds/terrain.js?v=mycora-20261229a';
+import { add, cross, damp, distance, dot, frameAt, mix, RADIUS, RIGHT, scale, sub, tangent, TAU, unit, UP } from './math.js?v=mycora-20261229b';
+import { HULL_RADIUS } from './geometry/ship.js?v=mycora-20261229b';
+import { caveCanStand, cavePoint, caveTile } from './worlds/archive.js?v=mycora-20261229b';
+import { riftCrossing, riftIsOpen } from './worlds/rift.js?v=mycora-20261229b';
+import { groundRadius, surface } from './worlds/terrain.js?v=mycora-20261229b';
 
 export const FOOTPRINT_LIFE = 2.6;
 const WALK_SPEED = 4.9;

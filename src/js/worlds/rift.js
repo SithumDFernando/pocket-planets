@@ -1,4 +1,4 @@
-import { add, dot, RADIUS, scale, smooth, unit, UP } from '../math.js?v=mycora-20261229a';
+import { add, dot, RADIUS, scale, smooth, unit, UP } from '../math.js?v=mycora-20261229b';
 
 export function makeRift(feature) {
   const near = scale(feature.b,dot(feature.b,UP) >= 0 ? 1 : -1);

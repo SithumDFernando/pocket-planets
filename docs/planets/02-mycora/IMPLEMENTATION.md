@@ -1,4 +1,16 @@
-# Mycora radius 25 landscape pass
+# Mycora landscape and canopy pass
+
+The 25-unit sphere has six new freshwater basins beyond Azure Basin. Their inlets follow carved channels and short cascades. Moss shelves, stony escarpments and wet banks give the planet stronger contours at Fit zoom.
+
+Thirty authored grove sites place silhouettes around both hemispheres. Twisted trees have braided trunks and forked buttresses. Fan trees carry folded, ribbed leaves and bell trees carry hanging luminous pods. Giant flowers, layered rosettes and lantern plants add detail at walking distance. Larger solid assets stay outside the route and landing clearings. The most detailed leaves and roots are used on prominent plants, with simpler geometry for scattered growth.
+
+The static mesh is built in typed chunks before uploading the normal WebGL batch. The renderer uses its existing additive pass for the lantern halos. The updated landscape retains the existing spore indices and progression.
+
+The solid batch contains 442,369 triangles. The tallest generated vertex is 33.80 units from the center, within the 35-unit camera depth range. The final route run cleared all eleven routes and finished all eight spores, refueling and flight to Aethron in 84.73 simulated seconds. A version 1 save kept its pickup bits when resuming near the lake. The five other planets matched the existing scene hashes. Portrait captures used Chromium with software WebGL. Physical phone performance remains unmeasured.
+
+[Four orbit views](screenshots/landscape/orbit-views.png) · [Root canopy](screenshots/landscape/06-root-canopy.png) · [Bell grove](screenshots/landscape/07-bell-grove.png)
+
+## Initial radius 25 pass
 
 Mycora now has a **25-unit radius**, with the existing explorer scale and 4.9-unit-per-second walking speed. Normal play opens at **2.35×** zoom for readable terrain and character framing. Fit returns to a whole-planet view. The six biome anchors and the eight spore indices carry forward. The landing site, Sedge and Wisp sit near the starting bearing, and the launch approach reaches the ship interaction at walking distance.
 

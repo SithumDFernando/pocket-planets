@@ -1,4 +1,4 @@
-import { add, blend, dot, frameAt, local, scale, smooth, unit } from '../math.js?v=mycora-20261229a';
+import { add, blend, dot, frameAt, local, scale, smooth, unit } from '../math.js?v=mycora-20261229b';
 
 export const lumoraRadius = 25;
 const radians = Math.PI / 180;

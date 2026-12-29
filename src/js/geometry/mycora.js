@@ -1,5 +1,5 @@
-import { add, blend, cross, frameAt, local, scale, sub, TAU, unit } from '../math.js?v=mycora-20261229a';
-import { outward, pointed, triangle } from './mesh.js?v=mycora-20261229a';
+import { add, blend, cross, frameAt, local, scale, sub, TAU, unit } from '../math.js?v=mycora-20261229b';
+import { outward, pointed, triangle } from './mesh.js?v=mycora-20261229b';
 
 export const bark = [.39,.24,.15];
 export const leafTints = [[.38,.61,.21],[.60,.76,.26],[.18,.49,.29],[.31,.64,.34]];

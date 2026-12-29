@@ -1,6 +1,34 @@
-import { blend, cross, dot, local, RIGHT, sub, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229a';
+import { blend, cross, dot, local, RIGHT, sub, tangent, TAU, unit, UP } from '../math.js?v=mycora-20261229b';
 
 export const COMPONENTS = 11;
+
+// Static scenery can grow into typed chunks instead of keeping a large boxed
+// number array while it builds. Each push appends one complete packed vertex.
+export function staticMeshBuilder() {
+  const chunkLength = COMPONENTS * 16384;
+  const chunks = [];
+  let chunk = null;
+  let cursor = chunkLength;
+  return {
+    push(...vertex) {
+      if (cursor === chunkLength) {
+        chunk = new Float32Array(chunkLength);
+        chunks.push(chunk);
+        cursor = 0;
+      }
+      chunk.set(vertex,cursor);
+      cursor += COMPONENTS;
+    },
+    finish() {
+      if (!chunks.length) return new Float32Array(0);
+      const tail = chunks.pop().subarray(0,cursor);
+      const mesh = new Float32Array(chunks.length*chunkLength+tail.length);
+      for (const [i,part] of chunks.entries()) mesh.set(part,i*chunkLength);
+      mesh.set(tail,chunks.length*chunkLength);
+      return mesh;
+    }
+  };
+}
 
 export function triangle(mesh, a, b, c, color, alpha = 1, unlit = 0) {
   const normal = unit(cross(sub(b, a), sub(c, a)));

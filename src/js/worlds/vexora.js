@@ -1,14 +1,14 @@
-import { distance, mix, random, scale, TAU, UP } from '../math.js?v=mycora-20261229a';
+import { distance, mix, random, scale, TAU, UP } from '../math.js?v=mycora-20261229b';
 import {
   antennaTower, atSite, bench, brokenSpacecraft, dryPlant, dryTree, factory, fence, frontHouse,
   garage, generator, lantern, manor, minePortal, pipeBridge, repairTent, retainingWall, roadsideSign, rock,
   salvageCrane, salvageEngine, salvageLift, serviceIsland, shopEquipment, suppliesStall, supplyCrate, tankBattery, timberGate, tireStack, waterTower, workbench, wreck, yardTrough
-} from '../geometry/vexora.js?v=mycora-20261229a';
-import { clearSurface } from '../player.js?v=mycora-20261229a';
-import { outward } from '../geometry/mesh.js?v=mycora-20261229a';
-import { groundRadius, trailDistance } from './terrain.js?v=mycora-20261229a';
-import { drainage } from './vexora-drainage.js?v=mycora-20261229a';
-import { districtPoint, districts, landmarks, npcSites, outcrops, vexoraDirection, villageHouses } from './vexora-layout.js?v=mycora-20261229a';
+} from '../geometry/vexora.js?v=mycora-20261229b';
+import { clearSurface } from '../player.js?v=mycora-20261229b';
+import { outward } from '../geometry/mesh.js?v=mycora-20261229b';
+import { groundRadius, trailDistance } from './terrain.js?v=mycora-20261229b';
+import { drainage } from './vexora-drainage.js?v=mycora-20261229b';
+import { districtPoint, districts, landmarks, npcSites, outcrops, vexoraDirection, villageHouses } from './vexora-layout.js?v=mycora-20261229b';
 
 const rockTints = [[.47,.37,.32],[.44,.42,.39],[.55,.43,.34],[.38,.36,.36]];
 
