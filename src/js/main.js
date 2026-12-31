@@ -3,7 +3,7 @@ import { clamp } from './math.js?v=mycora-20261229b';
 import { createRenderer } from './renderer.js?v=mycora-20261229e';
 import { createSaveStore } from './save.js?v=mycora-20261229e';
 import { createJourney } from './scenes.js?v=mycora-20261229e';
-import { createUI } from './ui.js?v=mycora-20261229b';
+import { createUI } from './ui.js?v=live-title';
 
 const STEP = 1 / 120;
 
@@ -26,6 +26,7 @@ function startGame() {
     resetFrameTime: () => { last = 0; }
   });
   const { game, world, sky } = ui;
+  const titleScreen = document.getElementById('title-screen');
   const gl = world.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
   if (!gl) {
     ui.showTitleError();
@@ -64,6 +65,7 @@ function startGame() {
     });
     startRenderer();
     ui.initializeSession();
+    titleScreen.classList.remove('is-loading');
     setTimeout(journey.warmNextWorld, 500);
   } catch (problem) {
     ui.showTitleError();

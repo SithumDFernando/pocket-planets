@@ -51,6 +51,7 @@ export function createUI({ getJourney, getInput, saveStore, saveGame, resetFrame
   let confirmRestart = false;
 
   function showTitleError() {
+    titleScreen.classList.remove('is-loading');
     const titleError = element('title-error');
     titleError.textContent = 'Pocket Planets needs WebGL to draw its worlds. Try opening the game in Chrome.';
     titleError.hidden = false;

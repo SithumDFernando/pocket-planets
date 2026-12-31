@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101722">
 <link rel="icon" href="data:,">
 <title>Pocket Planets</title>
-<link rel="stylesheet" href="./styles/game.css">
+<link rel="stylesheet" href="./styles/game.css?v=illustrated-title">
 </head>
 <body>
 <main id="game" aria-label="Pocket Planets gameplay" inert>
@@ -49,10 +49,20 @@
   </section>
   <p id="error" role="alert" hidden></p>
 </main>
-<section id="title-screen" aria-labelledby="title-name">
+<section id="title-screen" class="is-loading" aria-labelledby="title-name">
+  <div class="title-space" aria-hidden="true">
+    <span class="title-meteor"></span>
+    <div class="title-planet">
+      <img src="./assets/title-vexora.webp" width="840" height="840" alt="" fetchpriority="high">
+      <span class="title-orbit"></span>
+    </div>
+  </div>
   <div class="title-page">
-    <div class="title-wordmark"><h1 id="title-name">Pocket <span>Planets</span></h1></div>
-    <img id="title-art" alt="" width="1040" height="950" src="./assets/title-art.webp">
+    <h1 class="title-wordmark" id="title-name"><img src="./assets/title-logo.webp" alt="Pocket Planets" width="900" height="450"></h1>
+    <div class="title-loading" role="status">
+      <span>Loading…</span>
+      <span class="title-loading-track" aria-hidden="true"></span>
+    </div>
     <div class="title-actions">
       <p id="title-error" role="status" hidden></p>
       <button id="title-play" type="button"><span id="title-play-label">Begin journey</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
@@ -60,9 +70,12 @@
       <button id="title-worlds" type="button" aria-haspopup="dialog" aria-controls="world-menu">Explore worlds</button>
       <button id="title-reset" type="button" aria-haspopup="dialog" aria-controls="session-menu">Start over</button>
       <p id="title-brand">The Chaos Lab · Playtest V0.11</p>
-      <noscript><p>Enable JavaScript to play Pocket Planets.</p></noscript>
     </div>
   </div>
+  <noscript>
+    <style>.is-loading .title-loading { display: none; }</style>
+    <p class="title-noscript">Enable JavaScript to play Pocket Planets.</p>
+  </noscript>
 </section>
 <dialog id="world-menu" aria-labelledby="world-heading">
   <div class="menu-heading"><h2 id="world-heading">Choose a world</h2><button id="close-worlds" type="button" autofocus>Close</button></div>
@@ -84,6 +97,15 @@
     <button id="session-continue" type="button" autofocus>Continue</button>
   </div>
 </dialog>
-<script type="module" src="./js/main.js?v=mycora-20261229e"></script>
+<script type="module">
+  import('./js/main.js?v=illustrated-title').catch(problem => {
+    document.getElementById('title-screen').classList.remove('is-loading');
+    const error = document.getElementById('title-error');
+    error.textContent = 'Pocket Planets could not load. Reload the page to try again.';
+    error.hidden = false;
+    for (const button of document.querySelectorAll('.title-actions button')) button.disabled = true;
+    console.error(problem);
+  });
+</script>
 </body>
 </html>
