@@ -1,7 +1,7 @@
 import { cross, dot, local, scale } from '../math.js?v=mycora-20261229b';
 
 const degrees = Math.PI / 180;
-const radius = 28;
+const radius = 24;
 
 export function vexoraDirection([longitude, latitude]) {
   const lon = longitude * degrees;
@@ -103,28 +103,28 @@ const worksGate = at(industrial,0,-4.9);
 const ramp = at(basin,13,-4.8);
 const mineEntry = at(basin,-1.2,8.65);
 const antennaApproach = at(antenna,0,-1.7);
-const bypass = [[146,-47], at(basin,-7,-13), at(basin,1,-13), at(basin,10,-10), ramp];
+const bypass = [[148,-50], at(basin,-7,-13), at(basin,1,-13), at(basin,10,-10), ramp];
 
 export const roads = [
-  [[0,0],at(crash,-1.4,3.1),crashGate,[-12,-4],at(village,23,-9.5),...villageStreet.map(inVillage)],
+  [[0,0],at(crash,-1.4,3.1),crashGate,[-.5,-4],[2,3],...villageStreet.map(inVillage)],
   villageHill.map(inVillage),
-  [villageWest,at(village,-21,6),[-93,36],at(industrial,13.75,5.75),at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
-  [...villageSouth.map(inVillage),[-54,-10.4],at(workshop,9.66,5.85),at(workshop,10.75,-.25),at(workshop,7.45,-3.9),yardGate],
-  [yardGate,[-66,-42],[-51,-48],[-29,-47],[-12,-37],[-5,-24],crashGate],
-  [worksGate,[-132,1],[-153,-15],[-173,-30],[171.5,-39.2],ramp,at(basin,11.85,-3.68),at(basin,11.95,-.67),at(basin,9,-2),at(basin,7,.4)]
+  [villageWest,[-92,22],at(industrial,13,-3.2),at(industrial,10,-6.3),at(industrial,7,-5.5),worksGate,at(industrial,-10,-4.5)],
+  [...villageSouth.map(inVillage),[-47,-3.8],[-43.5,-9.6],at(workshop,9.66,5.85),at(workshop,10.75,-.25),at(workshop,7.45,-3.9),yardGate],
+  [yardGate,[-66,-42],[-51,-49],[-29,-52],[-12,-37],[-10,-22],crashGate],
+  [worksGate,[-132,1],[-151,-18],[-169,-34],[-176,-42],ramp,at(basin,11.85,-3.68),at(basin,11.95,-.67),at(basin,9,-2),at(basin,7,.4)]
 ];
 
 export const tracks = [
   [at(crash,-1.4,3.1),[11,10],[14,19],antennaApproach,[34,24],dryRidge,[63,34],[88,29],[113,15],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [at(crash,3.1,-4.0),[22,-26],[52,-39],[81,-48],[116,-51],...bypass],
-  [yardGate,[-87,-53],[-116,-60],[-151,-53],[170,-40.3],[171.5,-39.2]],
+  [yardGate,[-87,-53],[-116,-60],[-151,-53],[170,-40.3],[-176,-42]],
   [at(industrial,-10,-4.5),at(industrial,-14,1.35),at(industrial,-12,5.2),at(industrial,-19.5,4.75),at(industrial,-21.5,12.8),[-165,49],[-178,52],[155,39],at(basin,-8.1,14),at(basin,-7.7,11.5),at(basin,-3.7,9.7),mineEntry],
   [mineEntry,at(basin,-3.5,9.5),at(basin,-6,8),at(basin,-7,5),at(basin,-5,2),at(basin,-2.1,-.55)],
   [mineEntry,at(basin,2,8.15),at(basin,5.1,8.55),at(basin,8.75,9.85),at(basin,12,7),at(basin,14,2),ramp],
-  [[8.7,-.35],[10.15,3.5],[7.9,6.8],[6.25,10.9],[4.55,15.4]].map(inVillage).concat([[-14,57],[37,63],[72,62]]),
+  [[8.7,-.35],[10.15,3.5],[7.9,6.8],[6.25,10.9],[4.55,15.4]].map(inVillage).concat([[-8,66],[37,63],[72,62]]),
   [[52,-39],[37,-23],[38,-5],[48,7],dryRidge],
   [[-8.7,-4.7],[-3.2,-6.35],[2.7,-7.1],[8.55,-9.25],[13.2,-9.6],[16.6,-7.8],[19,-4.8]].map(inVillage),
-  [[-14.4,12.8],[-18.7,13.6],[-22.4,12.8],[-25.9,10.5],[-21,6]].map(inVillage),
+  [...[[-14.4,12.8],[-18.7,13.6]].map(inVillage),[-113,49],[-100,41],[-95,33],[-94,25],[-92,22]],
   [at(basin,-5,2),at(basin,-1,2.6),at(basin,3.8,1.9),at(basin,7,.4)],
   [at(basin,12,7),at(basin,14.28,6.98),at(basin,15.6,6.82)],
   [[88,29],[86,17],[84,3],[86,-8],[90,-18],[87,-29],[81,-48]],
@@ -162,7 +162,7 @@ export const outcrops = [
 // The order and eight-bit save mask are stable. Index 1 is the drive coupler.
 export const vexora = {
   id: 'vexora', name: 'Vexora', label: 'Forgotten junkyard', resource: 'Salvage', pickup: 'Salvage recovered',
-  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 2.29, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
+  seed: 852, phase: 0, relief: 1.45, radius, terrainGrid: 66, defaultZoom: 1.96, maxZoom: 5.3, direction: vexoraDirection, twilight: [.77,.80,.89], swatch: '#b97550',
   sky: ['#344852','#192630','#0d151f'],
   palette: [[.49,.36,.30],[.62,.46,.36],[.34,.29,.28],[.60,.46,.35],[.72,.58,.44]],
   ship: crash, basin, routes: roads, tracks,

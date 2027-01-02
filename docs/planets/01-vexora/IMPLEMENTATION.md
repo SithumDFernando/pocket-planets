@@ -1,5 +1,17 @@
 # Vexora implementation
 
+## 24-unit radius
+
+Vexora's radius is **24 units**, down from 28. The nominal sphere has 26.5% less surface area. The five region anchors and eight landmark roles follow the approved level design. The existing projection preserves the authored east/north offsets within districts, and asset dimensions, collision footprints and terrain feature widths retain their authored values. Across all 91 pairs of village house centers on rendered terrain, none got closer. The closest pair went from 3.53 m to 3.73 m.
+
+Adjusted the approaches between Crashlands, the village, the outpost, the industrial terrace and the basin. The village's north and west trails now skirt the grove and industrial yard. The basin keeps its eastern switchback, mine descent, rim route and southern bypass. The default zoom is 1.96× to keep assets at roughly the same size in the player view.
+
+The fixed-step controller walked all 22 roads and tracks. Route sampling at roughly 0.15 m found clear centerlines, with maximum rise/run of 1.02 on roads and 0.97 on tracks. The marked round trip took 42.96 simulated seconds, down from 51.36 seconds at radius 28. The complete pickup, scanner, repair and Mycora departure test took 82.62 simulated seconds.
+
+At 390 × 844 in Chromium, touch movement, pinch, Fit, orbit, legacy save recovery, repair and departure passed. Generated scene data matched the pre-change baseline for the other five planets. Performance on a physical phone remains unmeasured.
+
+[Crashlands](screenshots/radius-24/rocket.png) · [Frontier Village](screenshots/radius-24/village.png) · [Mechanic’s Outpost](screenshots/radius-24/outpost.png) · [Old Industrial District](screenshots/radius-24/industrial.png) · [Salvage Basin](screenshots/radius-24/basin.png) · [Eastern orbit](screenshots/radius-24/ridge-orbit.png) · [Southern orbit](screenshots/radius-24/south-orbit.png)
+
 ## V3.4 restrained rim light
 
 Added a subtle warm Fresnel-style edge tint to Vexora's existing static world mesh. The shader uses the current surface normals and view direction, adds no texture or geometry, and is disabled for the other worlds. It gives the sphere and low-poly silhouettes a little more separation from the dark teal sky while retaining the established palette. The tint is deliberately small and does not add bloom or a post-processing pass.
